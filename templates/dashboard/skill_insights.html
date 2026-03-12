@@ -1,0 +1,252 @@
+{% extends "base.html" %}
+
+{% block title %}Skill Insights - SkillMatrix Platform{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2>Skill Insights & Market Analysis</h2>
+            <p class="text-muted">Understand your skill portfolio and market demand</p>
+        </div>
+    </div>
+    
+    <div class="row">
+        <!-- Skill Portfolio -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-user-cog me-2"></i>Your Skill Portfolio
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="skillPortfolioChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Market Demand -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-line me-2"></i>Market Demand
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="marketDemandChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <!-- Skill Gaps -->
+        <div class="col-lg-8 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-exclamation-triangle me-2"></i>High-Priority Skill Gaps
+                    </h5>
+                </div>
+                <div class="card-body" id="skillGaps">
+                    <div class="text-center py-4">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Trending Skills -->
+        <div class="col-lg-4 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-fire me-2"></i>Trending Skills
+                    </h5>
+                </div>
+                <div class="card-body" id="trendingSkills">
+                    <div class="text-center py-4">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    loadSkillInsights();
+});
+
+async function loadSkillInsights() {
+    try {
+        const response = await fetch('/dashboard/skill-insights');
+        const result = await response.json();
+        
+        if (result.success) {
+            updateSkillInsights(result.skill_insights);
+        } else {
+            showAlert(result.error, 'danger');
+        }
+    } catch (error) {
+        showAlert('Failed to load skill insights', 'danger');
+    }
+}
+
+function updateSkillInsights(data) {
+    // Update skill gaps
+    updateSkillGaps(data.skill_gaps);
+    
+    // Update trending skills
+    updateTrendingSkills(data.trending_skills);
+    
+    // Create charts
+    createSkillPortfolioChart(data.user_skills);
+    createMarketDemandChart(data.market_alignment);
+}
+
+function updateSkillGaps(skillGaps) {
+    const container = document.getElementById('skillGaps');
+    
+    if (skillGaps.length === 0) {
+        container.innerHTML = '<p class="text-muted text-center">No significant skill gaps identified!</p>';
+        return;
+    }
+    
+    let html = '';
+    skillGaps.slice(0, 10).forEach(skill => {
+        const priorityClass = skill.learning_priority === 'High' ? 'danger' : 'warning';
+        html += `
+            <div class="d-flex justify-content-between align-items-center mb-2 p-2 border rounded">
+                <div>
+                    <strong>${skill.skill_name}</strong>
+                    <small class="text-muted d-block">${skill.category}</small>
+                </div>
+                <div class="text-end">
+                    <span class="badge bg-${priorityClass}">${skill.learning_priority}</span>
+                    <small class="text-muted d-block">${skill.estimated_learning_time}</small>
+                </div>
+            </div>
+        `;
+    });
+    
+    container.innerHTML = html;
+}
+
+function updateTrendingSkills(trendingSkills) {
+    const container = document.getElementById('trendingSkills');
+    
+    let html = '';
+    trendingSkills.slice(0, 8).forEach(skill => {
+        const statusClass = skill.user_has_skill ? 'success' : 'secondary';
+        const statusIcon = skill.user_has_skill ? 'check' : 'plus';
+        
+        html += `
+            <div class="d-flex justify-content-between align-items-center mb-2 p-2 border rounded">
+                <div>
+                    <strong>${skill.skill_name}</strong>
+                    <small class="text-muted d-block">${skill.category}</small>
+                </div>
+                <i class="fas fa-${statusIcon} text-${statusClass}"></i>
+            </div>
+        `;
+    });
+    
+    container.innerHTML = html;
+}
+
+function createSkillPortfolioChart(userSkills) {
+    const ctx = document.getElementById('skillPortfolioChart').getContext('2d');
+    
+    // Group skills by category
+    const categories = {};
+    userSkills.forEach(skill => {
+        const category = skill.category;
+        if (!categories[category]) {
+            categories[category] = 0;
+        }
+        categories[category]++;
+    });
+    
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: Object.keys(categories),
+            datasets: [{
+                data: Object.values(categories),
+                backgroundColor: [
+                    '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0',
+                    '#9966FF', '#FF9F40', '#FF6384', '#C9CBCF'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+}
+
+function createMarketDemandChart(marketAlignment) {
+    const ctx = document.getElementById('marketDemandChart').getContext('2d');
+    
+    const topSkills = marketAlignment.slice(0, 10);
+    const labels = topSkills.map(skill => skill.skill_name);
+    const demandScores = topSkills.map(skill => skill.demand_score);
+    const userHasSkill = topSkills.map(skill => skill.user_has_skill ? skill.demand_score : 0);
+    
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Market Demand',
+                data: demandScores,
+                backgroundColor: 'rgba(54, 162, 235, 0.5)',
+                borderColor: 'rgba(54, 162, 235, 1)',
+                borderWidth: 1
+            }, {
+                label: 'Your Skills',
+                data: userHasSkill,
+                backgroundColor: 'rgba(75, 192, 192, 0.8)',
+                borderColor: 'rgba(75, 192, 192, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Demand Score'
+                    }
+                },
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Skills'
+                    }
+                }
+            }
+        }
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,781 @@
+{% extends "base.html" %}
+
+{% block title %}Upload CV - SkillMatrix Platform{% endblock %}
+
+{% block content %}
+<div class="upload-container">
+    <div class="upload-content">
+        <div class="upload-card">
+            <div class="upload-header">
+                <div class="upload-icon">
+                    <i class="fas fa-upload"></i>
+                </div>
+                <h1 class="upload-title">Upload Your CV</h1>
+                <p class="upload-subtitle">Upload your CV to start the intelligent analysis</p>
+            </div>
+
+            <div class="upload-body">
+                <!-- Upload Form -->
+                <form id="cvUploadForm" enctype="multipart/form-data">
+                    <div class="upload-zone" id="uploadArea">
+                        <div class="upload-zone-content">
+                            <div class="upload-zone-icon">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                            </div>
+                            <h3 class="upload-zone-title">Drag and drop your CV here</h3>
+                            <p class="upload-zone-subtitle">or click to browse files</p>
+                            <input type="file" class="upload-input" id="cv_file" name="cv_file" accept=".pdf,.doc,.docx"
+                                required>
+                            <button type="button" class="btn btn-primary"
+                                onclick="document.getElementById('cv_file').click()">
+                                <i class="fas fa-folder-open"></i>
+                                Choose File
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="upload-info">
+                        <i class="fas fa-info-circle"></i>
+                        <span>Supported formats: PDF, DOC, DOCX (Max size: 16MB)</span>
+                    </div>
+
+                    <!-- File Info -->
+                    <div id="fileInfo" class="file-info d-none">
+                        <div class="file-preview">
+                            <div class="file-icon">
+                                <i class="fas fa-file-alt"></i>
+                            </div>
+                            <div class="file-details">
+                                <h6 class="file-name" id="fileName"></h6>
+                                <small class="file-size" id="fileSize"></small>
+                            </div>
+                            <button type="button" class="btn btn-outline-danger btn-sm" id="removeFile">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Upload Button -->
+                    <div class="upload-actions">
+                        <button type="submit" class="btn btn-primary btn-lg" id="uploadBtn" disabled>
+                            <i class="fas fa-upload"></i>
+                            Upload and Analyze CV
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Progress States -->
+                <div class="upload-progress d-none" id="uploadProgress">
+                    <div class="progress-header">
+                        <span>Uploading...</span>
+                        <span id="progressPercent">0%</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar progress-bar-striped progress-bar-animated" id="progressBar"
+                            role="progressbar" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="analysis-progress d-none" id="analysisProgress">
+                    <div class="analysis-spinner">
+                        <div class="spinner-border" role="status">
+                            <span class="visually-hidden">Analyzing...</span>
+                        </div>
+                    </div>
+                    <h5 class="analysis-title">Analyzing Your CV</h5>
+                    <p class="analysis-description">Our system is extracting skills, experience, and other key
+                        information...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tips Section -->
+        <div class="tips-card">
+            <div class="tips-header">
+                <div class="tips-icon">
+                    <i class="fas fa-lightbulb"></i>
+                </div>
+                <h4 class="tips-title">Tips for Better Analysis</h4>
+            </div>
+            <div class="tips-grid">
+                <div class="tips-column">
+                    <div class="tip-item">
+                        <i class="fas fa-check"></i>
+                        <span>Use a well-structured CV format</span>
+                    </div>
+                    <div class="tip-item">
+                        <i class="fas fa-check"></i>
+                        <span>Include clear section headers</span>
+                    </div>
+                    <div class="tip-item">
+                        <i class="fas fa-check"></i>
+                        <span>List specific technologies and tools</span>
+                    </div>
+                </div>
+                <div class="tips-column">
+                    <div class="tip-item">
+                        <i class="fas fa-check"></i>
+                        <span>Include years of experience</span>
+                    </div>
+                    <div class="tip-item">
+                        <i class="fas fa-check"></i>
+                        <span>Mention certifications and education</span>
+                    </div>
+                    <div class="tip-item">
+                        <i class="fas fa-check"></i>
+                        <span>Describe projects and achievements</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Success Modal -->
+<div class="modal fade" id="successModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-header-content">
+                    <div class="modal-icon success">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <h5 class="modal-title">CV Uploaded & Verified by AI!</h5>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="analysisResults" class="analysis-summary">
+                    <!-- Results will be populated here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-upload"></i> Upload Another
+                </button>
+                <button type="button" class="btn btn-primary"
+                    onclick="window.location.href='{{ url_for('dashboard.main') }}'">
+                    <i class="fas fa-tachometer-alt"></i> Go to Dashboard
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const uploadForm = document.getElementById('cvUploadForm');
+        const fileInput = document.getElementById('cv_file');
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInfo = document.getElementById('fileInfo');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const uploadProgress = document.getElementById('uploadProgress');
+        const analysisProgress = document.getElementById('analysisProgress');
+        const progressBar = document.getElementById('progressBar');
+        const progressPercent = document.getElementById('progressPercent');
+        const successModal = new bootstrap.Modal(document.getElementById('successModal'));
+
+        // Drag and drop functionality
+        uploadArea.addEventListener('dragover', function (e) {
+            e.preventDefault();
+            this.classList.add('border-success');
+        });
+
+        uploadArea.addEventListener('dragleave', function (e) {
+            e.preventDefault();
+            this.classList.remove('border-success');
+        });
+
+        uploadArea.addEventListener('drop', function (e) {
+            e.preventDefault();
+            this.classList.remove('border-success');
+
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                fileInput.files = files;
+                handleFileSelect();
+            }
+        });
+
+        // File input change
+        fileInput.addEventListener('change', handleFileSelect);
+
+        // Remove file button
+        document.getElementById('removeFile').addEventListener('click', function () {
+            fileInput.value = '';
+            fileInfo.classList.add('d-none');
+            uploadBtn.disabled = true;
+        });
+
+        function handleFileSelect() {
+            const file = fileInput.files[0];
+            if (file) {
+                // Validate file type
+                const allowedTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+                if (!allowedTypes.includes(file.type)) {
+                    showAlert('Please select a PDF, DOC, or DOCX file.', 'danger');
+                    fileInput.value = '';
+                    return;
+                }
+
+                // Validate file size (16MB)
+                if (file.size > 16 * 1024 * 1024) {
+                    showAlert('File size must be less than 16MB.', 'danger');
+                    fileInput.value = '';
+                    return;
+                }
+
+                // Show file info
+                document.getElementById('fileName').textContent = file.name;
+                document.getElementById('fileSize').textContent = formatFileSize(file.size);
+                fileInfo.classList.remove('d-none');
+                uploadBtn.disabled = false;
+            }
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        // Form submission
+        uploadForm.addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const formData = new FormData(this);
+
+            // Show upload progress
+            uploadProgress.classList.remove('d-none');
+            uploadBtn.disabled = true;
+
+            try {
+                const xhr = new XMLHttpRequest();
+
+                // Upload progress
+                xhr.upload.addEventListener('progress', function (e) {
+                    if (e.lengthComputable) {
+                        const percentComplete = (e.loaded / e.total) * 100;
+                        progressBar.style.width = percentComplete + '%';
+                        progressPercent.textContent = Math.round(percentComplete) + '%';
+                    }
+                });
+
+                xhr.onload = function () {
+                    uploadProgress.classList.add('d-none');
+
+                    if (xhr.status === 200) {
+                        const result = JSON.parse(xhr.responseText);
+
+                        if (result.success) {
+                            // Show analysis progress
+                            analysisProgress.classList.remove('d-none');
+                            document.querySelector('.analysis-title').textContent = '🤖 AI is Verifying Your CV...';
+                            document.querySelector('.analysis-description').textContent = 'AI is analyzing your skills, experience, and providing personalized recommendations...';
+
+                            setTimeout(() => {
+                                analysisProgress.classList.add('d-none');
+                                showSuccessModal(result);
+                            }, 1500);
+                        } else {
+                            showAlert(result.error, 'danger');
+                            uploadBtn.disabled = false;
+                        }
+                    } else {
+                        showAlert('Upload failed. Please try again.', 'danger');
+                        uploadBtn.disabled = false;
+                    }
+                };
+
+                xhr.onerror = function () {
+                    uploadProgress.classList.add('d-none');
+                    showAlert('Upload failed. Please check your connection and try again.', 'danger');
+                    uploadBtn.disabled = false;
+                };
+
+                xhr.open('POST', '{{ url_for("cv.upload_cv") }}');
+                xhr.send(formData);
+
+            } catch (error) {
+                uploadProgress.classList.add('d-none');
+                showAlert('Upload failed. Please try again.', 'danger');
+                uploadBtn.disabled = false;
+            }
+        });
+
+        function showSuccessModal(result) {
+            const resultsDiv = document.getElementById('analysisResults');
+            const ai = result.ai_analysis;
+            const parsing = result.parsing_result;
+
+            let html = '';
+
+            // --- Top Stats Row ---
+            html += `<div class="ai-stats-row">`;
+
+            // AI Quality Score
+            if (ai && ai.quality_score !== null && ai.quality_score !== undefined) {
+                const score = ai.quality_score;
+                const scoreColor = score >= 80 ? '#10b981' : score >= 60 ? '#f59e0b' : '#ef4444';
+                const circumference = 2 * Math.PI * 42;
+                const offset = circumference - (score / 100) * circumference;
+                html += `
+                <div class="ai-score-card">
+                    <div class="ai-score-ring">
+                        <svg width="100" height="100" viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(102,126,234,0.15)" stroke-width="8"/>
+                            <circle cx="50" cy="50" r="42" fill="none" stroke="${scoreColor}" stroke-width="8"
+                                stroke-dasharray="${circumference}" stroke-dashoffset="${offset}"
+                                stroke-linecap="round" transform="rotate(-90 50 50)"
+                                style="transition: stroke-dashoffset 1.5s ease;"/>
+                            <text x="50" y="50" text-anchor="middle" dominant-baseline="central"
+                                font-size="22" font-weight="700" fill="${scoreColor}">${score}</text>
+                        </svg>
+                    </div>
+                    <div class="ai-score-label">AI Quality Score</div>
+                </div>`;
+            }
+
+            // Parsing Stats
+            html += `
+            <div class="ai-stat-item">
+                <div class="ai-stat-value">${parsing.skill_count}</div>
+                <div class="ai-stat-label">Skills Found</div>
+            </div>
+            <div class="ai-stat-item">
+                <div class="ai-stat-value">${parsing.experience_years || 0}</div>
+                <div class="ai-stat-label">Years Exp.</div>
+            </div>
+            <div class="ai-stat-item">
+                <div class="ai-stat-value">${parsing.education_level || 'N/A'}</div>
+                <div class="ai-stat-label">Education</div>
+            </div>`;
+
+            if (ai && ai.experience_level) {
+                html += `
+            <div class="ai-stat-item">
+                <div class="ai-stat-value ai-stat-level">${ai.experience_level}</div>
+                <div class="ai-stat-label">Seniority</div>
+            </div>`;
+            }
+
+            html += `</div>`;
+
+            // --- AI Professional Summary ---
+            if (ai && ai.professional_summary) {
+                html += `
+            <div class="ai-section">
+                <div class="ai-section-header">
+                    <i class="fas fa-robot"></i>
+                    <span>AI Professional Summary</span>
+                </div>
+                <p class="ai-summary-text">${ai.professional_summary}</p>
+            </div>`;
+            }
+
+            // --- Validity Check ---
+            if (ai && ai.is_valid_cv !== undefined) {
+                const validClass = ai.is_valid_cv ? 'ai-valid' : 'ai-invalid';
+                const validIcon = ai.is_valid_cv ? 'fa-shield-alt' : 'fa-exclamation-triangle';
+                const validText = ai.is_valid_cv ? 'Verified as genuine CV' : 'This may not be a valid CV';
+                html += `
+            <div class="ai-validity ${validClass}">
+                <i class="fas ${validIcon}"></i>
+                <span>${validText}</span>
+                ${ai.verification_notes ? `<small>${ai.verification_notes}</small>` : ''}
+            </div>`;
+            }
+
+            // --- Verified Skills ---
+            if (ai && ai.verified_skills && ai.verified_skills.length > 0) {
+                html += `
+            <div class="ai-section">
+                <div class="ai-section-header">
+                    <i class="fas fa-check-double"></i>
+                    <span>AI-Verified Skills</span>
+                </div>
+                <div class="ai-skills-grid">`;
+
+                ai.verified_skills.forEach(skill => {
+                    const profColors = {
+                        'Expert': '#8b5cf6',
+                        'Advanced': '#3b82f6',
+                        'Intermediate': '#10b981',
+                        'Beginner': '#6b7280'
+                    };
+                    const color = profColors[skill.proficiency] || '#6b7280';
+                    html += `
+                    <div class="ai-skill-badge" title="${skill.evidence || ''}">
+                        <span class="ai-skill-name">${skill.skill_name}</span>
+                        <span class="ai-skill-level" style="background:${color}">${skill.proficiency}</span>
+                    </div>`;
+                });
+
+                html += `</div></div>`;
+            }
+
+            // --- Strengths ---
+            if (ai && ai.strengths && ai.strengths.length > 0) {
+                html += `
+            <div class="ai-section">
+                <div class="ai-section-header">
+                    <i class="fas fa-star"></i>
+                    <span>Key Strengths</span>
+                </div>
+                <div class="ai-strengths-list">`;
+                ai.strengths.forEach(s => {
+                    html += `<div class="ai-strength-item"><i class="fas fa-check-circle"></i>${s}</div>`;
+                });
+                html += `</div></div>`;
+            }
+
+            // --- Improvement Suggestions ---
+            if (ai && ai.improvement_suggestions && ai.improvement_suggestions.length > 0) {
+                html += `
+            <div class="ai-section">
+                <div class="ai-section-header">
+                    <i class="fas fa-lightbulb"></i>
+                    <span>Improvement Suggestions</span>
+                </div>
+                <div class="ai-suggestions-list">`;
+
+                ai.improvement_suggestions.forEach(s => {
+                    const prioColors = { 'High': '#ef4444', 'Medium': '#f59e0b', 'Low': '#6b7280' };
+                    const pColor = prioColors[s.priority] || '#6b7280';
+                    html += `
+                    <div class="ai-suggestion-card">
+                        <div class="ai-suggestion-header">
+                            <span class="ai-suggestion-area">${s.area}</span>
+                            <span class="ai-suggestion-prio" style="color:${pColor}">● ${s.priority}</span>
+                        </div>
+                        <p class="ai-suggestion-text">${s.suggestion}</p>
+                    </div>`;
+                });
+
+                html += `</div></div>`;
+            }
+
+            // --- ATS Tips ---
+            if (ai && ai.ats_tips && ai.ats_tips.length > 0) {
+                html += `
+            <div class="ai-section">
+                <div class="ai-section-header">
+                    <i class="fas fa-search"></i>
+                    <span>ATS Optimization Tips</span>
+                </div>
+                <div class="ai-ats-list">`;
+                ai.ats_tips.forEach(tip => {
+                    html += `<div class="ai-ats-item"><i class="fas fa-arrow-right"></i>${tip}</div>`;
+                });
+                html += `</div></div>`;
+            }
+
+            resultsDiv.innerHTML = html;
+            successModal.show();
+        }
+
+        function showAlert(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+            alertDiv.innerHTML = `
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+
+            const container = document.querySelector('.upload-content') || document.querySelector('.container');
+            container.insertBefore(alertDiv, container.firstChild);
+
+            // Auto-dismiss after 5 seconds
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.remove();
+                }
+            }, 5000);
+        }
+    });
+</script>
+
+<style>
+    .upload-area {
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .upload-area:hover {
+        background-color: #f8f9fa;
+    }
+
+    .upload-area.border-success {
+        border-color: #28a745 !important;
+        background-color: #d4edda;
+    }
+
+    .progress-bar-animated {
+        animation: progress-bar-stripes 1s linear infinite;
+    }
+
+    @keyframes progress-bar-stripes {
+        0% {
+            background-position: 1rem 0;
+        }
+
+        100% {
+            background-position: 0 0;
+        }
+    }
+
+    /* ========== AI Analysis Styles ========== */
+    .ai-stats-row {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1.5rem;
+        flex-wrap: wrap;
+        padding: 1rem 0;
+        margin-bottom: 1rem;
+        border-bottom: 1px solid rgba(102, 126, 234, 0.12);
+    }
+
+    .ai-score-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .ai-score-label {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: #64748b;
+        margin-top: 0.25rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .ai-stat-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-width: 80px;
+    }
+
+    .ai-stat-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--text-primary, #1a202c);
+    }
+
+    .ai-stat-value.ai-stat-level {
+        font-size: 0.95rem;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .ai-stat-label {
+        font-size: 0.72rem;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-weight: 600;
+    }
+
+    .ai-section {
+        margin-bottom: 1rem;
+    }
+
+    .ai-section-header {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 700;
+        font-size: 0.95rem;
+        color: var(--text-primary, #1a202c);
+        margin-bottom: 0.6rem;
+    }
+
+    .ai-section-header i {
+        color: #667eea;
+        font-size: 0.9rem;
+    }
+
+    .ai-summary-text {
+        font-size: 0.9rem;
+        color: var(--text-secondary, #4a5568);
+        line-height: 1.6;
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.06), rgba(118, 75, 162, 0.06));
+        border-radius: 10px;
+        padding: 0.8rem 1rem;
+        border-left: 3px solid #667eea;
+        margin: 0;
+    }
+
+    .ai-validity {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.6rem 1rem;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+    }
+
+    .ai-validity small {
+        font-weight: 400;
+        margin-left: auto;
+        color: #64748b;
+    }
+
+    .ai-valid {
+        background: rgba(16, 185, 129, 0.1);
+        color: #059669;
+        border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+
+    .ai-invalid {
+        background: rgba(239, 68, 68, 0.1);
+        color: #dc2626;
+        border: 1px solid rgba(239, 68, 68, 0.2);
+    }
+
+    .ai-skills-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+    }
+
+    .ai-skill-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        background: var(--card-bg, #fff);
+        border: 1px solid rgba(102, 126, 234, 0.18);
+        border-radius: 20px;
+        padding: 0.3rem 0.7rem;
+        font-size: 0.78rem;
+        cursor: default;
+        transition: all 0.2s;
+    }
+
+    .ai-skill-badge:hover {
+        border-color: #667eea;
+        box-shadow: 0 2px 8px rgba(102, 126, 234, 0.12);
+    }
+
+    .ai-skill-name {
+        font-weight: 600;
+        color: var(--text-primary, #1a202c);
+    }
+
+    .ai-skill-level {
+        font-size: 0.65rem;
+        font-weight: 700;
+        color: #fff;
+        padding: 0.1rem 0.45rem;
+        border-radius: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+
+    .ai-strengths-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+    }
+
+    .ai-strength-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.85rem;
+        color: var(--text-secondary, #4a5568);
+    }
+
+    .ai-strength-item i {
+        color: #10b981;
+        font-size: 0.75rem;
+    }
+
+    .ai-suggestions-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+    }
+
+    .ai-suggestion-card {
+        background: var(--card-bg, #f9fafb);
+        border: 1px solid rgba(102, 126, 234, 0.1);
+        border-radius: 8px;
+        padding: 0.7rem 0.9rem;
+    }
+
+    .ai-suggestion-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.3rem;
+    }
+
+    .ai-suggestion-area {
+        font-weight: 700;
+        font-size: 0.82rem;
+        color: var(--text-primary, #1a202c);
+    }
+
+    .ai-suggestion-prio {
+        font-size: 0.72rem;
+        font-weight: 700;
+    }
+
+    .ai-suggestion-text {
+        font-size: 0.82rem;
+        color: var(--text-secondary, #64748b);
+        margin: 0;
+        line-height: 1.5;
+    }
+
+    .ai-ats-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+    }
+
+    .ai-ats-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+        font-size: 0.82rem;
+        color: var(--text-secondary, #4a5568);
+    }
+
+    .ai-ats-item i {
+        color: #667eea;
+        font-size: 0.7rem;
+        margin-top: 0.2rem;
+    }
+
+    /* Modal sizing for AI results */
+    #successModal .modal-body {
+        max-height: 70vh;
+        overflow-y: auto;
+        padding: 1.2rem;
+    }
+
+    #successModal .modal-body::-webkit-scrollbar {
+        width: 5px;
+    }
+
+    #successModal .modal-body::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    #successModal .modal-body::-webkit-scrollbar-thumb {
+        background: rgba(102, 126, 234, 0.25);
+        border-radius: 10px;
+    }
+</style>
+{% endblock %}

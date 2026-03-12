@@ -1,0 +1,21 @@
+work_year,experience_level,employment_type,job_title,salary_in_usd,company_location,company_size,skills
+2024,SE,FT,Data Scientist,150000,US,M,Python;SQL;TensorFlow;PyTorch;AWS
+2024,MI,FT,Data Scientist,110000,US,M,Python;SQL;Scikit-learn;Pandas
+2024,SE,FT,Data Scientist,160000,US,L,Python;R;Spark;Hadoop;AWS
+2023,MI,FT,Data Scientist,95000,IN,L,Python;SQL;Tableau;PowerBI
+2024,EN,FT,Data Scientist,70000,US,S,Python;Pandas;NumPy;Matplotlib
+2024,SE,FT,Machine Learning Engineer,180000,US,M,Python;TensorFlow;Keras;Docker;Kubernetes
+2024,MI,FT,Machine Learning Engineer,130000,DE,M,Python;PyTorch;MLflow;AWS
+2024,SE,FT,Cloud Architect,190000,US,L,AWS;Azure;Terraform;Docker;Kubernetes
+2024,SE,FT,Cloud Architect,175000,GB,L,GCP;Python;Go;Terraform
+2024,SE,FT,DevOps Engineer,140000,US,M,Docker;Kubernetes;Jenkins;Ansible;AWS
+2024,MI,FT,DevOps Engineer,110000,CA,M,Linux;Bash;Python;AWS;Terraform
+2024,SE,FT,Backend Developer,135000,US,M,Java;Spring Boot;SQL;Microservices;AWS
+2024,MI,FT,Backend Developer,105000,DE,M,Node.js;Express;MongoDB;Redis;Docker
+2024,EN,FT,Backend Developer,80000,IN,S,Python;Django;PostgreSQL
+2024,SE,FT,Frontend Developer,125000,US,M,React;TypeScript;Redux;HTML;CSS
+2024,MI,FT,Frontend Developer,95000,UK,M,Vue.js;JavaScript;SASS;Webpack
+2024,SE,FT,Full Stack Developer,145000,US,M,React;Node.js;TypeScript;SQL;AWS
+2024,MI,FT,Full Stack Developer,115000,CA,L,Angular;Java;Spring;Oracle
+2024,SE,FT,Software Engineer,140000,US,L,Python;Go;C++;System Design
+2024,MI,FT,Software Engineer,110000,IN,L,Java;Spring;SQL;Hibernate

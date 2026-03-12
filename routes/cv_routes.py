@@ -1,0 +1,511 @@
+"""
+CV upload and management routes
+Handles file uploads, parsing, and CV data management
+"""
+
+from flask import Blueprint, request, jsonify, session, render_template, redirect, url_for, flash
+import os
+import uuid
+from werkzeug.utils import secure_filename
+from datetime import datetime
+from data.database import get_db_connection
+from services.cv_parser_service import CVParserService
+from routes.auth_routes import require_auth
+
+cv_bp = Blueprint('cv', __name__)
+
+# Allowed file extensions
+ALLOWED_EXTENSIONS = {'pdf', 'doc', 'docx'}
+MAX_FILE_SIZE = 16 * 1024 * 1024  # 16MB
+
+def allowed_file(filename):
+    """Check if file extension is allowed"""
+    return '.' in filename and \
+           filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+
+def get_file_size(file):
+    """Get file size"""
+    file.seek(0, 2)  # Seek to end
+    size = file.tell()
+    file.seek(0)  # Reset to beginning
+    return size
+
+@cv_bp.route('/upload', methods=['GET', 'POST'])
+@require_auth
+def upload_cv():
+    """Upload and parse CV"""
+    if request.method == 'GET':
+        return render_template('cv/upload.html')
+    
+    try:
+        # Check if file is present
+        if 'cv_file' not in request.files:
+            return jsonify({
+                'success': False,
+                'error': 'No file selected'
+            }), 400
+        
+        file = request.files['cv_file']
+        
+        if file.filename == '':
+            return jsonify({
+                'success': False,
+                'error': 'No file selected'
+            }), 400
+        
+        # Validate file
+        if not allowed_file(file.filename):
+            return jsonify({
+                'success': False,
+                'error': 'Invalid file type. Please upload PDF, DOC, or DOCX files only.'
+            }), 400
+        
+        # Check file size
+        file_size = get_file_size(file)
+        if file_size > MAX_FILE_SIZE:
+            return jsonify({
+                'success': False,
+                'error': f'File too large. Maximum size is {MAX_FILE_SIZE // (1024*1024)}MB.'
+            }), 400
+        
+        if file_size == 0:
+            return jsonify({
+                'success': False,
+                'error': 'File is empty'
+            }), 400
+        
+        # Generate unique filename
+        original_filename = secure_filename(file.filename)
+        file_extension = original_filename.rsplit('.', 1)[1].lower()
+        unique_filename = f"{uuid.uuid4().hex}.{file_extension}"
+        
+        # Create user-specific upload directory
+        user_upload_dir = os.path.join('uploads', str(session['user_id']))
+        os.makedirs(user_upload_dir, exist_ok=True)
+        
+        file_path = os.path.join(user_upload_dir, unique_filename)
+        
+        # Save file
+        file.save(file_path)
+        
+        # Store upload record in database
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        
+        # Deactivate previous CVs for this user
+        cursor.execute('''
+            UPDATE cv_uploads 
+            SET is_active = 0 
+            WHERE user_id = ?
+        ''', (session['user_id'],))
+        
+        # Insert new CV upload record
+        cursor.execute('''
+            INSERT INTO cv_uploads (user_id, filename, original_filename, file_path, is_active)
+            VALUES (?, ?, ?, ?, 1)
+        ''', (session['user_id'], unique_filename, original_filename, file_path))
+        
+        cv_upload_id = cursor.lastrowid
+        conn.commit()
+        conn.close()
+        
+        # Parse CV asynchronously (in a real app, you'd use Celery or similar)
+        parser_service = CVParserService()
+        parsing_result = parser_service.parse_cv(file_path, cv_upload_id)
+        
+        if not parsing_result['success']:
+            # Delete the uploaded file if parsing failed
+            try:
+                os.remove(file_path)
+            except:
+                pass
+            
+            # Remove database record
+            conn = get_db_connection()
+            cursor = conn.cursor()
+            cursor.execute('DELETE FROM cv_uploads WHERE id = ?', (cv_upload_id,))
+            conn.commit()
+            conn.close()
+            
+            return jsonify({
+                'success': False,
+                'error': f'CV parsing failed: {parsing_result["error"]}'
+            }), 400
+        
+        # --- OpenRouter AI Verification ---
+        ai_analysis = None
+        try:
+            from services.openrouter_cv_service import OpenRouterCVService
+            openrouter_service = OpenRouterCVService()
+            
+            # Get the raw text from the parsing result for AI analysis
+            raw_text = parser_service.extract_text_from_file(file_path)
+            ai_analysis = openrouter_service.analyze_cv(raw_text)
+            print("✓ OpenRouter AI CV verification completed")
+        except Exception as e:
+            print(f"⚠ OpenRouter AI analysis skipped: {str(e)}")
+            ai_analysis = {
+                "quality_score": None,
+                "professional_summary": "AI analysis is temporarily unavailable. Your CV has been parsed successfully.",
+                "verified_skills": [],
+                "strengths": [],
+                "improvement_suggestions": [],
+                "ats_tips": [],
+                "is_valid_cv": True,
+                "verification_notes": "AI verification skipped.",
+                "ai_available": False
+            }
+        
+        return jsonify({
+            'success': True,
+            'message': 'CV uploaded and parsed successfully',
+            'cv_upload_id': cv_upload_id,
+            'parsing_result': {
+                'skill_count': parsing_result['skill_count'],
+                'experience_years': parsing_result['experience_years'],
+                'education_level': parsing_result['education_level'],
+                'text_length': parsing_result['text_length']
+            },
+            'ai_analysis': ai_analysis,
+            'redirect_url': url_for('dashboard.main')
+        })
+    
+    except Exception as e:
+        return jsonify({
+            'success': False,
+            'error': f'Upload failed: {str(e)}'
+        }), 500
+
+@cv_bp.route('/list')
+@require_auth
+def list_cvs():
+    """List user's uploaded CVs"""
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        
+        cursor.execute('''
+            SELECT cu.id, cu.original_filename, cu.upload_date, cu.is_active,
+                   pcd.experience_years, pcd.education_level,
+                   json_array_length(pcd.extracted_skills) as skill_count
+            FROM cv_uploads cu
+            LEFT JOIN parsed_cv_data pcd ON cu.id = pcd.cv_upload_id
+            WHERE cu.user_id = ?
+            ORDER BY cu.upload_date DESC
+        ''', (session['user_id'],))
+        
+        cvs = cursor.fetchall()
+        conn.close()
+        
+        cv_list = []
+        for cv in cvs:
+            cv_list.append({
+                'id': cv['id'],
+                'filename': cv['original_filename'],
+                'upload_date': cv['upload_date'],
+                'is_active': bool(cv['is_active']),
+                'experience_years': cv['experience_years'] or 0,
+                'education_level': cv['education_level'] or 'Not Specified',
+                'skill_count': cv['skill_count'] or 0
+            })
+        
+        return jsonify({
+            'success': True,
+            'cvs': cv_list
+        })
+    
+    except Exception as e:
+        return jsonify({
+            'success': False,
+            'error': f'Failed to retrieve CVs: {str(e)}'
+        }), 500
+
+@cv_bp.route('/details/<int:cv_id>')
+@require_auth
+def cv_details(cv_id):
+    """Get detailed CV information"""
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        
+        # Verify CV belongs to user
+        cursor.execute('''
+            SELECT cu.*, pcd.*
+            FROM cv_uploads cu
+            LEFT JOIN parsed_cv_data pcd ON cu.id = pcd.cv_upload_id
+            WHERE cu.id = ? AND cu.user_id = ?
+        ''', (cv_id, session['user_id']))
+        
+        cv_data = cursor.fetchone()
+        
+        if not cv_data:
+            conn.close()
+            return jsonify({
+                'success': False,
+                'error': 'CV not found'
+            }), 404
+        
+        # Get analysis history for this CV
+        cursor.execute('''
+            SELECT car.*, jr.role_name, c.company_name
+            FROM cv_analysis_results car
+            JOIN job_roles jr ON car.job_role_id = jr.id
+            LEFT JOIN companies c ON car.company_id = c.id
+            WHERE car.cv_upload_id = ?
+            ORDER BY car.analysis_date DESC
+            LIMIT 10
+        ''', (cv_id,))
+        
+        analyses = cursor.fetchall()
+        conn.close()
+        
+        # Parse JSON fields
+        import json
+        
+        cv_details = {
+            'id': cv_data['id'],
+            'filename': cv_data['original_filename'],
+            'upload_date': cv_data['upload_date'],
+            'is_active': bool(cv_data['is_active']),
+            'experience_years': cv_data['experience_years'] or 0,
+            'education_level': cv_data['education_level'] or 'Not Specified',
+            'extracted_skills': json.loads(cv_data['extracted_skills']) if cv_data['extracted_skills'] else [],
+            'certifications': json.loads(cv_data['certifications']) if cv_data['certifications'] else [],
+            'projects': json.loads(cv_data['projects']) if cv_data['projects'] else [],
+            'tools_technologies': json.loads(cv_data['tools_technologies']) if cv_data['tools_technologies'] else [],
+            'parsed_at': cv_data['parsed_at']
+        }
+        
+        analysis_history = []
+        for analysis in analyses:
+            analysis_history.append({
+                'id': analysis['id'],
+                'job_role': analysis['role_name'],
+                'company': analysis['company_name'],
+                'overall_match': analysis['overall_match_percentage'],
+                'skill_match': analysis['skill_match_percentage'],
+                'experience_match': analysis['experience_match_percentage'],
+                'ats_score': analysis['ats_compatibility_score'],
+                'analysis_date': analysis['analysis_date']
+            })
+        
+        return jsonify({
+            'success': True,
+            'cv_details': cv_details,
+            'analysis_history': analysis_history
+        })
+    
+    except Exception as e:
+        return jsonify({
+            'success': False,
+            'error': f'Failed to retrieve CV details: {str(e)}'
+        }), 500
+
+@cv_bp.route('/activate/<int:cv_id>', methods=['POST'])
+@require_auth
+def activate_cv(cv_id):
+    """Set a CV as the active one for analysis"""
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        
+        # Verify CV belongs to user
+        cursor.execute('''
+            SELECT id FROM cv_uploads 
+            WHERE id = ? AND user_id = ?
+        ''', (cv_id, session['user_id']))
+        
+        if not cursor.fetchone():
+            conn.close()
+            return jsonify({
+                'success': False,
+                'error': 'CV not found'
+            }), 404
+        
+        # Deactivate all CVs for this user
+        cursor.execute('''
+            UPDATE cv_uploads 
+            SET is_active = 0 
+            WHERE user_id = ?
+        ''', (session['user_id'],))
+        
+        # Activate the selected CV
+        cursor.execute('''
+            UPDATE cv_uploads 
+            SET is_active = 1 
+            WHERE id = ?
+        ''', (cv_id,))
+        
+        conn.commit()
+        conn.close()
+        
+        return jsonify({
+            'success': True,
+            'message': 'CV activated successfully'
+        })
+    
+    except Exception as e:
+        return jsonify({
+            'success': False,
+            'error': f'Failed to activate CV: {str(e)}'
+        }), 500
+
+@cv_bp.route('/delete/<int:cv_id>', methods=['DELETE'])
+@require_auth
+def delete_cv(cv_id):
+    """Delete a CV and its associated data"""
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        
+        # Get CV file path and verify ownership
+        cursor.execute('''
+            SELECT file_path FROM cv_uploads 
+            WHERE id = ? AND user_id = ?
+        ''', (cv_id, session['user_id']))
+        
+        cv_data = cursor.fetchone()
+        
+        if not cv_data:
+            conn.close()
+            return jsonify({
+                'success': False,
+                'error': 'CV not found'
+            }), 404
+        
+        file_path = cv_data['file_path']
+        
+        # Delete from database (cascade will handle related records)
+        cursor.execute('DELETE FROM cv_uploads WHERE id = ?', (cv_id,))
+        conn.commit()
+        conn.close()
+        
+        # Delete physical file
+        try:
+            if os.path.exists(file_path):
+                os.remove(file_path)
+        except Exception as e:
+            # Log the error but don't fail the request
+            print(f"Warning: Could not delete file {file_path}: {str(e)}")
+        
+        return jsonify({
+            'success': True,
+            'message': 'CV deleted successfully'
+        })
+    
+    except Exception as e:
+        return jsonify({
+            'success': False,
+            'error': f'Failed to delete CV: {str(e)}'
+        }), 500
+
+@cv_bp.route('/reparse/<int:cv_id>', methods=['POST'])
+@require_auth
+def reparse_cv(cv_id):
+    """Reparse an existing CV"""
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        
+        # Get CV file path and verify ownership
+        cursor.execute('''
+            SELECT file_path FROM cv_uploads 
+            WHERE id = ? AND user_id = ?
+        ''', (cv_id, session['user_id']))
+        
+        cv_data = cursor.fetchone()
+        
+        if not cv_data:
+            conn.close()
+            return jsonify({
+                'success': False,
+                'error': 'CV not found'
+            }), 404
+        
+        file_path = cv_data['file_path']
+        
+        # Check if file still exists
+        if not os.path.exists(file_path):
+            conn.close()
+            return jsonify({
+                'success': False,
+                'error': 'CV file not found on disk'
+            }), 404
+        
+        # Delete existing parsed data
+        cursor.execute('DELETE FROM parsed_cv_data WHERE cv_upload_id = ?', (cv_id,))
+        conn.commit()
+        conn.close()
+        
+        # Reparse CV
+        parser_service = CVParserService()
+        parsing_result = parser_service.parse_cv(file_path, cv_id)
+        
+        if not parsing_result['success']:
+            return jsonify({
+                'success': False,
+                'error': f'CV reparsing failed: {parsing_result["error"]}'
+            }), 400
+        
+        return jsonify({
+            'success': True,
+            'message': 'CV reparsed successfully',
+            'parsing_result': {
+                'skill_count': parsing_result['skill_count'],
+                'experience_years': parsing_result['experience_years'],
+                'education_level': parsing_result['education_level'],
+                'text_length': parsing_result['text_length']
+            }
+        })
+    
+    except Exception as e:
+        return jsonify({
+            'success': False,
+            'error': f'Failed to reparse CV: {str(e)}'
+        }), 500
+
+@cv_bp.route('/active')
+@require_auth
+def get_active_cv():
+    """Get the currently active CV for the user"""
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        
+        cursor.execute('''
+            SELECT cu.id, cu.original_filename, cu.upload_date,
+                   pcd.experience_years, pcd.education_level,
+                   json_array_length(pcd.extracted_skills) as skill_count
+            FROM cv_uploads cu
+            LEFT JOIN parsed_cv_data pcd ON cu.id = pcd.cv_upload_id
+            WHERE cu.user_id = ? AND cu.is_active = 1
+            ORDER BY cu.upload_date DESC
+            LIMIT 1
+        ''', (session['user_id'],))
+        
+        active_cv = cursor.fetchone()
+        conn.close()
+        
+        if not active_cv:
+            return jsonify({
+                'success': False,
+                'error': 'No active CV found. Please upload a CV first.'
+            }), 404
+        
+        return jsonify({
+            'success': True,
+            'active_cv': {
+                'id': active_cv['id'],
+                'filename': active_cv['original_filename'],
+                'upload_date': active_cv['upload_date'],
+                'experience_years': active_cv['experience_years'] or 0,
+                'education_level': active_cv['education_level'] or 'Not Specified',
+                'skill_count': active_cv['skill_count'] or 0
+            }
+        })
+    
+    except Exception as e:
+        return jsonify({
+            'success': False,
+            'error': f'Failed to retrieve active CV: {str(e)}'
+        }), 500

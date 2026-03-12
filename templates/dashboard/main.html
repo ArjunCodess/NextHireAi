@@ -1,0 +1,536 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - SkillMatrix Platform{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Welcome Header -->
+    <div class="dashboard-header">
+        <div class="welcome-section">
+            <h1 class="welcome-title">Welcome back, {{ session.username }}!</h1>
+            <p class="welcome-subtitle">Professional CV Analysis Dashboard</p>
+            <div class="hero-divider"></div>
+        </div>
+    </div>
+
+    <!-- CV Compliance Check -->
+    <div class="compliance-section" id="complianceSection">
+        <div class="card compliance-card">
+            <div class="card-header">
+                <div class="card-header-content">
+                    <div class="card-icon">
+                        <i class="fas fa-clipboard-check"></i>
+                    </div>
+                    <div>
+                        <h3 class="card-title">CV Essentials Compliance Check</h3>
+                        <p class="card-subtitle">Evaluate if your CV meets professional and ATS-ready standards</p>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="compliance-cta">
+                    <button class="btn btn-primary btn-lg" onclick="checkCVCompliance()">
+                        <i class="fas fa-search"></i>
+                        Check CV Compliance
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Compliance Results -->
+    <div id="complianceResults" class="compliance-results d-none">
+
+        <!-- Overview Cards -->
+        <div class="results-grid">
+            <div class="overview-card">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="score-display">
+                            <div class="score-value" id="complianceScore">0%</div>
+                            <div class="score-label">CV Compliance Score</div>
+                            <div class="score-status" id="complianceStatus">Status</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="breakdown-card">
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="card-title">Score Breakdown</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="score-metrics">
+                            <div class="metric">
+                                <span class="metric-value" id="contactScore">0</span>
+                                <span class="metric-label">Contact / 15</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-value" id="educationScore">0</span>
+                                <span class="metric-label">Education / 20</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-value" id="skillsScore">0</span>
+                                <span class="metric-label">Skills / 20</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-value" id="experienceScore">0</span>
+                                <span class="metric-label">Experience / 20</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-value" id="atsScore">0</span>
+                                <span class="metric-label">ATS / 20</span>
+                            </div>
+                            <div class="metric bonus-metric">
+                                <span class="metric-value" id="certificationScore">0</span>
+                                <span class="metric-label">Certifications / 5</span>
+                                <span class="metric-badge">Bonus</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section Checklist -->
+        <div class="card checklist-card">
+            <div class="card-header">
+                <div class="card-header-content">
+                    <div class="card-icon">
+                        <i class="fas fa-list-check"></i>
+                    </div>
+                    <div>
+                        <h4 class="card-title">Section Checklist</h4>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div id="sectionChecklist" class="checklist-grid">
+                    <!-- Checklist will be populated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Points Awarded -->
+        <div class="card points-card">
+            <div class="card-header">
+                <div class="card-header-content">
+                    <div class="card-icon">
+                        <i class="fas fa-calculator"></i>
+                    </div>
+                    <div>
+                        <h4 class="card-title">Points Awarded for This CV</h4>
+                        <p class="card-subtitle">Exact points awarded using system scoring logic</p>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div id="pointsAwardedContent">
+                    <!-- Points breakdown will be populated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Missing Essentials -->
+        <div class="card missing-card d-none" id="missingEssentialsCard">
+            <div class="card-header">
+                <div class="card-header-content">
+                    <div class="card-icon warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div>
+                        <h4 class="card-title">Missing Essentials</h4>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body" id="missingEssentialsContent">
+                <!-- Missing essentials will be populated here -->
+            </div>
+        </div>
+
+        <!-- Improvement Tips -->
+        <div class="card tips-card d-none" id="improvementTipsCard">
+            <div class="card-header">
+                <div class="card-header-content">
+                    <div class="card-icon success">
+                        <i class="fas fa-lightbulb"></i>
+                    </div>
+                    <div>
+                        <h4 class="card-title">Improvement Tips</h4>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body" id="improvementTipsContent">
+                <!-- Improvement tips will be populated here -->
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    let currentCompliance = null;
+
+    document.addEventListener('DOMContentLoaded', function () {
+        // No need to load roles anymore since Job Role Analysis is removed
+    });
+
+    // CV Compliance Functions
+    async function checkCVCompliance() {
+        try {
+            // Show loading state
+            const button = document.querySelector('button[onclick="checkCVCompliance()"]');
+            const originalText = button.innerHTML;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Checking...';
+            button.disabled = true;
+
+            const response = await fetch('/dashboard/cv-compliance');
+            const result = await response.json();
+
+            if (result.success) {
+                currentCompliance = result.compliance;
+                displayComplianceResults(result.compliance);
+            } else {
+                showAlert(result.error, 'danger');
+            }
+
+            // Restore button
+            button.innerHTML = originalText;
+            button.disabled = false;
+
+        } catch (error) {
+            showAlert('Compliance check failed. Please try again.', 'danger');
+
+            // Restore button
+            const button = document.querySelector('button[onclick="checkCVCompliance()"]');
+            button.innerHTML = '<i class="fas fa-search"></i> Check CV Compliance';
+            button.disabled = false;
+        }
+    }
+
+    function displayComplianceResults(compliance) {
+        // Show results section
+        document.getElementById('complianceResults').classList.remove('d-none');
+
+        // Update compliance overview
+        document.getElementById('complianceScore').textContent = compliance.final_score + '%';
+        document.getElementById('complianceStatus').textContent = compliance.status;
+
+        // Update score color based on status
+        const scoreElement = document.getElementById('complianceScore');
+
+        if (compliance.final_score < 50) {
+            scoreElement.className = 'score-value danger';
+        } else if (compliance.final_score < 75) {
+            scoreElement.className = 'score-value warning';
+        } else {
+            scoreElement.className = 'score-value success';
+        }
+
+        // Update score breakdown
+        document.getElementById('contactScore').textContent = Math.round(compliance.section_scores.contact_info);
+        document.getElementById('educationScore').textContent = Math.round(compliance.section_scores.education);
+        document.getElementById('skillsScore').textContent = Math.round(compliance.section_scores.skills);
+        document.getElementById('experienceScore').textContent = Math.round(compliance.section_scores.experience_projects);
+        document.getElementById('atsScore').textContent = Math.round(compliance.section_scores.ats_structure);
+        document.getElementById('certificationScore').textContent = Math.round(compliance.section_scores.certifications || 0);
+
+        // Display section checklist
+        displaySectionChecklist(compliance.section_checklist);
+
+        // Display points awarded breakdown
+        displayPointsAwarded(compliance);
+
+        // Display missing essentials
+        displayMissingEssentials(compliance.missing_essentials);
+
+        // Display improvement tips
+        displayImprovementTips(compliance.improvement_tips);
+    }
+
+    function displaySectionChecklist(checklist) {
+        const checklistContainer = document.getElementById('sectionChecklist');
+
+        let html = '';
+
+        checklist.forEach((category, index) => {
+            html += `<div class="checklist-category">`;
+            html += `<h6>${category.category}</h6>`;
+            html += `<div class="checklist-items">`;
+
+            category.items.forEach((item, itemIndex) => {
+                const statusClass = item.detected ? 'detected' : 'missing';
+                const icon = item.detected ?
+                    '<i class="fas fa-check-circle"></i>' :
+                    '<i class="fas fa-times-circle"></i>';
+
+                // Check if this is the Skills item
+                const isSkillsItem = item.name.includes('Skills') && item.name.includes('detected');
+                const clickableClass = isSkillsItem ? 'clickable-item' : '';
+                const expandIcon = isSkillsItem ? '<i class="fas fa-chevron-down expand-icon"></i>' : '';
+
+                html += `
+                <div class="checklist-item ${statusClass} ${clickableClass}" ${isSkillsItem ? `onclick="toggleSkillsList('${category.category}')"` : ''}>
+                    ${icon}
+                    <span>${item.name}</span>
+                    ${expandIcon}
+                </div>
+            `;
+
+                // Add hidden skills list if this is the Skills item
+                if (isSkillsItem && currentCompliance) {
+                    const skillsDetails = currentCompliance.section_details.skills;
+                    html += `
+                    <div id="skillsList-${category.category}" class="skills-list-container" style="display: none;">
+                        <div class="skills-list">
+                            ${getDetectedSkillsHTML(skillsDetails)}
+                        </div>
+                    </div>
+                `;
+                }
+            });
+
+            html += `</div></div>`;
+        });
+
+        checklistContainer.innerHTML = html;
+    }
+
+    function getDetectedSkillsHTML(skillsDetails) {
+        if (!currentCompliance || !currentCompliance.section_details || !currentCompliance.section_details.skills) {
+            return '<p class="text-muted">No skills data available</p>';
+        }
+
+        const skillsSection = currentCompliance.section_details.skills;
+        const detectedSkills = skillsSection.detected_skills || [];
+        
+        if (detectedSkills.length === 0) {
+            return '<p class="text-muted mb-0">No skills detected in CV</p>';
+        }
+        
+        // Display skills as tags
+        let html = `
+            <div class="mb-2">
+                <strong><i class="fas fa-check-circle text-success me-2"></i>${detectedSkills.length} Technical Skills Detected:</strong>
+            </div>
+            <div class="skills-tags">
+        `;
+        
+        detectedSkills.forEach(skill => {
+            html += `<span class="skill-tag"><i class="fas fa-code"></i> ${skill}</span>`;
+        });
+        
+        html += `
+            </div>
+            <div class="mt-2">
+                <small class="text-muted">
+                    <i class="fas fa-info-circle me-1"></i>
+                    Skills are extracted from your CV and analyzed for ATS compatibility.
+                </small>
+            </div>
+        `;
+        
+        return html;
+    }
+
+    function toggleSkillsList(category) {
+        const skillsList = document.getElementById(`skillsList-${category}`);
+        const expandIcon = event.currentTarget.querySelector('.expand-icon');
+        
+        if (skillsList) {
+            if (skillsList.style.display === 'none') {
+                skillsList.style.display = 'block';
+                if (expandIcon) expandIcon.classList.add('expanded');
+            } else {
+                skillsList.style.display = 'none';
+                if (expandIcon) expandIcon.classList.remove('expanded');
+            }
+        }
+    }
+
+    function displayPointsAwarded(compliance) {
+        const container = document.getElementById('pointsAwardedContent');
+
+        let html = '<div class="points-breakdown">';
+
+        // Contact Information Section
+        const contactDetails = compliance.section_details.contact_info;
+        const contactScore = compliance.section_scores.contact_info;
+
+        html += '<div class="points-section">';
+        html += '<h6><i class="fas fa-address-card"></i> Contact Information</h6>';
+        html += '<div class="points-list">';
+
+        // Core Contact Fields
+        const coreFields = [
+            { name: 'Full Name', detected: contactDetails.core_contact.full_name, points: 4 },
+            { name: 'Email', detected: contactDetails.core_contact.email, points: 4 },
+            { name: 'Phone Number', detected: contactDetails.core_contact.phone, points: 3 },
+            { name: 'Location', detected: contactDetails.core_contact.location, points: 2 }
+        ];
+
+        coreFields.forEach(field => {
+            const earned = field.detected ? field.points : 0;
+            const badgeClass = field.detected ? 'earned' : 'missing';
+            html += `
+            <div class="points-item">
+                <span>${field.name}</span>
+                <span class="points-badge ${badgeClass}">${earned}/${field.points}</span>
+            </div>
+        `;
+        });
+
+        // Professional Presence Bonus
+        const bonusFields = [
+            { name: 'GitHub Profile', detected: contactDetails.professional_presence.github, points: 1 },
+            { name: 'LinkedIn Profile', detected: contactDetails.professional_presence.linkedin, points: 1 }
+        ];
+
+        bonusFields.forEach(field => {
+            const earned = field.detected ? field.points : 0;
+            const badgeClass = field.detected ? 'earned' : 'missing';
+            html += `
+            <div class="points-item">
+                <span>${field.name} (Bonus)</span>
+                <span class="points-badge ${badgeClass}">+${earned}/${field.points}</span>
+            </div>
+        `;
+        });
+
+        html += `
+        <div class="points-item">
+            <strong>Contact Total</strong>
+            <strong class="points-badge">${contactScore}/15</strong>
+        </div>
+    `;
+        html += '</div></div>';
+
+        // Other Sections
+        const sections = [
+            { name: 'Education', score: compliance.section_scores.education, max: 20, icon: 'fas fa-graduation-cap' },
+            { name: 'Skills', score: compliance.section_scores.skills, max: 20, icon: 'fas fa-cogs' },
+            { name: 'Experience/Projects', score: compliance.section_scores.experience_projects, max: 20, icon: 'fas fa-briefcase' },
+            { name: 'ATS Structure', score: compliance.section_scores.ats_structure, max: 20, icon: 'fas fa-file-alt' },
+            { name: 'Certifications (Bonus)', score: compliance.section_scores.certifications || 0, max: 5, icon: 'fas fa-certificate' }
+        ];
+
+        html += '<div class="points-section">';
+        html += '<h6><i class="fas fa-chart-bar"></i> Other Sections</h6>';
+        html += '<div class="points-list">';
+
+        sections.forEach(section => {
+            const percentage = Math.round((section.score / section.max) * 100);
+            const badgeClass = section.score === section.max ? 'earned' :
+                section.score > (section.max * 0.7) ? 'partial' : 'missing';
+
+            html += `
+            <div class="points-item">
+                <span><i class="${section.icon}"></i> ${section.name}</span>
+                <span class="points-badge ${badgeClass}">${Math.round(section.score)}/${section.max}</span>
+            </div>
+        `;
+        });
+
+        html += `
+        <div class="points-item">
+            <strong>Total Points Awarded</strong>
+            <strong class="points-badge">${compliance.final_score}/100</strong>
+        </div>
+    `;
+        html += '</div></div>';
+        html += '</div>';
+
+        container.innerHTML = html;
+    }
+
+    function displayMissingEssentials(missingEssentials) {
+        const container = document.getElementById('missingEssentialsContent');
+        const card = document.getElementById('missingEssentialsCard');
+
+        if (missingEssentials.length === 0) {
+            card.classList.add('d-none');
+            return;
+        }
+
+        card.classList.remove('d-none');
+
+        let html = '<div class="missing-list">';
+        missingEssentials.forEach(item => {
+            html += `
+            <div class="missing-item">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span>${item}</span>
+            </div>
+        `;
+        });
+        html += '</div>';
+
+        container.innerHTML = html;
+    }
+
+    function displayImprovementTips(improvementTips) {
+        const container = document.getElementById('improvementTipsContent');
+        const card = document.getElementById('improvementTipsCard');
+
+        if (Object.keys(improvementTips).length === 0) {
+            card.classList.add('d-none');
+            return;
+        }
+
+        card.classList.remove('d-none');
+
+        let html = '<div class="tips-categories">';
+
+        Object.keys(improvementTips).forEach(category => {
+            html += `
+            <div class="tips-category">
+                <h6>${category}</h6>
+                <div class="tips-list">
+        `;
+
+            improvementTips[category].forEach(tip => {
+                html += `
+                <div class="tip-item">
+                    <i class="fas fa-lightbulb"></i>
+                    <span>${tip}</span>
+                </div>
+            `;
+            });
+
+            html += '</div></div>';
+        });
+
+        html += '</div>';
+        container.innerHTML = html;
+    }
+
+    function uploadNewCV() {
+        window.location.href = '{{ url_for("cv.upload_cv") }}';
+    }
+
+    function viewRoadmaps() {
+        window.location.href = '/roadmap/';
+    }
+
+    function showAlert(message, type) {
+        const alertDiv = document.createElement('div');
+        alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+        alertDiv.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+        alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+
+        document.body.appendChild(alertDiv);
+
+        setTimeout(() => {
+            if (alertDiv.parentNode) {
+                alertDiv.remove();
+            }
+        }, 5000);
+    }
+</script>
+{% endblock %}

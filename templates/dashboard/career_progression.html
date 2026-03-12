@@ -1,0 +1,389 @@
+{% extends "base.html" %}
+
+{% block title %}Career Progression - SkillMatrix Platform{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2>Career Progression Analysis</h2>
+            <p class="text-muted">Understand your career path and advancement opportunities</p>
+        </div>
+    </div>
+    
+    <!-- Current Status -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-user me-2"></i>Current Career Status
+                    </h5>
+                </div>
+                <div class="card-body" id="currentStatus">
+                    <div class="text-center py-4">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Career Path Visualization -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-route me-2"></i>Career Path Progression
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="careerPath" class="career-levels">
+                        <!-- Career path will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <!-- Current Level Opportunities -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bullseye me-2"></i>Current Level Opportunities
+                    </h5>
+                </div>
+                <div class="card-body" id="currentOpportunities">
+                    <div class="text-center py-4">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Next Level Targets -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-arrow-up me-2"></i>Next Level Targets
+                    </h5>
+                </div>
+                <div class="card-body" id="nextLevelTargets">
+                    <div class="text-center py-4">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Development Recommendations -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-lightbulb me-2"></i>Development Recommendations
+                    </h5>
+                </div>
+                <div class="card-body" id="developmentRecommendations">
+                    <div class="text-center py-4">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<style>
+.career-path-vertical {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.career-stage-card {
+    padding: 1.5rem;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.career-stage-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.stage-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+}
+
+.stage-icon {
+    font-size: 1.2rem;
+}
+
+.stage-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.stage-content {
+    margin-left: 2rem;
+}
+
+.stage-role {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.stage-timeline {
+    font-size: 0.85rem;
+    opacity: 0.8;
+    margin-top: 0.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    loadCareerProgression();
+});
+
+async function loadCareerProgression() {
+    try {
+        const response = await fetch('/dashboard/career-progression');
+        const result = await response.json();
+        
+        if (result.success) {
+            updateCareerProgression(result.career_progression);
+        } else {
+            showAlert(result.error, 'danger');
+        }
+    } catch (error) {
+        showAlert('Failed to load career progression data', 'danger');
+    }
+}
+
+function updateCareerProgression(data) {
+    updateCurrentStatus(data.current_status);
+    updateCareerPath(data);
+    updateCurrentOpportunities(data.current_level_opportunities);
+    updateNextLevelTargets(data.next_level_targets);
+    updateDevelopmentRecommendations(data.development_recommendations);
+}
+
+function updateCurrentStatus(status) {
+    const container = document.getElementById('currentStatus');
+    
+    container.innerHTML = `
+        <div class="row text-center">
+            <div class="col-md-3">
+                <div class="border rounded p-3">
+                    <h4 class="text-primary">${status.level}</h4>
+                    <small class="text-muted">Current Level</small>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="border rounded p-3">
+                    <h4 class="text-info">${status.experience_years}</h4>
+                    <small class="text-muted">Years Experience</small>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="border rounded p-3">
+                    <h4 class="text-success">${status.skill_count}</h4>
+                    <small class="text-muted">Skills Identified</small>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="border rounded p-3">
+                    <h4 class="text-warning">${status.education_level}</h4>
+                    <small class="text-muted">Education</small>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function updateCareerPath(data) {
+    const container = document.getElementById('careerPath');
+    const levels = [
+        { name: 'Junior', icon: 'user-graduate', role: 'Junior Developer' },
+        { name: 'Mid', icon: 'user', role: 'Developer' },
+        { name: 'Senior', icon: 'user-tie', role: 'Senior Developer' },
+        { name: 'Lead', icon: 'users', role: 'Lead Developer' },
+        { name: 'Principal', icon: 'crown', role: 'Principal Developer' }
+    ];
+    const currentLevel = data.current_status.level;
+    const nextLevel = data.next_level.level;
+    
+    let html = '<div class="career-path-vertical">';
+    levels.forEach((level, index) => {
+        const isCompleted = levels.findIndex(l => l.name === currentLevel) > index;
+        const isCurrent = level.name === currentLevel;
+        const isNext = level.name === nextLevel;
+        
+        let borderColor = '#e5e7eb';
+        let bgColor = '#f9fafb';
+        let textColor = '#6b7280';
+        let iconColor = '#9ca3af';
+        let statusText = '';
+        let statusIcon = '';
+        
+        if (isCompleted) {
+            borderColor = '#10b981';
+            bgColor = '#ecfdf5';
+            textColor = '#065f46';
+            iconColor = '#10b981';
+            statusText = 'Completed';
+            statusIcon = 'check-circle';
+        } else if (isCurrent) {
+            borderColor = '#3b82f6';
+            bgColor = '#eff6ff';
+            textColor = '#1e40af';
+            iconColor = '#3b82f6';
+            statusText = 'Current Position';
+            statusIcon = 'info-circle';
+        } else if (isNext) {
+            borderColor = '#f59e0b';
+            bgColor = '#fffbeb';
+            textColor = '#92400e';
+            iconColor = '#f59e0b';
+            statusText = 'Next Role';
+            statusIcon = 'arrow-up';
+        } else {
+            statusText = 'Future Goal';
+            statusIcon = 'star';
+        }
+        
+        html += `
+            <div class="career-stage-card" style="border-left: 4px solid ${borderColor}; background-color: ${bgColor};">
+                <div class="stage-header">
+                    <div class="stage-icon" style="color: ${iconColor};">
+                        <i class="fas fa-${statusIcon}"></i>
+                    </div>
+                    <div class="stage-title" style="color: ${iconColor};">
+                        ${statusText}
+                    </div>
+                </div>
+                <div class="stage-content">
+                    <h6 class="stage-role" style="color: ${textColor};">${level.role}</h6>
+                </div>
+            </div>
+        `;
+    });
+    html += '</div>';
+    
+    container.innerHTML = html;
+}
+
+function updateCurrentOpportunities(opportunities) {
+    const container = document.getElementById('currentOpportunities');
+    
+    if (opportunities.length === 0) {
+        container.innerHTML = '<p class="text-muted text-center">No opportunities found for your current level.</p>';
+        return;
+    }
+    
+    let html = '';
+    opportunities.forEach(opportunity => {
+        const readinessClass = opportunity.estimated_readiness >= 80 ? 'success' : 
+                              opportunity.estimated_readiness >= 60 ? 'warning' : 'danger';
+        
+        html += `
+            <div class="border rounded p-3 mb-3">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6 class="mb-1">${opportunity.role_name}</h6>
+                        <small class="text-muted">${opportunity.role_category}</small>
+                    </div>
+                    <span class="badge bg-${readinessClass}">${opportunity.estimated_readiness}%</span>
+                </div>
+                <p class="mb-0 mt-2">
+                    <small class="text-muted">${opportunity.recommendation}</small>
+                </p>
+            </div>
+        `;
+    });
+    
+    container.innerHTML = html;
+}
+
+function updateNextLevelTargets(targets) {
+    const container = document.getElementById('nextLevelTargets');
+    
+    if (targets.length === 0) {
+        container.innerHTML = '<p class="text-muted text-center">No next level targets identified.</p>';
+        return;
+    }
+    
+    let html = '';
+    targets.forEach(target => {
+        const readinessClass = target.estimated_readiness >= 60 ? 'warning' : 'danger';
+        
+        html += `
+            <div class="border rounded p-3 mb-3">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6 class="mb-1">${target.role_name}</h6>
+                        <small class="text-muted">${target.role_category}</small>
+                    </div>
+                    <span class="badge bg-${readinessClass}">${target.estimated_readiness}%</span>
+                </div>
+                <p class="mb-1 mt-2">
+                    <small class="text-info">
+                        <i class="fas fa-clock me-1"></i>
+                        ${target.years_to_readiness} years to readiness
+                    </small>
+                </p>
+                <p class="mb-0">
+                    <small class="text-muted">${target.recommendation}</small>
+                </p>
+            </div>
+        `;
+    });
+    
+    container.innerHTML = html;
+}
+
+function updateDevelopmentRecommendations(recommendations) {
+    const container = document.getElementById('developmentRecommendations');
+    
+    let html = '<ul class="list-group list-group-flush">';
+    recommendations.forEach(recommendation => {
+        html += `
+            <li class="list-group-item d-flex align-items-start">
+                <i class="fas fa-lightbulb text-warning me-3 mt-1"></i>
+                <span>${recommendation}</span>
+            </li>
+        `;
+    });
+    html += '</ul>';
+    
+    container.innerHTML = html;
+}
+</script>
+{% endblock %}

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SkillMatrix Platform{% endblock %}</title>
+
+    <!-- Inter & Poppins Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Custom CSS -->
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container-fluid px-4 px-lg-5">
+            <!-- Brand -->
+            <a class="navbar-brand" href="{{ url_for('index') }}">
+                <i class="fas fa-brain"></i>
+                SkillMatrix
+            </a>
+
+            <!-- Mobile toggle -->
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <!-- Navigation items -->
+            <div class="collapse navbar-collapse" id="navbarNav">
+                {% if session.user_id %}
+                <!-- Main navigation -->
+                <ul class="navbar-nav me-auto ms-4">
+                    <li class="nav-item">
+                        <a class="nav-link nav-item-custom {{ 'active' if request.endpoint == 'dashboard.main' }}"
+                            href="{{ url_for('dashboard.main') }}">
+                            Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-item-custom {{ 'active' if request.endpoint == 'analysis.career_growth_analytics' }}"
+                            href="/analysis/career-growth-analytics">
+                            Career Analytics
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-item-custom {{ 'active' if request.endpoint == 'company_match.index' }}"
+                            href="/company-match/">
+                            Company Match
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-item-custom {{ 'active' if request.endpoint == 'roadmap.view_roadmaps' }}"
+                            href="/roadmap/">
+                            Roadmaps
+                        </a>
+                    </li>
+                </ul>
+
+                <!-- Right side actions -->
+                <ul class="navbar-nav">
+                    <!-- Primary CTA - Upload CV -->
+                    <li class="nav-item me-3">
+                        <a class="btn upload-cta {{ 'active' if request.endpoint == 'cv.upload_cv' }}"
+                            href="{{ url_for('cv.upload_cv') }}">
+                            <i class="fas fa-upload"></i>
+                            Upload CV
+                        </a>
+                    </li>
+
+                    <!-- User menu -->
+                    <li class="nav-item">
+                        <div class="dropdown">
+                            <button class="btn user-avatar" type="button" data-bs-toggle="dropdown"
+                                aria-expanded="false">
+                                <i class="fas fa-user"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li class="dropdown-header">{{ session.username }}</li>
+                                <li>
+                                    <hr class="dropdown-divider">
+                                </li>
+                                <li><a class="dropdown-item" href="{{ url_for('auth.profile') }}">
+                                        <i class="fas fa-user-cog"></i>
+                                        Profile Settings
+                                    </a></li>
+                                <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}">
+                                        <i class="fas fa-sign-out-alt"></i>
+                                        Sign Out
+                                    </a></li>
+                            </ul>
+                        </div>
+                    </li>
+                </ul>
+                {% else %}
+                <!-- Unauthenticated state -->
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item me-2">
+                        <a class="nav-link nav-item-custom" href="{{ url_for('auth.login') }}">Sign In</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="btn btn-primary" href="{{ url_for('auth.register') }}">
+                            Get Started
+                        </a>
+                    </li>
+                </ul>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="container mt-3">
+        {% for category, message in messages %}
+        <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show"
+            role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Theme Toggle Button -->
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme" data-bs-toggle="tooltip"
+        data-bs-placement="left" title="Switch to Dark Mode (Ctrl+Shift+D)">
+        <i class="fas fa-moon"></i>
+        <i class="fas fa-sun"></i>
+    </button>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container-fluid px-4 px-lg-5">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <div class="footer-brand">
+                        <i class="fas fa-brain"></i>
+                        <span>SkillMatrix Platform</span>
+                    </div>
+                    <p class="footer-description">Intelligent CV analysis and career guidance</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="footer-copyright">&copy; 2024 SkillMatrix Platform. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Custom JavaScript -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+    {% block extra_scripts %}{% endblock %}
+</body>
+
+</html>

@@ -1,0 +1,193 @@
+            <!-- Tab 1: How It's Calculated (SIMPLIFIED USER-FOCUSED VERSION) -->
+            <div id="calculationTab" class="modal-tab-content active">
+                <div class="user-question-box">
+                    <h3><i class="fas fa-question-circle"></i> Your Questions Answered</h3>
+                    <p class="intro-text">Here's what your Hiring Readiness Score means for <strong id="modalTargetRole">Backend Developer</strong> roles.</p>
+                </div>
+
+                <!-- Question 1: Current Score -->
+                <div class="qa-section">
+                    <div class="question">
+                        <i class="fas fa-chart-line"></i>
+                        <h4>How is my Current Score (<span id="modalCurrentScore">58</span>%) calculated?</h4>
+                    </div>
+                    <div class="answer">
+                        <p>We analyze your CV across 4 key areas that hiring managers care about:</p>
+                        <div class="score-components-simple">
+                            <div class="component-simple">
+                                <div class="component-icon"><i class="fas fa-code"></i></div>
+                                <div class="component-details">
+                                    <strong>Skills Match (40%)</strong>
+                                    <p>Do you have the required skills?</p>
+                                    <span class="score-badge">~<span id="modalSkillScore">42</span>%</span>
+                                </div>
+                            </div>
+                            <div class="component-simple">
+                                <div class="component-icon"><i class="fas fa-robot"></i></div>
+                                <div class="component-details">
+                                    <strong>ATS Compatibility (25%)</strong>
+                                    <p>Will your CV pass screening?</p>
+                                    <span class="score-badge">~<span id="modalAtsScore">60</span>%</span>
+                                </div>
+                            </div>
+                            <div class="component-simple">
+                                <div class="component-icon"><i class="fas fa-briefcase"></i></div>
+                                <div class="component-details">
+                                    <strong>Experience (20%)</strong>
+                                    <p>Is your experience relevant?</p>
+                                    <span class="score-badge">~<span id="modalExperienceScore">45</span>%</span>
+                                </div>
+                            </div>
+                            <div class="component-simple">
+                                <div class="component-icon"><i class="fas fa-clipboard-check"></i></div>
+                                <div class="component-details">
+                                    <strong>CV Completeness (15%)</strong>
+                                    <p>Is your CV well-structured?</p>
+                                    <span class="score-badge">~<span id="modalCompletenessScore">55</span>%</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="formula-simple">
+                            <strong>Your Score = </strong> (Skills × 40%) + (ATS × 25%) + (Experience × 20%) + (Completeness × 15%)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question 2: Projected Score -->
+                <div class="qa-section">
+                    <div class="question">
+                        <i class="fas fa-arrow-up"></i>
+                        <h4>How is my Projected Score (<span id="modalActualProjectedShort">72</span>%) calculated?</h4>
+                    </div>
+                    <div class="answer">
+                        <p>We identify what you can realistically improve in <strong>3-6 months</strong>:</p>
+                        <div class="improvement-potential-simple">
+                            <div class="potential-item" id="skillPotentialItem">
+                                <i class="fas fa-check-circle"></i>
+                                <span><strong>+8 points</strong> - Learn 2-3 missing core skills</span>
+                            </div>
+                            <div class="potential-item" id="atsPotentialItem">
+                                <i class="fas fa-check-circle"></i>
+                                <span><strong>+6 points</strong> - Optimize CV keywords & formatting</span>
+                            </div>
+                            <div class="potential-item" id="completenessPotentialItem">
+                                <i class="fas fa-check-circle"></i>
+                                <span><strong>+5 points</strong> - Add projects & achievements</span>
+                            </div>
+                            <div class="potential-item" id="experiencePotentialItem">
+                                <i class="fas fa-check-circle"></i>
+                                <span><strong>+4 points</strong> - Highlight relevant experience</span>
+                            </div>
+                        </div>
+                        <div class="projection-calculation">
+                            <div class="calc-row">
+                                <span>Your Current Score:</span>
+                                <strong><span id="modalCurrentScore2">58</span>%</strong>
+                            </div>
+                            <div class="calc-row">
+                                <span>Realistic Improvement:</span>
+                                <strong>+<span id="modalImprovementGain">14</span> points</strong>
+                            </div>
+                            <div class="calc-row total">
+                                <span>Projected Score:</span>
+                                <strong><span id="modalActualProjected">72</span>%</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question 3: Why Not 100% -->
+                <div class="qa-section">
+                    <div class="question">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <h4>Why can't my Projected Score reach 100%?</h4>
+                    </div>
+                    <div class="answer">
+                        <p>We cap improvements at <strong>+25 points maximum</strong> and projected scores at <strong>95%</strong> to keep expectations realistic:</p>
+                        <div class="limitation-reasons-simple">
+                            <div class="reason-simple">
+                                <i class="fas fa-clock"></i>
+                                <div>
+                                    <strong>Time Reality</strong>
+                                    <p>Learning new skills takes 3-6 months, not overnight</p>
+                                </div>
+                            </div>
+                            <div class="reason-simple">
+                                <i class="fas fa-user-graduate"></i>
+                                <div>
+                                    <strong>Experience Can't Be Rushed</strong>
+                                    <p>Years of experience cannot be gained quickly</p>
+                                </div>
+                            </div>
+                            <div class="reason-simple">
+                                <i class="fas fa-balance-scale"></i>
+                                <div>
+                                    <strong>Nobody's Perfect</strong>
+                                    <p>Even senior developers have areas to improve</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="good-news-box">
+                            <i class="fas fa-lightbulb"></i>
+                            <strong>Good News:</strong> You don't need 100%! Most companies hire at 70%+. Focus on reaching 70-80% first.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question 4: Market Competitiveness -->
+                <div class="qa-section">
+                    <div class="question">
+                        <i class="fas fa-chart-bar"></i>
+                        <h4>What does Market Competitiveness mean?</h4>
+                    </div>
+                    <div class="answer">
+                        <p>This shows how you compare to other candidates in the job market:</p>
+                        <div class="competitiveness-levels">
+                            <div class="level-item very-high">
+                                <span class="level-range">85-100%</span>
+                                <span class="level-name">Very High</span>
+                                <span class="level-desc">Top companies will interview you</span>
+                            </div>
+                            <div class="level-item high">
+                                <span class="level-range">70-84%</span>
+                                <span class="level-name">High</span>
+                                <span class="level-desc">Competitive for most roles</span>
+                            </div>
+                            <div class="level-item medium">
+                                <span class="level-range">50-69%</span>
+                                <span class="level-name">Medium</span>
+                                <span class="level-desc">Good foundation, needs improvement</span>
+                            </div>
+                            <div class="level-item low">
+                                <span class="level-range">0-49%</span>
+                                <span class="level-name">Low</span>
+                                <span class="level-desc">Significant skill gaps to address</span>
+                            </div>
+                        </div>
+                        <div class="your-position">
+                            <strong>Your Position:</strong> 
+                            <span id="modalCurrentCompetitiveness">Medium</span> → 
+                            <span id="modalProjectedCompetitiveness">High</span> (after improvements)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Action -->
+                <div class="quick-action-box">
+                    <h4><i class="fas fa-rocket"></i> What Should I Do Next?</h4>
+                    <div class="action-steps-simple">
+                        <div class="step-simple">
+                            <span class="step-num">1</span>
+                            <span>Check the <strong>"How to Improve"</strong> tab for specific actions</span>
+                        </div>
+                        <div class="step-simple">
+                            <span class="step-num">2</span>
+                            <span>Focus on missing core skills first (highest impact)</span>
+                        </div>
+                        <div class="step-simple">
+                            <span class="step-num">3</span>
+                            <span>Start applying when you reach 70%+ (don't wait for perfect!)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>

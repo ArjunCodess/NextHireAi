@@ -1,0 +1,1535 @@
+{% extends "base.html" %}
+
+{% block title %}Company Comparison - SkillMatrix Platform{% endblock %}
+
+{% block content %}
+<div class="match-engine-wrapper">
+    <!-- Hero Section -->
+    <div class="hero-section">
+        <div class="hero-content">
+            <h1 class="hero-title">Company Match Engine</h1>
+            <p class="hero-subtitle">AI-powered, weighted skill alignment with full transparency</p>
+        </div>
+    </div>
+
+    <!-- Role Selection Card -->
+    <div class="role-selection-container" id="roleSelection">
+        <div class="role-selection-card">
+            <label class="selection-label">Select Your Target Role</label>
+            <form id="roleSelectionForm" class="selection-form">
+                <div class="form-group-horizontal">
+                    <select class="modern-select" id="jobRoleSelect" name="job_role_id" required>
+                        <option value="">Choose a role to analyze...</option>
+                    </select>
+                    <button type="submit" class="cta-button">
+                        <span class="button-text">Find Matches</span>
+                        <i class="fas fa-arrow-right button-icon"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Results Header Section (Hidden by default, shown after analysis) -->
+    <div class="results-header" id="resultsHeader" style="display: none;">
+        <div class="results-header-content">
+            <div class="results-title-row">
+                <h2 class="results-title">Match Results</h2>
+                <span class="role-pill" id="selectedRolePill"></span>
+            </div>
+            <div class="results-info-row">
+                <div class="info-item">
+                    <i class="fas fa-building info-icon"></i>
+                    <span class="info-text" id="companiesCount">6 Companies Analyzed</span>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-code info-icon"></i>
+                    <span class="info-text" id="skillsCount">11 Skills Detected</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading State -->
+    <div class="loading-state-container d-none" id="loadingState">
+        <div class="loading-card">
+            <div class="spinner-border text-primary mb-3" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <h5>Analyzing your CV against companies...</h5>
+            <p class="text-muted">This may take a few moments</p>
+        </div>
+    </div>
+
+    <!-- Comparison Results -->
+    <div id="comparisonResults" class="d-none">
+        <!-- Summary Cards -->
+        <div class="summary-cards-container">
+            <div class="row" id="summaryCards">
+                <!-- Will be populated with summary data -->
+            </div>
+        </div>
+
+        <!-- Company Comparison Grid -->
+        <div id="companyGrid">
+            <!-- Will be populated with company comparison cards -->
+        </div>
+    </div>
+</div>
+
+<!-- Company Details Modal -->
+<div class="modal fade" id="companyDetailsModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-building me-2"></i>Company Skill Requirements
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="companyDetailsContent">
+                <!-- Company details will be loaded here -->
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    let currentJobRole = null;
+    let comparisonData = null;
+
+    document.addEventListener('DOMContentLoaded', function () {
+        loadJobRoles();
+        setupEventListeners();
+    });
+
+    function setupEventListeners() {
+        document.getElementById('roleSelectionForm').addEventListener('submit', handleRoleSelection);
+    }
+
+    async function loadJobRoles() {
+        try {
+            const response = await fetch('/analysis/job-roles');
+            const result = await response.json();
+
+            if (result.success) {
+                const select = document.getElementById('jobRoleSelect');
+                result.job_roles.forEach(role => {
+                    const option = document.createElement('option');
+                    option.value = role.id;
+                    option.textContent = role.role_name;
+                    select.appendChild(option);
+                });
+            }
+        } catch (error) {
+            showAlert('Failed to load job roles', 'danger');
+        }
+    }
+
+    async function handleRoleSelection(e) {
+        e.preventDefault();
+
+        const formData = new FormData(e.target);
+        const jobRoleId = formData.get('job_role_id');
+
+        if (!jobRoleId) {
+            showAlert('Please select a job role', 'warning');
+            return;
+        }
+
+        // Show loading state
+        document.getElementById('roleSelection').style.display = 'none';
+        document.getElementById('loadingState').classList.remove('d-none');
+        document.getElementById('comparisonResults').classList.add('d-none');
+
+        try {
+            const response = await fetch('/analysis/compare-companies', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ job_role_id: parseInt(jobRoleId) })
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                currentJobRole = result.comparison.job_role;
+                comparisonData = result.comparison;
+                displayComparisonResults(result.comparison);
+            } else {
+                showAlert(result.error, 'danger');
+                showRoleSelection();
+            }
+        } catch (error) {
+            showAlert('Company comparison failed. Please try again.', 'danger');
+            showRoleSelection();
+        } finally {
+            document.getElementById('loadingState').classList.add('d-none');
+        }
+    }
+
+    function displayComparisonResults(data) {
+        // Hide role selection and show results
+        document.getElementById('roleSelection').style.display = 'none';
+        document.getElementById('comparisonResults').classList.remove('d-none');
+
+        // Show and populate results header
+        const resultsHeader = document.getElementById('resultsHeader');
+        resultsHeader.style.display = 'block';
+
+        // Update role pill
+        document.getElementById('selectedRolePill').textContent = data.job_role.role_name;
+
+        // Update company count
+        const companyCount = data.company_comparisons.length;
+        document.getElementById('companiesCount').textContent = `${companyCount} ${companyCount === 1 ? 'Company' : 'Companies'} Analyzed`;
+
+        // Update skills count (using total skills from first company as reference)
+        const totalSkills = data.company_comparisons[0]?.total_skills_required || 0;
+        document.getElementById('skillsCount').textContent = `${totalSkills} Skills Detected`;
+
+        // Display summary cards
+        displaySummaryCards(data);
+
+        // Display company grid
+        displayCompanyGrid(data.company_comparisons);
+    }
+
+    function displaySummaryCards(data) {
+        const summaryContainer = document.getElementById('summaryCards');
+
+        const bestMatch = data.best_match;
+        const avgScore = data.company_comparisons.reduce((sum, comp) => sum + comp.company_readiness_score, 0) / data.company_comparisons.length;
+
+        summaryContainer.innerHTML = `
+        <div class="col-md-3">
+            <div class="card summary-card role-card">
+                <div class="card-body text-center">
+                    <div class="summary-icon">
+                        <i class="fas fa-briefcase"></i>
+                    </div>
+                    <h4 class="summary-title">${data.job_role.role_name}</h4>
+                    <p class="summary-subtitle">Selected Role</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card summary-card best-match-card">
+                <div class="card-body text-center">
+                    <div class="summary-icon">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <h4 class="summary-title">${bestMatch ? bestMatch.company_name : 'N/A'}</h4>
+                    <p class="summary-subtitle">Best Match</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card summary-card score-card">
+                <div class="card-body text-center">
+                    <div class="summary-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h4 class="summary-title">${bestMatch ? bestMatch.company_readiness_score + '%' : 'N/A'}</h4>
+                    <p class="summary-subtitle">Highest Score</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card summary-card average-card">
+                <div class="card-body text-center">
+                    <div class="summary-icon">
+                        <i class="fas fa-calculator"></i>
+                    </div>
+                    <h4 class="summary-title">${Math.round(avgScore)}%</h4>
+                    <p class="summary-subtitle">Average Score</p>
+                </div>
+            </div>
+        </div>
+    `;
+    }
+
+    function displayCompanyGrid(companies) {
+        const gridContainer = document.getElementById('companyGrid');
+
+        let cardsHtml = '';
+        companies.forEach(company => {
+            const companyBranding = getCompanyBranding(company.company_name);
+
+            // Calculate skill breakdown
+            const coreMatched = company.skill_breakdown.high_priority.matched;
+            const coreTotal = company.skill_breakdown.high_priority.total;
+            const secondaryMatched = company.skill_breakdown.medium_priority.matched;
+            const secondaryTotal = company.skill_breakdown.medium_priority.total;
+            const bonusMatched = company.skill_breakdown.low_priority.matched;
+            const bonusTotal = company.skill_breakdown.low_priority.total;
+
+            // Get matched skills for pills (limit to first 6)
+            const matchedSkillsPills = company.matched_skills.slice(0, 6).map(skill =>
+                `<span class="skill-pill">${skill.skill_name}</span>`
+            ).join('');
+
+            const moreSkillsCount = company.matched_skills.length - 6;
+
+            cardsHtml += `
+            <div class="col-12 col-md-6 col-xl-4 mb-4">
+                <div class="company-card" data-company-id="${company.company_id}">
+                    <!-- Card Header -->
+                    <div class="card-header-section">
+                        <div class="header-left">
+                            ${companyBranding.logo}
+                            <div class="company-details">
+                                <h3 class="company-title">${company.company_name}</h3>
+                                <p class="company-role">${currentJobRole ? currentJobRole.role_name : 'Role'}</p>
+                            </div>
+                        </div>
+                        <div class="header-right">
+                            <div class="match-score-display">
+                                <span class="score-percentage">${company.company_readiness_score}%</span>
+                                <span class="score-label-text">Match Score</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Progress Bar -->
+                    <div class="progress-bar-wrapper">
+                        <div class="progress-bar-fill" style="width: ${company.company_readiness_score}%"></div>
+                    </div>
+                    
+                    <!-- Skill Summary Metrics -->
+                    <div class="skill-metrics-row">
+                        <div class="metric-block">
+                            <span class="metric-label">Core</span>
+                            <span class="metric-value">${coreMatched}/${coreTotal}</span>
+                        </div>
+                        <div class="metric-block">
+                            <span class="metric-label">Secondary</span>
+                            <span class="metric-value">${secondaryMatched}/${secondaryTotal}</span>
+                        </div>
+                        <div class="metric-block">
+                            <span class="metric-label">Bonus</span>
+                            <span class="metric-value">${bonusMatched}/${bonusTotal}</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Matched Skills Pills -->
+                    <div class="matched-skills-section">
+                        <div class="skills-pills-container">
+                            ${matchedSkillsPills}
+                            ${moreSkillsCount > 0 ? `<span class="skill-pill more-pill">+${moreSkillsCount} more</span>` : ''}
+                        </div>
+                    </div>
+                    
+                    <!-- Card Footer -->
+                    <div class="card-footer-section">
+                        <button class="view-analysis-btn" onclick="viewCompanyDetails(${company.company_id})">
+                            View Detailed Analysis
+                            <i class="fas fa-arrow-right btn-arrow"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+        });
+
+        // Wrap cards in a row
+        gridContainer.innerHTML = `<div class="row">${cardsHtml}</div>`;
+    }
+
+    function getScoreClass(score) {
+        if (score >= 80) return 'bg-success';
+        if (score >= 65) return 'bg-info';
+        if (score >= 50) return 'bg-warning';
+        return 'bg-danger';
+    }
+
+    function getReadinessClass(level) {
+        switch (level) {
+            case 'Excellent': return 'bg-success';
+            case 'Good': return 'bg-info';
+            case 'Fair': return 'bg-warning';
+            case 'Needs Improvement': return 'bg-warning';
+            default: return 'bg-danger';
+        }
+    }
+
+    function getCompanyBranding(companyName) {
+        const branding = {
+            'Google': {
+                cardClass: 'google-card',
+                logo: `<div class="company-logo google-logo">
+                    <svg role="img" viewBox="0 0 24 24" width="32" height="32" xmlns="http://www.w3.org/2000/svg">
+                        <path fill="currentColor" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                        <path fill="currentColor" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                        <path fill="currentColor" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                        <path fill="currentColor" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                    </svg>
+                </div>`
+            },
+            'Microsoft': {
+                cardClass: 'microsoft-card',
+                logo: `<div class="company-logo microsoft-logo">
+                    <svg role="img" viewBox="0 0 24 24" width="32" height="32" xmlns="http://www.w3.org/2000/svg">
+                        <path fill="currentColor" d="M11.4 24H0V12.6h11.4V24zM24 24H12.6V12.6H24V24zM11.4 11.4H0V0h11.4v11.4zm12.6 0H12.6V0H24v11.4z"/>
+                    </svg>
+                </div>`
+            },
+            'Amazon': {
+                cardClass: 'amazon-card',
+                logo: `<div class="company-logo amazon-logo">
+                    <svg role="img" viewBox="0 0 24 24" width="32" height="32" xmlns="http://www.w3.org/2000/svg">
+                        <path fill="currentColor" d="M.045 18.02c.072-.116.187-.124.348-.022 3.636 2.11 7.594 3.166 11.87 3.166 2.852 0 5.668-.533 8.447-1.595l.315-.14c.138-.06.234-.1.293-.13.226-.088.39-.046.525.13.12.174.09.336-.12.48-.256.19-.6.41-1.006.654-1.244.743-2.64 1.316-4.185 1.726-1.548.41-3.156.615-4.83.615-3.268 0-6.104-.665-8.516-1.997-.604-.33-1.14-.675-1.615-1.03C.45 19.647.02 19.095 0 18.42c-.01-.087.015-.15.045-.4zm7.738-4.56c-.457 0-.77-.298-.77-.735 0-.454.324-.735.77-.735.457 0 .77.28.77.735 0 .437-.313.735-.77.735zm8.24 0c-.457 0-.77-.298-.77-.735 0-.454.324-.735.77-.735.457 0 .77.28.77.735 0 .437-.313.735-.77.735z"/>
+                        <path fill="currentColor" d="M18.792 1.736c1.54.027 2.85.38 3.925 1.06.54.34.81.81.81 1.41 0 .27-.09.54-.27.81l-4.32 6.48c-.18.27-.45.405-.81.405-.36 0-.63-.135-.81-.405l-4.32-6.48c-.18-.27-.27-.54-.27-.81 0-.6.27-1.07.81-1.41 1.075-.68 2.385-1.033 3.925-1.06h1.32z"/>
+                    </svg>
+                </div>`
+            },
+            'Meta': {
+                cardClass: 'meta-card',
+                logo: `<div class="company-logo meta-logo">
+                    <svg role="img" viewBox="0 0 87.5 56" width="32" height="32" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="metaGradient2" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" style="stop-color:#0081FB;stop-opacity:1" />
+                                <stop offset="50%" style="stop-color:#0064E0;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#0081FB;stop-opacity:1" />
+                            </linearGradient>
+                        </defs>
+                        <path fill="url(#metaGradient2)" d="M38.5,0C17.2,0,0,12.6,0,28c0,8.4,4.2,15.8,10.9,21v7l6.7-3.7c1.8,0.5,3.7,0.7,5.7,0.7c21.3,0,38.5-12.6,38.5-28S59.8,0,38.5,0z M49,0C70.3,0,87.5,12.6,87.5,28S70.3,56,49,56c-2,0-3.9-0.2-5.7-0.7L36.6,59v-7C29.9,46.2,25.7,38.8,25.7,30.4c0-0.8,0-1.6,0.1-2.4C27.3,12.2,37.1,0,49,0z"/>
+                    </svg>
+                </div>`
+            },
+            'Netflix': {
+                cardClass: 'netflix-card',
+                logo: `<div class="company-logo netflix-logo">
+                    <svg role="img" viewBox="0 0 24 24" width="32" height="32" xmlns="http://www.w3.org/2000/svg">
+                        <path fill="currentColor" d="M5.398 0v.006c3.028 8.556 5.37 15.175 8.348 23.596 2.344.058 4.85.398 4.854.398-2.8-7.924-5.923-16.747-8.487-24zm8.489 0v9.63L18.6 22.951c-.043-7.86-.004-15.71.002-22.95zM5.398 1.05V24c2.873-.358 4.682-.476 5.190-.65-2.93-8.546-5.190-15.176-8.348-23.596z"/>
+                    </svg>
+                </div>`
+            },
+            'Spotify': {
+                cardClass: 'spotify-card',
+                logo: `<div class="company-logo spotify-logo">
+                    <svg role="img" viewBox="0 0 24 24" width="32" height="32" xmlns="http://www.w3.org/2000/svg">
+                        <path fill="currentColor" d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.42 1.56-.299.421-1.02.599-1.559.3z"/>
+                    </svg>
+                </div>`
+            },
+            'Uber': {
+                cardClass: 'uber-card',
+                logo: `<div class="company-logo uber-logo">
+                    <svg role="img" viewBox="0 0 24 24" width="32" height="32" xmlns="http://www.w3.org/2000/svg">
+                        <path fill="currentColor" d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.568 14.794a5.57 5.57 0 01-5.568 5.568 5.57 5.57 0 01-5.568-5.568V9.206a5.57 5.57 0 015.568-5.568 5.57 5.57 0 015.568 5.568v5.588z"/>
+                    </svg>
+                </div>`
+            },
+            'Airbnb': {
+                cardClass: 'airbnb-card',
+                logo: `<div class="company-logo airbnb-logo">
+                    <svg role="img" viewBox="0 0 24 24" width="32" height="32" xmlns="http://www.w3.org/2000/svg">
+                        <path fill="currentColor" d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.6 0 12 0zm7.5 19.5c-.9.9-2.1 1.5-3.6 1.5s-2.7-.6-3.6-1.5L12 19.2l-.3.3c-.9.9-2.1 1.5-3.6 1.5s-2.7-.6-3.6-1.5c-1.8-1.8-1.8-4.8 0-6.6L12 5.4l7.5 7.5c1.8 1.8 1.8 4.8 0 6.6z"/>
+                    </svg>
+                </div>`
+            },
+            'Salesforce': {
+                cardClass: 'salesforce-card',
+                logo: `<div class="company-logo salesforce-logo">
+                    <svg role="img" viewBox="0 0 24 24" width="32" height="32" xmlns="http://www.w3.org/2000/svg">
+                        <path fill="currentColor" d="M10.006 5.415c1.096 0 2.077.446 2.793 1.164l.716-.716c-.896-.896-2.134-1.448-3.509-1.448-2.738 0-4.955 2.217-4.955 4.955 0 .273.022.54.065.8C2.833 10.616.833 12.616.833 15.083c0 2.738 2.217 4.955 4.955 4.955h13.379c2.738 0 4.955-2.217 4.955-4.955 0-2.738-2.217-4.955-4.955-4.955-.273 0-.54.022-.8.065-.446-2.283-2.446-4.283-4.913-4.283-1.375 0-2.613.552-3.509 1.448l.716.716c.716-.718 1.697-1.164 2.793-1.164 2.19 0 3.955 1.765 3.955 3.955v.833h.833c2.19 0 3.955 1.765 3.955 3.955s-1.765 3.955-3.955 3.955H5.788c-2.19 0-3.955-1.765-3.955-3.955s1.765-3.955 3.955-3.955h.833v-.833c0-2.19 1.765-3.955 3.955-3.955z"/>
+                    </svg>
+                </div>`
+            },
+            'Adobe': {
+                cardClass: 'adobe-card',
+                logo: `<div class="company-logo adobe-logo">
+                    <svg role="img" viewBox="0 0 24 24" width="32" height="32" xmlns="http://www.w3.org/2000/svg">
+                        <path fill="currentColor" d="M13.966 22.624l-1.69-4.281H8.122l3.892-9.144 5.662 13.425zM8.884 1.376H0v21.248zm15.116 0h-8.884L24 22.624z"/>
+                    </svg>
+                </div>`
+            },
+            'Oracle': {
+                cardClass: 'oracle-card',
+                logo: `<div class="company-logo oracle-logo">
+                    <svg role="img" viewBox="0 0 24 24" width="32" height="32" xmlns="http://www.w3.org/2000/svg">
+                        <path fill="currentColor" d="M16.412 4.412h-8.824a7.588 7.588 0 000 15.176h8.824a7.588 7.588 0 000-15.176zm0 12.176h-8.824a4.588 4.588 0 010-9.176h8.824a4.588 4.588 0 010 9.176z"/>
+                    </svg>
+                </div>`
+            },
+            'IBM': {
+                cardClass: 'ibm-card',
+                logo: `<div class="company-logo ibm-logo">
+                    <svg role="img" viewBox="0 0 24 24" width="32" height="32" xmlns="http://www.w3.org/2000/svg">
+                        <path fill="currentColor" d="M0 9.036h1.681v1.92H0v-1.92zm0 2.304h1.681v1.92H0v-1.92zM0 6.732h1.681v1.92H0V6.732zm2.165 0h6.427v1.92H2.165V6.732zm0 4.608h2.067v1.92H2.165v-1.92zm2.551 0h3.876v1.92H4.716v-1.92zm0-2.304h3.876v1.92H4.716v-1.92zm4.36 2.304h2.067v1.92H9.076v-1.92zm0-2.304h2.067v1.92H9.076v-1.92zm2.551-2.304h6.427v1.92h-6.427V6.732zm0 2.304h2.067v1.92h-2.067v-1.92zm2.551 0h3.876v1.92h-3.876v-1.92zm0 2.304h3.876v1.92h-3.876v-1.92zm4.36-2.304h2.067v1.92h-2.067v-1.92zm2.551-2.304H24v1.92h-1.681V6.732zm0 2.304H24v1.92h-1.681v-1.92zm0 2.304H24v1.92h-1.681v-1.92z"/>
+                    </svg>
+                </div>`
+            },
+            'Accenture': {
+                cardClass: 'accenture-card',
+                logo: `<div class="company-logo accenture-logo">
+                    <svg role="img" viewBox="0 0 24 24" width="32" height="32" xmlns="http://www.w3.org/2000/svg">
+                        <path fill="currentColor" d="M9.6 0L0 24h4.8l1.44-3.6h7.2L14.88 24H19.2L9.6 0zM7.2 16.8l2.4-6 2.4 6H7.2zM24 19.2v4.8h-4.8v-4.8H24z"/>
+                    </svg>
+                </div>`
+            }
+        };
+
+        return branding[companyName] || {
+            cardClass: 'default-card',
+            logo: `<div class="company-logo default-logo">
+                <svg role="img" viewBox="0 0 24 24" width="32" height="32" xmlns="http://www.w3.org/2000/svg">
+                    <path fill="currentColor" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                </svg>
+            </div>`
+        };
+    }
+
+    function getCompanyLocation(companyName) {
+        const locations = {
+            'Google': 'Mountain View, CA',
+            'Microsoft': 'Redmond, WA',
+            'Amazon': 'Seattle, WA',
+            'Meta': 'Menlo Park, CA',
+            'Netflix': 'Los Gatos, CA',
+            'Spotify': 'Stockholm, Sweden',
+            'Uber': 'San Francisco, CA',
+            'Airbnb': 'San Francisco, CA',
+            'Salesforce': 'San Francisco, CA',
+            'Adobe': 'San Jose, CA',
+            'Oracle': 'Austin, TX',
+            'IBM': 'Armonk, NY',
+            'Accenture': 'Dublin, Ireland'
+        };
+        return locations[companyName] || 'Global';
+    }
+
+    function getTechTags(techStackFocus) {
+        if (typeof techStackFocus === 'string') {
+            try {
+                return JSON.parse(techStackFocus).slice(0, 3);
+            } catch (e) {
+                return techStackFocus.split(',').slice(0, 3);
+            }
+        }
+        return Array.isArray(techStackFocus) ? techStackFocus.slice(0, 3) : [];
+    }
+
+    async function viewCompanyDetails(companyId) {
+        if (!currentJobRole) return;
+
+        try {
+            const response = await fetch(`/analysis/company-details/${companyId}/${currentJobRole.id}`);
+            const result = await response.json();
+
+            if (result.success) {
+                displayCompanyDetailsModal(result);
+            } else {
+                showAlert(result.error, 'danger');
+            }
+        } catch (error) {
+            showAlert('Failed to load company details', 'danger');
+        }
+    }
+
+    function displayCompanyDetailsModal(data) {
+        const modal = new bootstrap.Modal(document.getElementById('companyDetailsModal'));
+        const content = document.getElementById('companyDetailsContent');
+
+        // Find the company data from comparison results
+        const companyComparison = comparisonData.company_comparisons.find(c => c.company_id === data.company.id);
+
+        let html = `
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <h6>Company Information</h6>
+                <p><strong>Industry:</strong> ${data.company.industry}</p>
+                <p><strong>Size:</strong> ${data.company.company_size}</p>
+                <p><strong>Tech Focus:</strong> ${data.company.tech_stack_focus.join(', ')}</p>
+            </div>
+            <div class="col-md-6">
+                <h6>Your Match Score</h6>
+                <div class="text-center">
+                    <h3 class="text-primary">${companyComparison.company_readiness_score}%</h3>
+                    <p class="mb-0">${companyComparison.matched_skills_count} of ${companyComparison.total_skills_required} skills matched</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-6">
+                <h6 class="text-success">Matched Skills (${companyComparison.matched_skills_count})</h6>
+                <div class="list-group">
+    `;
+
+        companyComparison.matched_skills.forEach(skill => {
+            const priorityClass = skill.priority_level === 'High' ? 'danger' :
+                skill.priority_level === 'Medium' ? 'warning' : 'info';
+            html += `
+            <div class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                    <strong>${skill.skill_name}</strong>
+                    <small class="text-muted d-block">${skill.category}</small>
+                </div>
+                <div class="text-end">
+                    <span class="badge bg-${priorityClass}">${skill.priority_level}</span>
+                    <small class="text-muted d-block">${Math.round(skill.cv_confidence * 100)}% confidence</small>
+                </div>
+            </div>
+        `;
+        });
+
+        html += `
+                </div>
+            </div>
+            <div class="col-md-6">
+                <h6 class="text-danger">Missing Skills (${companyComparison.missing_skills_count})</h6>
+                <div class="list-group">
+    `;
+
+        companyComparison.missing_skills.forEach(skill => {
+            const priorityClass = skill.priority_level === 'High' ? 'danger' :
+                skill.priority_level === 'Medium' ? 'warning' : 'info';
+            html += `
+            <div class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                    <strong>${skill.skill_name}</strong>
+                    <small class="text-muted d-block">${skill.category}</small>
+                </div>
+                <span class="badge bg-${priorityClass}">${skill.priority_level}</span>
+            </div>
+        `;
+        });
+
+        html += `
+                </div>
+            </div>
+        </div>
+    `;
+
+        content.innerHTML = html;
+        modal.show();
+    }
+
+    function selectNewRole() {
+        showRoleSelection();
+    }
+
+    function showRoleSelection() {
+        document.getElementById('roleSelection').style.display = 'block';
+        document.getElementById('resultsHeader').style.display = 'none';
+        document.getElementById('comparisonResults').classList.add('d-none');
+        document.getElementById('loadingState').classList.add('d-none');
+    }
+
+    function showAlert(message, type) {
+        const alertDiv = document.createElement('div');
+        alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+        alertDiv.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+        alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+
+        document.body.appendChild(alertDiv);
+
+        setTimeout(() => {
+            if (alertDiv.parentNode) {
+                alertDiv.remove();
+            }
+        }, 5000);
+    }
+</script>
+
+<style>
+    /* Import Inter Font */
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    /* Global Wrapper */
+    .match-engine-wrapper {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        background: #F4F6FB;
+        min-height: 100vh;
+        padding-bottom: 60px;
+    }
+
+    /* ========== HERO SECTION ========== */
+    .hero-section {
+        background: linear-gradient(135deg, rgba(108, 99, 255, 0.03) 0%, rgba(79, 140, 255, 0.05) 100%);
+        padding: 64px 0 48px;
+        text-align: center;
+        border-bottom: 1px solid rgba(108, 99, 255, 0.08);
+    }
+
+    .hero-content {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 0 24px;
+    }
+
+    .hero-title {
+        font-size: 48px;
+        font-weight: 800;
+        color: #1E293B;
+        margin: 0 0 16px 0;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+    }
+
+    .hero-subtitle {
+        font-size: 18px;
+        font-weight: 500;
+        color: #64748B;
+        margin: 0;
+        line-height: 1.6;
+    }
+
+    /* ========== ROLE SELECTION CARD ========== */
+    .role-selection-container {
+        max-width: 900px;
+        margin: -32px auto 48px;
+        padding: 0 24px;
+        position: relative;
+        z-index: 10;
+    }
+
+    .role-selection-card {
+        background: white;
+        border-radius: 16px;
+        padding: 32px;
+        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+        border: 1px solid #E2E8F0;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .role-selection-card:hover {
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+    }
+
+    .selection-label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        color: #1E293B;
+        margin-bottom: 16px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .selection-form {
+        width: 100%;
+    }
+
+    .form-group-horizontal {
+        display: flex;
+        gap: 12px;
+        align-items: stretch;
+    }
+
+    .modern-select {
+        flex: 1;
+        padding: 14px 18px;
+        font-size: 15px;
+        font-weight: 500;
+        color: #1E293B;
+        background: #F8FAFC;
+        border: 2px solid #E2E8F0;
+        border-radius: 12px;
+        outline: none;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        cursor: pointer;
+        font-family: 'Inter', sans-serif;
+    }
+
+    .modern-select:hover {
+        border-color: #CBD5E1;
+        background: white;
+    }
+
+    .modern-select:focus {
+        border-color: #6C63FF;
+        background: white;
+        box-shadow: 0 0 0 4px rgba(108, 99, 255, 0.1);
+    }
+
+    .cta-button {
+        padding: 14px 32px;
+        background: linear-gradient(135deg, #6C63FF 0%, #4F8CFF 100%);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 4px 16px rgba(108, 99, 255, 0.3);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+        font-family: 'Inter', sans-serif;
+    }
+
+    .cta-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 24px rgba(108, 99, 255, 0.4);
+        background: linear-gradient(135deg, #5A56E8 0%, #4580F0 100%);
+    }
+
+    .cta-button:active {
+        transform: translateY(0);
+    }
+
+    .button-icon {
+        font-size: 14px;
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .cta-button:hover .button-icon {
+        transform: translateX(4px);
+    }
+
+    /* ========== RESULTS HEADER SECTION ========== */
+    .results-header {
+        max-width: 900px;
+        margin: 0 auto 40px;
+        padding: 0 24px;
+    }
+
+    .results-header-content {
+        background: white;
+        border-radius: 16px;
+        padding: 28px 32px;
+        box-shadow: 0 2px 16px rgba(0, 0, 0, 0.06);
+        border: 1px solid #E2E8F0;
+    }
+
+    .results-title-row {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+    }
+
+    .results-title {
+        font-size: 24px;
+        font-weight: 700;
+        color: #1E293B;
+        margin: 0;
+        line-height: 1.2;
+    }
+
+    .role-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 8px 16px;
+        background: linear-gradient(135deg, rgba(108, 99, 255, 0.1) 0%, rgba(79, 140, 255, 0.1) 100%);
+        color: #6C63FF;
+        border-radius: 20px;
+        font-size: 14px;
+        font-weight: 600;
+        border: 1px solid rgba(108, 99, 255, 0.2);
+    }
+
+    .results-info-row {
+        display: flex;
+        gap: 32px;
+        flex-wrap: wrap;
+    }
+
+    .info-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .info-icon {
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #F8FAFC;
+        border-radius: 10px;
+        color: #64748B;
+        font-size: 16px;
+    }
+
+    .info-text {
+        font-size: 14px;
+        font-weight: 600;
+        color: #64748B;
+    }
+
+    /* ========== RESPONSIVE DESIGN ========== */
+    @media (max-width: 768px) {
+        .hero-section {
+            padding: 48px 0 36px;
+        }
+
+        .hero-title {
+            font-size: 36px;
+        }
+
+        .hero-subtitle {
+            font-size: 16px;
+        }
+
+        .role-selection-container {
+            margin: -24px auto 32px;
+        }
+
+        .role-selection-card {
+            padding: 24px;
+        }
+
+        .form-group-horizontal {
+            flex-direction: column;
+        }
+
+        .cta-button {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .results-header-content {
+            padding: 20px 24px;
+        }
+
+        .results-title {
+            font-size: 20px;
+        }
+
+        .results-info-row {
+            gap: 20px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .hero-title {
+            font-size: 28px;
+        }
+
+        .hero-subtitle {
+            font-size: 15px;
+        }
+
+        .role-selection-card {
+            padding: 20px;
+        }
+
+        .modern-select,
+        .cta-button {
+            padding: 12px 16px;
+            font-size: 14px;
+        }
+    }
+
+    /* ========== ANIMATIONS ========== */
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .hero-section,
+    .role-selection-container,
+    .results-header {
+        animation: fadeInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    .role-selection-container {
+        animation-delay: 0.1s;
+    }
+
+    /* ========== LOADING STATE ========== */
+    .loading-state-container {
+        max-width: 600px;
+        margin: 40px auto;
+        padding: 0 24px;
+    }
+
+    .loading-card {
+        background: white;
+        border-radius: 16px;
+        padding: 48px 32px;
+        text-align: center;
+        box-shadow: 0 2px 16px rgba(0, 0, 0, 0.08);
+        border: 1px solid #E2E8F0;
+    }
+
+    .loading-card h5 {
+        color: #1E293B;
+        font-weight: 600;
+        margin-top: 16px;
+        margin-bottom: 8px;
+    }
+
+    .loading-card .text-muted {
+        color: #64748B;
+    }
+
+    /* ========== SUMMARY CARDS CONTAINER ========== */
+    .summary-cards-container {
+        max-width: 1200px;
+        margin: 0 auto 40px;
+        padding: 0 24px;
+    }
+
+    .summary-cards-container .row {
+        margin: 0 -12px;
+    }
+
+    .summary-cards-container [class*="col-"] {
+        padding: 0 12px;
+    }
+
+    /* ========== COMPANY CARDS GRID SYSTEM ========== */
+
+    /* Grid Container */
+    #companyGrid {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 24px;
+    }
+
+    #companyGrid .row {
+        margin: 0 -12px;
+    }
+
+    #companyGrid [class*="col-"] {
+        padding: 0 12px;
+    }
+
+    /* Company Card */
+    .company-card {
+        background: white;
+        border-radius: 20px;
+        border: 1px solid #E2E8F0;
+        overflow: hidden;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .company-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        border-color: #CBD5E1;
+    }
+
+    /* ========== CARD HEADER SECTION ========== */
+    .card-header-section {
+        padding: 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+        border-bottom: 1px solid #F1F5F9;
+    }
+
+    .header-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex: 1;
+        min-width: 0;
+    }
+
+    .header-left .company-logo {
+        width: 48px;
+        height: 48px;
+        min-width: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #F8FAFC;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .company-details {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .company-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: #1E293B;
+        margin: 0 0 4px 0;
+        line-height: 1.2;
+    }
+
+    .company-role {
+        font-size: 13px;
+        font-weight: 500;
+        color: #64748B;
+        margin: 0;
+        line-height: 1.3;
+    }
+
+    .header-right {
+        text-align: right;
+    }
+
+    .match-score-display {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 2px;
+    }
+
+    .score-percentage {
+        font-size: 36px;
+        font-weight: 800;
+        color: #1E293B;
+        line-height: 1;
+        letter-spacing: -0.02em;
+    }
+
+    .score-label-text {
+        font-size: 11px;
+        font-weight: 600;
+        color: #64748B;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    /* ========== PROGRESS BAR ========== */
+    .progress-bar-wrapper {
+        height: 4px;
+        background: #F1F5F9;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .progress-bar-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #6C63FF 0%, #4F8CFF 100%);
+        transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+    }
+
+    .progress-bar-fill::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+        animation: shimmer 2s infinite;
+    }
+
+    @keyframes shimmer {
+        0% {
+            transform: translateX(-100%);
+        }
+
+        100% {
+            transform: translateX(100%);
+        }
+    }
+
+    /* ========== SKILL METRICS ROW ========== */
+    .skill-metrics-row {
+        padding: 20px 24px;
+        display: flex;
+        gap: 12px;
+        border-bottom: 1px solid #F1F5F9;
+    }
+
+    .metric-block {
+        flex: 1;
+        background: #F8FAFC;
+        border-radius: 12px;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        border: 1px solid #E2E8F0;
+        transition: all 0.2s ease;
+    }
+
+    .metric-block:hover {
+        background: #F1F5F9;
+        border-color: #CBD5E1;
+    }
+
+    .metric-label {
+        font-size: 11px;
+        font-weight: 600;
+        color: #64748B;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .metric-value {
+        font-size: 18px;
+        font-weight: 700;
+        color: #1E293B;
+        line-height: 1;
+    }
+
+    /* ========== MATCHED SKILLS SECTION ========== */
+    .matched-skills-section {
+        padding: 20px 24px;
+        flex: 1;
+    }
+
+    .skills-pills-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .skill-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 6px 12px;
+        background: #F1F5F9;
+        color: #475569;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        border: 1px solid #E2E8F0;
+        transition: all 0.2s ease;
+    }
+
+    .skill-pill:hover {
+        background: #E2E8F0;
+        border-color: #CBD5E1;
+    }
+
+    .more-pill {
+        background: linear-gradient(135deg, rgba(108, 99, 255, 0.1) 0%, rgba(79, 140, 255, 0.1) 100%);
+        color: #6C63FF;
+        border-color: rgba(108, 99, 255, 0.2);
+    }
+
+    .more-pill:hover {
+        background: linear-gradient(135deg, rgba(108, 99, 255, 0.15) 0%, rgba(79, 140, 255, 0.15) 100%);
+    }
+
+    /* ========== CARD FOOTER SECTION ========== */
+    .card-footer-section {
+        padding: 20px 24px;
+        border-top: 1px solid #F1F5F9;
+        margin-top: auto;
+    }
+
+    .view-analysis-btn {
+        width: 100%;
+        padding: 14px 20px;
+        background: white;
+        color: #6C63FF;
+        border: 2px solid #6C63FF;
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-family: 'Inter', sans-serif;
+    }
+
+    .view-analysis-btn:hover {
+        background: #6C63FF;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 16px rgba(108, 99, 255, 0.3);
+    }
+
+    .view-analysis-btn:active {
+        transform: translateY(0);
+    }
+
+    .btn-arrow {
+        font-size: 12px;
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .view-analysis-btn:hover .btn-arrow {
+        transform: translateX(4px);
+    }
+
+    /* ========== COMPANY LOGO COLORS ========== */
+    .google-logo {
+        color: #4285f4;
+    }
+
+    .microsoft-logo {
+        color: #0078d4;
+    }
+
+    .amazon-logo {
+        color: #ff9900;
+    }
+
+    .meta-logo {
+        color: #1877f2;
+    }
+
+    .netflix-logo {
+        color: #e50914;
+    }
+
+    .spotify-logo {
+        color: #1ed760;
+    }
+
+    .uber-logo {
+        color: #000000;
+    }
+
+    .airbnb-logo {
+        color: #ff5a5f;
+    }
+
+    .salesforce-logo {
+        color: #00a1e0;
+    }
+
+    .adobe-logo {
+        color: #ff0000;
+    }
+
+    .oracle-logo {
+        color: #f80000;
+    }
+
+    .ibm-logo {
+        color: #466bb0;
+    }
+
+    .accenture-logo {
+        color: #a21984;
+    }
+
+    .default-logo {
+        color: #667eea;
+    }
+
+    /* ========== RESPONSIVE DESIGN ========== */
+    @media (max-width: 768px) {
+        .card-header-section {
+            padding: 20px;
+        }
+
+        .company-title {
+            font-size: 18px;
+        }
+
+        .score-percentage {
+            font-size: 32px;
+        }
+
+        .skill-metrics-row {
+            padding: 16px 20px;
+            gap: 8px;
+        }
+
+        .metric-block {
+            padding: 10px 8px;
+        }
+
+        .metric-value {
+            font-size: 16px;
+        }
+
+        .matched-skills-section {
+            padding: 16px 20px;
+        }
+
+        .card-footer-section {
+            padding: 16px 20px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .header-left .company-logo {
+            width: 40px;
+            height: 40px;
+            min-width: 40px;
+        }
+
+        .company-title {
+            font-size: 16px;
+        }
+
+        .score-percentage {
+            font-size: 28px;
+        }
+
+        .metric-label {
+            font-size: 10px;
+        }
+
+        .metric-value {
+            font-size: 14px;
+        }
+
+        .skill-pill {
+            font-size: 12px;
+            padding: 5px 10px;
+        }
+    }
+
+    /* ========== ANIMATIONS ========== */
+    .company-card {
+        animation: fadeInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    .company-card:nth-child(1) {
+        animation-delay: 0.1s;
+    }
+
+    .company-card:nth-child(2) {
+        animation-delay: 0.15s;
+    }
+
+    .company-card:nth-child(3) {
+        animation-delay: 0.2s;
+    }
+
+    .company-card:nth-child(4) {
+        animation-delay: 0.25s;
+    }
+
+    .company-card:nth-child(5) {
+        animation-delay: 0.3s;
+    }
+
+    .company-card:nth-child(6) {
+        animation-delay: 0.35s;
+    }
+
+    @keyframes fadeInUp {
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Professional Summary Cards */
+    .summary-card {
+        border: none;
+        border-radius: 16px;
+        overflow: hidden;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+        position: relative;
+    }
+
+    .summary-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    }
+
+    .role-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    .best-match-card {
+        background: linear-gradient(135deg, #56ab2f 0%, #a8e6cf 100%);
+        color: white;
+    }
+
+    .score-card {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        color: white;
+    }
+
+    .average-card {
+        background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        color: white;
+    }
+
+    .summary-card .card-body {
+        padding: 24px 20px;
+        text-align: center;
+        position: relative;
+        z-index: 2;
+    }
+
+    .summary-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 16px;
+        backdrop-filter: blur(10px);
+    }
+
+    .summary-icon i {
+        font-size: 20px;
+        color: rgba(255, 255, 255, 0.9);
+    }
+
+    .summary-title {
+        font-size: 20px;
+        font-weight: 700;
+        margin-bottom: 4px;
+        line-height: 1.2;
+    }
+
+    .summary-subtitle {
+        font-size: 13px;
+        opacity: 0.9;
+        font-weight: 500;
+        margin: 0;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    /* Summary cards animation */
+    .summary-card {
+        animation: slideInDown 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+
+    .summary-card:nth-child(1) {
+        animation-delay: 0.1s;
+    }
+
+    .summary-card:nth-child(2) {
+        animation-delay: 0.2s;
+    }
+
+    .summary-card:nth-child(3) {
+        animation-delay: 0.3s;
+    }
+
+    .summary-card:nth-child(4) {
+        animation-delay: 0.4s;
+    }
+
+    @keyframes slideInDown {
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+{% endblock %}

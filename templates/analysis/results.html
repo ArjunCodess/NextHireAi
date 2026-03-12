@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Analysis Results - SkillMatrix Platform{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Analysis Results</h2>
+                <div>
+                    <button class="btn btn-outline-primary me-2" onclick="exportResults()">
+                        <i class="fas fa-download me-2"></i>Export
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Analysis results will be loaded here via JavaScript -->
+    <div id="analysisResults">
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-3">Loading analysis results...</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Analysis results functionality will be added here
+document.addEventListener('DOMContentLoaded', function() {
+    loadAnalysisResults();
+});
+
+function loadAnalysisResults() {
+    // Implementation for loading and displaying results
+    console.log('Loading analysis results...');
+}
+
+function exportResults() {
+    showAlert('Export functionality coming soon!', 'info');
+}
+</script>
+{% endblock %}
