@@ -74,6 +74,14 @@
 
                 <!-- Right side actions -->
                 <ul class="navbar-nav">
+                    <!-- CV Maker -->
+                    <li class="nav-item me-2">
+                        <a class="btn cv-maker-cta {{ 'active' if request.endpoint == 'cv.cv_maker' }}"
+                            href="{{ url_for('cv.cv_maker') }}">
+                            <i class="fas fa-wand-magic-sparkles"></i>
+                            CV Maker
+                        </a>
+                    </li>
                     <!-- Primary CTA - Upload CV -->
                     <li class="nav-item me-3">
                         <a class="btn upload-cta {{ 'active' if request.endpoint == 'cv.upload_cv' }}"

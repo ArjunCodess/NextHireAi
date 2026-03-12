@@ -607,6 +607,28 @@ def get_career_growth_data():
         }), 500
 
 
+@analysis_bp.route('/api/live-market-data')
+@require_auth
+def get_live_market_data():
+    """Get live job market data for a specific role"""
+    try:
+        role = request.args.get('role', 'Software Engineer')
+        country = request.args.get('country', 'in')
+
+        from services.job_market_service import JobMarketService
+        service = JobMarketService()
+        data = service.get_live_market_data(role, country)
+
+        return jsonify({
+            'success': True,
+            'data': data
+        })
+    except Exception as e:
+        return jsonify({
+            'success': False,
+            'error': str(e)
+        }), 500
+
         
 @analysis_bp.route('/api/skill-details')
 @require_auth

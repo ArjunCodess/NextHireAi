@@ -1,0 +1,842 @@
+{% extends "base.html" %}
+{% block title %}CV Maker - SkillMatrix Platform{% endblock %}
+
+{% block content %}
+<div class="cvm-app">
+
+    <!-- ============================================================
+         STEP 1 — HOW WILL YOU MAKE YOUR RESUME?
+         ============================================================ -->
+    <div class="cvm-step active" id="step1">
+        <div class="cvm-step1-wrap">
+            <h1 class="cvm-step1-title">How will you make your resume?</h1>
+            <div class="cvm-step1-cards">
+                <div class="cvm-choice-card" onclick="startMode('upload')">
+                    <div class="cvm-choice-icon">
+                        <svg width="64" height="64" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="18" width="44" height="34" rx="6" fill="#e0f2fe"/><rect x="16" y="6" width="32" height="22" rx="4" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/><path d="M32 30v14M26 38l6 6 6-6" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="48" cy="12" r="3" fill="#fbbf24"/><circle cx="44" cy="8" r="2" fill="#fde68a"/></svg>
+                    </div>
+                    <h3>I already have a resume</h3>
+                    <p>Upload your existing resume to make quick edits</p>
+                </div>
+                <div class="cvm-choice-card" onclick="startMode('scratch')">
+                    <div class="cvm-choice-icon">
+                        <svg width="64" height="64" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="12" y="8" width="40" height="48" rx="4" fill="#fce7f3" stroke="#f9a8d4" stroke-width="1.2"/><path d="M22 22h20M22 30h16M22 38h12" stroke="#ec4899" stroke-width="2" stroke-linecap="round"/><path d="M42 10l8-8 5 5-8 8z" fill="#fbbf24" stroke="#f59e0b"/><circle cx="14" cy="10" r="3" fill="#f9a8d4"/><circle cx="50" cy="52" r="2" fill="#fde68a"/></svg>
+                    </div>
+                    <h3>Start from scratch</h3>
+                    <p>Our AI will guide you through creating a resume</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         STEP 2 — CHOOSE TEMPLATE  (BetterCV-style gallery)
+         ============================================================ -->
+    <div class="cvm-step" id="step2">
+        <!-- Progress stepper -->
+        <div class="cvm-stepper">
+            <div class="cvm-stepper-item done"><span class="cvm-stepper-num">1</span> Choose template</div>
+            <div class="cvm-stepper-line"></div>
+            <div class="cvm-stepper-item"><span class="cvm-stepper-num">2</span> Enter your details</div>
+            <div class="cvm-stepper-line"></div>
+            <div class="cvm-stepper-item"><span class="cvm-stepper-num">3</span> Download resume</div>
+        </div>
+
+        <div class="cvm-step2-wrap">
+            <h1 class="cvm-gallery-title">Resume templates</h1>
+            <p class="cvm-gallery-sub">Simple to use and ready in minutes resume templates — give it a try for free now!</p>
+            <a href="javascript:void(0)" class="cvm-choose-later" onclick="selectTemplate('celestial')">Choose later</a>
+
+            <!-- Category tabs -->
+            <div class="cvm-cat-tabs" id="catTabs">
+                <button class="cvm-cat-tab active" data-cat="all"><i class="far fa-folder"></i> All Templates</button>
+                <button class="cvm-cat-tab" data-cat="simple"><i class="far fa-star"></i> Simple</button>
+                <button class="cvm-cat-tab" data-cat="modern"><i class="fas fa-gem"></i> Modern</button>
+                <button class="cvm-cat-tab" data-cat="one-col"><i class="far fa-file"></i> One column</button>
+                <button class="cvm-cat-tab" data-cat="with-photo"><i class="far fa-user"></i> With photo</button>
+                <button class="cvm-cat-tab" data-cat="professional"><i class="far fa-building"></i> Professional</button>
+                <button class="cvm-cat-tab" data-cat="ats"><i class="fas fa-heart"></i> ATS</button>
+            </div>
+
+            <!-- Templates grid -->
+            <div class="cvm-templates-grid" id="tplGrid">
+
+                <!-- Celestial -->
+                <div class="cvm-tpl-card" data-cats="all simple one-col ats">
+                    <h2 class="cvm-tpl-name">Celestial</h2>
+                    <p class="cvm-tpl-desc">Soft neutral tones with refined typography for a sophisticated and professional feel.</p>
+                    <div class="cvm-tpl-preview-wrap">
+                        <div class="cvm-tpl-preview celestial-mini">
+                            <div class="tm-hdr-c"><div class="tm-role">Senior Sales Associate</div><div class="tm-name">Samantha Williams</div><div class="tm-meta">New York, NY · samantha@example.com · (555) 789-1234</div></div>
+                            <div class="tm-s"><div class="tm-h">SUMMARY</div><div class="tm-l"></div><div class="tm-l w75"></div></div>
+                            <div class="tm-s"><div class="tm-h">EXPERIENCE</div><div class="tm-sub">SENIOR ANALYST | Jul 2021 — Current</div><div class="tm-l"></div><div class="tm-l w80"></div><div class="tm-sub mt4">BUSINESS ANALYST | Aug 2017 — May 2021</div><div class="tm-l"></div></div>
+                            <div class="tm-s"><div class="tm-h">EDUCATION</div><div class="tm-l w60"></div></div>
+                            <div class="tm-s"><div class="tm-h">SKILLS</div><div class="tm-pills"><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+                        </div>
+                        <div class="cvm-tpl-over"><button class="cvm-use-btn" onclick="selectTemplate('celestial')">Use This Template</button></div>
+                    </div>
+                    <div class="cvm-tpl-foot"><div class="cvm-tpl-fl"><span class="cdot" style="background:#1e293b"></span><span class="cvm-lbl">Monochrome</span></div><div class="cvm-badges"><span>PDF</span><span>DOCX</span></div></div>
+                </div>
+
+                <!-- Galaxy -->
+                <div class="cvm-tpl-card" data-cats="all modern professional with-photo">
+                    <h2 class="cvm-tpl-name">Galaxy</h2>
+                    <p class="cvm-tpl-desc">A visually striking resume template, perfect for illustrating the breadth and depth of your expertise.</p>
+                    <div class="cvm-tpl-preview-wrap">
+                        <div class="cvm-tpl-preview galaxy-mini">
+                            <div class="tm-gal-hdr"><div class="tm-avatar">JS</div><div class="tm-name" style="color:#fff">Jessie Smith</div><div class="tm-meta" style="color:rgba(255,255,255,.8)">Human Resource Manager</div></div>
+                            <div class="tm-gal-body"><div class="tm-gal-l"><div class="tm-s"><div class="tm-h teal">Summary</div><div class="tm-l"></div><div class="tm-l w75"></div></div><div class="tm-s"><div class="tm-h teal">Experience</div><div class="tm-sub">HR Manager · Apr 2019 - Current</div><div class="tm-l"></div><div class="tm-sub mt4">Compliance · Sep 2018</div><div class="tm-l"></div></div><div class="tm-s"><div class="tm-h teal">Education</div><div class="tm-l w60"></div></div></div><div class="tm-gal-r"><div class="tm-s"><div class="tm-h teal">Details</div><div class="tm-ls"></div><div class="tm-ls"></div></div><div class="tm-s"><div class="tm-h teal">Skills</div><div class="tm-tags"><span>Detail-oriented</span><span>Analytics</span><span>Communication</span></div></div></div></div>
+                        </div>
+                        <div class="cvm-tpl-over"><button class="cvm-use-btn" onclick="selectTemplate('galaxy')">Use This Template</button></div>
+                    </div>
+                    <div class="cvm-tpl-foot"><div class="cvm-tpl-fl"><span class="cdot" style="background:#e2e8f0;border:2px solid #ccc"></span><span class="cdot" style="background:#1a4d5c"></span><span class="cdot" style="background:#1e3a5f"></span><span class="cdot" style="background:#d4a017"></span></div><div class="cvm-badges"><span>PDF</span><span>DOCX</span></div></div>
+                </div>
+
+                <!-- Astral -->
+                <div class="cvm-tpl-card" data-cats="all modern professional">
+                    <h2 class="cvm-tpl-name">Astral</h2>
+                    <p class="cvm-tpl-desc">Includes a prominent profile section for a personal touch while maintaining professionalism.</p>
+                    <div class="cvm-tpl-preview-wrap">
+                        <div class="cvm-tpl-preview astral-mini">
+                            <div class="tm-ast-sb"><div class="tm-name" style="font-size:10px;line-height:1.15">TAYLOR<br>COOK</div><div class="tm-meta">Programmer</div><div class="tm-s mt4"><div class="tm-h" style="font-size:6px">DETAILS</div><div class="tm-ls"></div><div class="tm-ls"></div></div><div class="tm-s mt4"><div class="tm-h" style="font-size:6px">SKILLS</div><div class="tm-ls"></div><div class="tm-ls"></div><div class="tm-ls"></div></div></div>
+                            <div class="tm-ast-mn"><div class="tm-s"><div class="tm-h">SUMMARY</div><div class="tm-l"></div><div class="tm-l w75"></div></div><div class="tm-s"><div class="tm-h">EXPERIENCE</div><div class="tm-sub">Programmer, Johannes Initiative</div><div class="tm-l"></div><div class="tm-l w80"></div><div class="tm-sub mt4">Programmer, Kindlinks Inc.</div><div class="tm-l"></div></div><div class="tm-s"><div class="tm-h">EDUCATION</div><div class="tm-l w60"></div></div></div>
+                        </div>
+                        <div class="cvm-tpl-over"><button class="cvm-use-btn" onclick="selectTemplate('astral')">Use This Template</button></div>
+                    </div>
+                    <div class="cvm-tpl-foot"><div class="cvm-tpl-fl"><span class="cdot" style="background:#1e293b"></span><span class="cvm-lbl">Monochrome</span></div><div class="cvm-badges"><span>PDF</span><span>DOCX</span></div></div>
+                </div>
+
+                <!-- Comet -->
+                <div class="cvm-tpl-card" data-cats="all simple one-col ats">
+                    <h2 class="cvm-tpl-name">Comet</h2>
+                    <p class="cvm-tpl-desc">Vibrant resume template with a dynamic color scheme and eye-catching accents.</p>
+                    <div class="cvm-tpl-preview-wrap">
+                        <div class="cvm-tpl-preview comet-mini">
+                            <div class="tm-hdr-l"><div class="tm-role">IT Manager</div><div class="tm-name" style="font-size:13px">TRAVIS WILLIS</div><div class="tm-meta">200 Fort Hill Rd, Scarsdale · (914) 479-6342</div></div>
+                            <div class="tm-s"><div class="tm-h">SUMMARY</div><div class="tm-l"></div><div class="tm-l w80"></div><div class="tm-l w75"></div></div>
+                            <div class="tm-s"><div class="tm-h">SKILLS</div><div class="tm-pills"><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+                            <div class="tm-s"><div class="tm-h">EXPERIENCE</div><div class="tm-sub">IT Manager | Phylo Biometrics Inc. | New York</div><div class="tm-l"></div><div class="tm-l w80"></div><div class="tm-sub mt4">IT Manager at | Equal Inc.</div><div class="tm-l"></div></div>
+                            <div class="tm-s"><div class="tm-h">EDUCATION</div><div class="tm-l w60"></div></div>
+                        </div>
+                        <div class="cvm-tpl-over"><button class="cvm-use-btn" onclick="selectTemplate('comet')">Use This Template</button></div>
+                    </div>
+                    <div class="cvm-tpl-foot"><div class="cvm-tpl-fl"><span class="cdot" style="background:#1e293b"></span></div><div class="cvm-badges"><span>PDF</span><span>DOCX</span></div></div>
+                </div>
+
+                <!-- Solstice -->
+                <div class="cvm-tpl-card" data-cats="all simple one-col ats">
+                    <h2 class="cvm-tpl-name">Solstice</h2>
+                    <p class="cvm-tpl-desc">A unique, well-crafted resume template that reflects your individuality and expertise.</p>
+                    <div class="cvm-tpl-preview-wrap">
+                        <div class="cvm-tpl-preview solstice-mini">
+                            <div class="tm-hdr-c" style="border-bottom:1.5px solid #94a3b8"><div class="tm-name">Mira Karlsson</div><div class="tm-role">Social Media Marketing Specialist</div><div class="tm-meta">mira@example.com · United States 1600 · (816) 555-0145</div></div>
+                            <div class="tm-sol-body"><div class="tm-sol-l"><div class="tm-s"><div class="tm-h">SUMMARY</div><div class="tm-l"></div><div class="tm-l w75"></div></div><div class="tm-s"><div class="tm-h">EXPERIENCE</div><div class="tm-sub">Content marketing specialist</div><div class="tm-l"></div><div class="tm-l w80"></div><div class="tm-sub mt4">Social media specialist</div><div class="tm-l"></div></div><div class="tm-s"><div class="tm-h">EDUCATION</div><div class="tm-l w60"></div></div></div><div class="tm-sol-r"><div class="tm-s"><div class="tm-h">SKILLS</div><div class="tm-ls"></div><div class="tm-ls"></div><div class="tm-ls"></div><div class="tm-ls"></div></div></div></div>
+                        </div>
+                        <div class="cvm-tpl-over"><button class="cvm-use-btn" onclick="selectTemplate('solstice')">Use This Template</button></div>
+                    </div>
+                    <div class="cvm-tpl-foot"><div class="cvm-tpl-fl"><span class="cdot" style="background:#e2e8f0;border:2px solid #ccc"></span><span class="cdot" style="background:#0d9488"></span><span class="cdot" style="background:#fbbf24"></span></div><div class="cvm-badges"><span>PDF</span><span>DOCX</span></div></div>
+                </div>
+
+                <!-- Pulsar -->
+                <div class="cvm-tpl-card" data-cats="all modern professional">
+                    <h2 class="cvm-tpl-name">Pulsar</h2>
+                    <p class="cvm-tpl-desc">A bold and radiant resume template, perfect for professionals who aim to leave a lasting impact.</p>
+                    <div class="cvm-tpl-preview-wrap">
+                        <div class="cvm-tpl-preview pulsar-mini">
+                            <div class="tm-pul-top"><div class="tm-meta" style="color:#fff;font-size:6px">200 Fort Hill Rd, Scarsdale, NY 10583<br>(914) 479-6342 · willis77@gmail.com</div></div>
+                            <div class="tm-pul-body"><div class="tm-hdr-c" style="border:0;padding-bottom:4px"><div class="tm-name">TRAVIS WILLIS</div><div class="tm-role">IT Manager</div></div><div class="tm-s"><div class="tm-h">SUMMARY</div><div class="tm-l"></div><div class="tm-l w80"></div></div><div class="tm-s"><div class="tm-h">SKILLS</div><div class="tm-pills"><span></span><span></span><span></span><span></span><span></span><span></span></div></div><div class="tm-s"><div class="tm-h">EXPERIENCE</div><div class="tm-sub">IT Manager at Phylo Biometrics Inc.</div><div class="tm-l"></div><div class="tm-l w80"></div><div class="tm-sub mt4">IT Manager at Equal Inc.</div><div class="tm-l"></div></div><div class="tm-s"><div class="tm-h">EDUCATION</div><div class="tm-l w60"></div></div></div>
+                        </div>
+                        <div class="cvm-tpl-over"><button class="cvm-use-btn" onclick="selectTemplate('pulsar')">Use This Template</button></div>
+                    </div>
+                    <div class="cvm-tpl-foot"><div class="cvm-tpl-fl"><span class="cdot" style="background:#3b82f6"></span><span class="cdot" style="background:#0d9488"></span><span class="cdot" style="background:#a855f7"></span><span class="cdot" style="background:#fbbf24"></span></div><div class="cvm-badges"><span>PDF</span><span>DOCX</span></div></div>
+                </div>
+
+                <!-- Eclipse -->
+                <div class="cvm-tpl-card" data-cats="all modern with-photo professional">
+                    <h2 class="cvm-tpl-name">Eclipse</h2>
+                    <p class="cvm-tpl-desc">Modern two-column layout with a bold yellow accent sidebar and profile area.</p>
+                    <div class="cvm-tpl-preview-wrap">
+                        <div class="cvm-tpl-preview astral-mini eclipse-mini">
+                            <div class="tm-ast-sb" style="background:#fef9c3;border-right-color:#f59e0b">
+                                <div class="tm-avatar" style="margin:0 auto 8px;background:#f59e0b;color:#fff">EK</div>
+                                <div class="tm-name" style="font-size:10px;line-height:1.15">EMMA<br>KING</div>
+                                <div class="tm-meta">Product Designer</div>
+                                <div class="tm-s mt4"><div class="tm-h" style="font-size:6px">DETAILS</div><div class="tm-ls"></div><div class="tm-ls"></div></div>
+                                <div class="tm-s mt4"><div class="tm-h" style="font-size:6px">SKILLS</div><div class="tm-ls"></div><div class="tm-ls"></div><div class="tm-ls"></div></div>
+                            </div>
+                            <div class="tm-ast-mn"><div class="tm-s"><div class="tm-h">SUMMARY</div><div class="tm-l"></div><div class="tm-l w75"></div></div><div class="tm-s"><div class="tm-h">EXPERIENCE</div><div class="tm-sub">Lead Product Designer, Nimbus Labs</div><div class="tm-l"></div><div class="tm-l w80"></div><div class="tm-sub mt4">UI Designer, Vento Studio</div><div class="tm-l"></div></div><div class="tm-s"><div class="tm-h">EDUCATION</div><div class="tm-l w60"></div></div></div>
+                        </div>
+                        <div class="cvm-tpl-over"><button class="cvm-use-btn" onclick="selectTemplate('eclipse')">Use This Template</button></div>
+                    </div>
+                    <div class="cvm-tpl-foot"><div class="cvm-tpl-fl"><span class="cdot" style="background:#111827"></span><span class="cdot" style="background:#f59e0b"></span><span class="cdot" style="background:#fef3c7"></span></div><div class="cvm-badges"><span>PDF</span><span>DOCX</span></div></div>
+                </div>
+
+                <!-- Astralis -->
+                <div class="cvm-tpl-card" data-cats="all simple one-col ats professional">
+                    <h2 class="cvm-tpl-name">Astralis</h2>
+                    <p class="cvm-tpl-desc">Elegant one-column structure with refined heading treatment and classic spacing.</p>
+                    <div class="cvm-tpl-preview-wrap">
+                        <div class="cvm-tpl-preview celestial-mini astralis-mini">
+                            <div class="tm-hdr-c" style="border-bottom-color:#334155"><div class="tm-role">Operations Manager</div><div class="tm-name" style="font-family:Georgia,serif;letter-spacing:.03em">Noah Bennett</div><div class="tm-meta">Austin, TX · noah@example.com · (555) 203-1188</div></div>
+                            <div class="tm-s"><div class="tm-h">PROFILE</div><div class="tm-l"></div><div class="tm-l w75"></div></div>
+                            <div class="tm-s"><div class="tm-h">EXPERIENCE</div><div class="tm-sub">Operations Manager | Jan 2022 — Current</div><div class="tm-l"></div><div class="tm-l w80"></div><div class="tm-sub mt4">Team Lead | Apr 2018 — Dec 2021</div><div class="tm-l"></div></div>
+                            <div class="tm-s"><div class="tm-h">EDUCATION</div><div class="tm-l w60"></div></div>
+                            <div class="tm-s"><div class="tm-h">SKILLS</div><div class="tm-pills"><span></span><span></span><span></span><span></span><span></span></div></div>
+                        </div>
+                        <div class="cvm-tpl-over"><button class="cvm-use-btn" onclick="selectTemplate('astralis')">Use This Template</button></div>
+                    </div>
+                    <div class="cvm-tpl-foot"><div class="cvm-tpl-fl"><span class="cdot" style="background:#0f172a"></span><span class="cdot" style="background:#334155"></span><span class="cdot" style="background:#e2e8f0"></span></div><div class="cvm-badges"><span>PDF</span><span>DOCX</span></div></div>
+                </div>
+
+                <!-- Orbit -->
+                <div class="cvm-tpl-card" data-cats="all modern professional with-photo">
+                    <h2 class="cvm-tpl-name">Orbit</h2>
+                    <p class="cvm-tpl-desc">Strong sidebar identity with large name treatment and clean content hierarchy.</p>
+                    <div class="cvm-tpl-preview-wrap">
+                        <div class="cvm-tpl-preview orbit-mini" style="display:flex;padding:0;">
+                            <div style="width:92px;background:#0f172a;color:#fff;padding:12px 8px;display:flex;flex-direction:column;gap:6px;">
+                                <div class="tm-avatar" style="margin:0 auto;background:#38bdf8;color:#0f172a">OB</div>
+                                <div class="tm-name" style="font-size:10px;line-height:1.1;color:#fff">OLIVIA<br>BROOKS</div>
+                                <div class="tm-meta" style="color:#cbd5e1">Brand Strategist</div>
+                                <div class="tm-s"><div class="tm-h" style="color:#38bdf8;border-bottom-color:#38bdf8;font-size:6px">DETAILS</div><div class="tm-ls" style="background:#334155"></div><div class="tm-ls" style="background:#334155"></div></div>
+                            </div>
+                            <div style="flex:1;padding:12px;">
+                                <div class="tm-s"><div class="tm-h">SUMMARY</div><div class="tm-l"></div><div class="tm-l w75"></div></div>
+                                <div class="tm-s"><div class="tm-h">EXPERIENCE</div><div class="tm-sub">Senior Strategist, Northline</div><div class="tm-l"></div><div class="tm-l w80"></div></div>
+                                <div class="tm-s"><div class="tm-h">EDUCATION</div><div class="tm-l w60"></div></div>
+                                <div class="tm-s"><div class="tm-h">SKILLS</div><div class="tm-pills"><span></span><span></span><span></span><span></span></div></div>
+                            </div>
+                        </div>
+                        <div class="cvm-tpl-over"><button class="cvm-use-btn" onclick="selectTemplate('orbit')">Use This Template</button></div>
+                    </div>
+                    <div class="cvm-tpl-foot"><div class="cvm-tpl-fl"><span class="cdot" style="background:#0f172a"></span><span class="cdot" style="background:#38bdf8"></span><span class="cdot" style="background:#ffffff;border:2px solid #cbd5e1"></span></div><div class="cvm-badges"><span>PDF</span><span>DOCX</span></div></div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         STEP 3 — EDITOR (BetterCV wizard style)
+         ============================================================ -->
+    <div class="cvm-step" id="step3">
+        <!-- Wizard progress bar -->
+        <div class="cvm-wizard-bar">
+            <div class="cvm-wiz-step active" data-wiz="contacts"><span></span> Contacts</div>
+            <div class="cvm-wiz-line"></div>
+            <div class="cvm-wiz-step" data-wiz="experience"><span></span> Experience</div>
+            <div class="cvm-wiz-line"></div>
+            <div class="cvm-wiz-step" data-wiz="education"><span></span> Education</div>
+            <div class="cvm-wiz-line"></div>
+            <div class="cvm-wiz-step" data-wiz="skills"><span></span> Skills</div>
+            <div class="cvm-wiz-line"></div>
+            <div class="cvm-wiz-step" data-wiz="summary"><span></span> Summary</div>
+            <div class="cvm-wiz-line"></div>
+            <div class="cvm-wiz-step" data-wiz="finalize"><span></span> Finalize</div>
+        </div>
+
+        <div class="cvm-editor-layout">
+            <!-- LEFT FORM WIZARD -->
+            <aside class="cvm-form-panel" id="formPanel">
+
+                <!-- Contacts -->
+                <div class="cvm-wiz-pane active" id="pane-contacts">
+                    <h2 class="cvm-pane-title">Contacts</h2>
+                    <p class="cvm-pane-sub">Add your up-to-date contact information so employers and recruiters can easily reach you.</p>
+                    <div class="cvm-row">
+                        <div class="cvm-f"><label>First name</label><input type="text" id="firstName" placeholder="e.g. Samantha"></div>
+                        <div class="cvm-f"><label>Last name</label><input type="text" id="lastName" placeholder="e.g. Williams"></div>
+                    </div>
+                    <div class="cvm-f"><label>Desired job title</label><input type="text" id="jobTitle" placeholder="e.g. Senior Analyst"></div>
+                    <div class="cvm-row">
+                        <div class="cvm-f"><label>Phone</label><input type="tel" id="phone" placeholder="+1 234-567-890"></div>
+                        <div class="cvm-f"><label>Email</label><input type="email" id="email" placeholder="you@email.com"></div>
+                    </div>
+                    <div class="cvm-row">
+                        <div class="cvm-f"><label>Location</label><input type="text" id="location" placeholder="New York, NY 10001"></div>
+                        <div class="cvm-f"><label>LinkedIn (optional)</label><input type="text" id="linkedin" placeholder="linkedin.com/in/..."></div>
+                    </div>
+                    <div class="cvm-nav-btns"><button class="cvm-next-btn" onclick="wizNext()">Next: Experience <i class="fas fa-arrow-right"></i></button></div>
+                </div>
+
+                <!-- Experience -->
+                <div class="cvm-wiz-pane" id="pane-experience">
+                    <h2 class="cvm-pane-title">Experience</h2>
+                    <p class="cvm-pane-sub">Add your work experience, starting with the most recent position.</p>
+                    <div id="experienceEntries">
+                        <div class="cvm-entry" data-index="0">
+                            <div class="cvm-entry-head"><strong>Position #1</strong><button type="button" class="cvm-ai-btn" onclick="aiGenerate('experience',0)"><i class="fas fa-wand-magic-sparkles"></i> Ask AI</button></div>
+                            <div class="cvm-row"><div class="cvm-f"><label>Job Title</label><input type="text" class="exp-role" placeholder="e.g. Senior Analyst"></div><div class="cvm-f"><label>Company</label><input type="text" class="exp-company" placeholder="e.g. Acme Corp"></div></div>
+                            <div class="cvm-row"><div class="cvm-f"><label>Start Date</label><input type="text" class="exp-start" placeholder="Jul 2021"></div><div class="cvm-f"><label>End Date</label><input type="text" class="exp-end" placeholder="Current"></div></div>
+                            <div class="cvm-f"><label>Location</label><input type="text" class="exp-location" placeholder="New York, NY"></div>
+                            <div class="cvm-f"><label>Description (one bullet per line)</label><textarea class="exp-desc" rows="4" placeholder="• Led KPI reporting...&#10;• Built predictive models..."></textarea></div>
+                        </div>
+                    </div>
+                    <button type="button" class="cvm-add-btn" onclick="addExperience()"><i class="fas fa-plus"></i> Add another position</button>
+                    <div class="cvm-nav-btns"><button class="cvm-prev-btn" onclick="wizPrev()"><i class="fas fa-arrow-left"></i> Back</button><button class="cvm-next-btn" onclick="wizNext()">Next: Education <i class="fas fa-arrow-right"></i></button></div>
+                </div>
+
+                <!-- Education -->
+                <div class="cvm-wiz-pane" id="pane-education">
+                    <h2 class="cvm-pane-title">Education</h2>
+                    <p class="cvm-pane-sub">Add your educational background.</p>
+                    <div id="educationEntries">
+                        <div class="cvm-entry" data-index="0">
+                            <div class="cvm-entry-head"><strong>Education #1</strong><button type="button" class="cvm-ai-btn" onclick="aiGenerate('education',0)"><i class="fas fa-wand-magic-sparkles"></i> Ask AI</button></div>
+                            <div class="cvm-row"><div class="cvm-f"><label>Degree</label><input type="text" class="edu-degree" placeholder="B.Sc Computer Science"></div><div class="cvm-f"><label>School</label><input type="text" class="edu-school" placeholder="MIT"></div></div>
+                            <div class="cvm-row"><div class="cvm-f"><label>Start Year</label><input type="text" class="edu-start" placeholder="2013"></div><div class="cvm-f"><label>End Year</label><input type="text" class="edu-end" placeholder="2017"></div></div>
+                            <div class="cvm-f"><label>Details (optional)</label><textarea class="edu-desc" rows="2" placeholder="• Graduated summa cum laude"></textarea></div>
+                        </div>
+                    </div>
+                    <button type="button" class="cvm-add-btn" onclick="addEducation()"><i class="fas fa-plus"></i> Add another education</button>
+                    <div class="cvm-nav-btns"><button class="cvm-prev-btn" onclick="wizPrev()"><i class="fas fa-arrow-left"></i> Back</button><button class="cvm-next-btn" onclick="wizNext()">Next: Skills <i class="fas fa-arrow-right"></i></button></div>
+                </div>
+
+                <!-- Skills -->
+                <div class="cvm-wiz-pane" id="pane-skills">
+                    <h2 class="cvm-pane-title">Skills</h2>
+                    <p class="cvm-pane-sub">List your key skills. Use the AI button to get suggestions based on your experience.</p>
+                    <div class="cvm-f">
+                        <div class="cvm-f-top"><label>Skills (comma-separated)</label><button type="button" class="cvm-ai-btn" onclick="aiGenerate('skills')"><i class="fas fa-wand-magic-sparkles"></i> Ask AI</button></div>
+                        <textarea id="skills" rows="5" placeholder="Python, SQL, Data Analysis, Leadership, Project Management"></textarea>
+                    </div>
+                    <div class="cvm-nav-btns"><button class="cvm-prev-btn" onclick="wizPrev()"><i class="fas fa-arrow-left"></i> Back</button><button class="cvm-next-btn" onclick="wizNext()">Next: Summary <i class="fas fa-arrow-right"></i></button></div>
+                </div>
+
+                <!-- Summary -->
+                <div class="cvm-wiz-pane" id="pane-summary">
+                    <h2 class="cvm-pane-title">Summary</h2>
+                    <p class="cvm-pane-sub">Write a brief professional summary highlighting your key strengths.</p>
+                    <div class="cvm-f">
+                        <div class="cvm-f-top"><label>Professional Summary</label><button type="button" class="cvm-ai-btn" onclick="aiGenerate('summary')"><i class="fas fa-wand-magic-sparkles"></i> Ask AI</button></div>
+                        <textarea id="summary" rows="6" placeholder="Experienced professional with a strong background in..."></textarea>
+                    </div>
+                    <div class="cvm-nav-btns"><button class="cvm-prev-btn" onclick="wizPrev()"><i class="fas fa-arrow-left"></i> Back</button><button class="cvm-next-btn" onclick="wizNext()">Next: Finalize <i class="fas fa-arrow-right"></i></button></div>
+                </div>
+
+                <!-- Finalize -->
+                <div class="cvm-wiz-pane" id="pane-finalize">
+                    <h2 class="cvm-pane-title">Finalize</h2>
+                    <p class="cvm-pane-sub">Review your resume and download it. You can still make changes by going back.</p>
+                    <div class="cvm-finalize-tpl">
+                        <label>Template</label>
+                        <select id="templateSelect">
+                            <option value="celestial">Celestial</option>
+                            <option value="galaxy">Galaxy</option>
+                            <option value="astral">Astral</option>
+                            <option value="comet">Comet</option>
+                            <option value="solstice">Solstice</option>
+                            <option value="pulsar">Pulsar</option>
+                            <option value="eclipse">Eclipse</option>
+                            <option value="astralis">Astralis</option>
+                            <option value="orbit">Orbit</option>
+                        </select>
+                    </div>
+                    <div class="cvm-dl-group">
+                        <button class="cvm-dl-main" id="downloadPdfBtn"><i class="fas fa-file-pdf"></i> Download PDF</button>
+                        <button class="cvm-dl-sec" id="downloadDocxBtn"><i class="fas fa-file-word"></i> Download DOCX</button>
+                    </div>
+                    <div class="cvm-nav-btns"><button class="cvm-prev-btn" onclick="wizPrev()"><i class="fas fa-arrow-left"></i> Back</button></div>
+                </div>
+
+            </aside>
+
+            <!-- RIGHT PREVIEW -->
+            <main class="cvm-preview-panel">
+                <div class="cvm-score-bar" id="scoreBar">
+                    <div class="cvm-score-badge" id="scoreBadge">0%</div>
+                    <span>Your resume score</span>
+                    <span class="cvm-score-fire">&#x1F525;</span>
+                </div>
+                <div class="cvm-preview-scroll">
+                    <div class="cvm-cv-page" id="cvDocument">
+                        <div class="cv-tpl celestial" id="cvInner"></div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script>
+(function(){
+'use strict';
+
+let currentTemplate = 'celestial';
+const wizSteps = ['contacts','experience','education','skills','summary','finalize'];
+let wizIdx = 0;
+
+/* ========== STEP NAV ========== */
+window.goToStep = function(n) {
+    document.querySelectorAll('.cvm-step').forEach(s => s.classList.remove('active'));
+    document.getElementById('step'+n).classList.add('active');
+};
+window.startMode = function(m) {
+    if(m==='upload'){ window.location.href='{{ url_for("cv.upload_cv") }}'; return; }
+    goToStep(2);
+};
+window.selectTemplate = function(tpl) {
+    currentTemplate = tpl;
+    document.getElementById('templateSelect').value = tpl;
+    goToStep(3);
+    wizIdx = 0;
+    showWizPane();
+    refreshPreview();
+};
+
+/* ========== CATEGORY TABS ========== */
+document.getElementById('catTabs').addEventListener('click', function(e) {
+    const tab = e.target.closest('.cvm-cat-tab');
+    if(!tab) return;
+    document.querySelectorAll('.cvm-cat-tab').forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');
+    const cat = tab.dataset.cat;
+    document.querySelectorAll('.cvm-tpl-card').forEach(c => {
+        c.style.display = (cat==='all' || c.dataset.cats.includes(cat)) ? '' : 'none';
+    });
+});
+
+/* ========== WIZARD ========== */
+function showWizPane() {
+    document.querySelectorAll('.cvm-wiz-pane').forEach(p=>p.classList.remove('active'));
+    document.getElementById('pane-'+wizSteps[wizIdx]).classList.add('active');
+    // Update stepper
+    document.querySelectorAll('.cvm-wiz-step').forEach((s,i)=>{
+        s.classList.remove('active','done');
+        if(i<wizIdx) s.classList.add('done');
+        if(i===wizIdx) s.classList.add('active');
+    });
+    // Scroll top
+    document.querySelector('.cvm-form-panel').scrollTop = 0;
+}
+window.wizNext = function() { if(wizIdx<wizSteps.length-1){wizIdx++;showWizPane();refreshPreview();} };
+window.wizPrev = function() { if(wizIdx>0){wizIdx--;showWizPane();} };
+
+/* ========== SECTION TOGGLE (legacy compat) ========== */
+window.toggleSection = function(h){ h.closest('.cvm-sec').classList.toggle('is-open'); };
+
+/* ========== TEMPLATE SELECT ========== */
+document.getElementById('templateSelect').addEventListener('change', function(){ currentTemplate=this.value; refreshPreview(); });
+
+/* ========== LIVE PREVIEW ========== */
+document.getElementById('formPanel').addEventListener('input', function(){ refreshPreview(); updateScore(); });
+
+function esc(s){ const d=document.createElement('div');d.textContent=s;return d.innerHTML; }
+
+function getFullName() {
+    const f = document.getElementById('firstName').value.trim();
+    const l = document.getElementById('lastName').value.trim();
+    return (f+' '+l).trim() || 'Your Name';
+}
+
+function refreshPreview() {
+    const name = getFullName();
+    const title = document.getElementById('jobTitle').value || 'Job Title';
+    const email = document.getElementById('email').value;
+    const phone = document.getElementById('phone').value;
+    const loc = document.getElementById('location').value;
+    const li = document.getElementById('linkedin').value;
+    const summary = document.getElementById('summary').value.trim();
+    const skillsRaw = document.getElementById('skills').value.trim();
+    const skillArr = skillsRaw.split(',').map(s=>s.trim()).filter(Boolean);
+
+    let exps = [];
+    document.querySelectorAll('#experienceEntries .cvm-entry').forEach(e=>{
+        const role=e.querySelector('.exp-role').value,company=e.querySelector('.exp-company').value,start=e.querySelector('.exp-start').value,end=e.querySelector('.exp-end').value,location=e.querySelector('.exp-location').value,desc=e.querySelector('.exp-desc').value;
+        if(role||company||desc) exps.push({role,company,start,end,location,desc});
+    });
+    let edus = [];
+    document.querySelectorAll('#educationEntries .cvm-entry').forEach(e=>{
+        const degree=e.querySelector('.edu-degree').value,school=e.querySelector('.edu-school').value,start=e.querySelector('.edu-start').value,end=e.querySelector('.edu-end').value,desc=e.querySelector('.edu-desc').value;
+        if(degree||school) edus.push({degree,school,start,end,desc});
+    });
+
+    let contact = [];
+    if(loc) contact.push(esc(loc));
+    if(email) contact.push(esc(email));
+    if(phone) contact.push(esc(phone));
+    if(li) contact.push(esc(li));
+
+    function bul(text){
+        if(!text) return '';
+        return '<ul>'+text.split('\n').filter(l=>l.trim()).map(l=>'<li>'+esc(l.replace(/^[•\-–]\s*/,''))+'</li>').join('')+'</ul>';
+    }
+
+    let html = '';
+    const t = currentTemplate;
+    if(t==='celestial'||t==='comet'||t==='astralis') html = buildCelestial(name,title,contact,summary,exps,edus,skillArr,bul);
+    else if(t==='galaxy'||t==='solstice'||t==='orbit') html = buildGalaxy(name,title,contact,summary,exps,edus,skillArr,bul);
+    else if(t==='astral'||t==='pulsar'||t==='eclipse') html = buildAstral(name,title,contact,summary,exps,edus,skillArr,bul);
+    else html = buildCelestial(name,title,contact,summary,exps,edus,skillArr,bul);
+
+    const inner = document.getElementById('cvInner');
+    inner.className = 'cv-tpl '+t;
+    inner.innerHTML = html;
+    updateScore();
+}
+
+/* Template builders */
+function buildCelestial(name,title,contact,summary,exps,edus,skills,bul){
+    let h=`<div class="cel-header"><div class="cel-role">${esc(title)}</div><h1>${esc(name)}</h1><div class="cel-contact">${contact.join(' &nbsp;&middot;&nbsp; ')}</div></div>`;
+    if(summary) h+=`<div class="cel-section"><h2>SUMMARY</h2><p>${esc(summary)}</p></div>`;
+    if(exps.length){h+=`<div class="cel-section"><h2>EXPERIENCE</h2>`;exps.forEach(e=>{h+=`<div class="cel-item"><div class="cel-item-head"><span>&#10022; ${esc(e.role)}</span><span class="cel-date">${esc(e.start)} — ${esc(e.end||'Current')}</span></div><div class="cel-company">${esc(e.company)}${e.location?', '+esc(e.location):''}</div>${bul(e.desc)}</div>`;});h+='</div>';}
+    if(edus.length){h+=`<div class="cel-section"><h2>EDUCATION</h2>`;edus.forEach(e=>{h+=`<div class="cel-item"><div class="cel-item-head"><span>&#10022; ${esc(e.school)}</span><span class="cel-date">${esc(e.start||'')} — ${esc(e.end||'')}</span></div><div class="cel-company">${esc(e.degree)}</div>${bul(e.desc)}</div>`;});h+='</div>';}
+    if(skills.length) h+=`<div class="cel-section"><h2>SKILLS</h2><div class="cel-skills">${skills.map(s=>'<span>'+esc(s)+'</span>').join('')}</div></div>`;
+    return h;
+}
+function buildGalaxy(name,title,contact,summary,exps,edus,skills,bul){
+    const initials = name.split(' ').map(w=>(w[0]||'').toUpperCase()).join('');
+    let h=`<div class="gal-header"><div class="gal-avatar">${esc(initials)}</div><h1>${esc(name)}</h1><div class="gal-role">${esc(title)}</div></div>`;
+    h+='<div class="gal-body"><div class="gal-left">';
+    if(summary) h+=`<div class="gal-section"><h2>Summary</h2><p>${esc(summary)}</p></div>`;
+    if(exps.length){h+=`<div class="gal-section"><h2>Experience</h2>`;exps.forEach(e=>{h+=`<div class="gal-item"><div class="gal-dates">${esc(e.start)} -<br>${esc(e.end||'Current')}</div><div><strong>${esc(e.role)}</strong><div class="gal-company">${esc(e.company)}${e.location?', '+esc(e.location):''}</div>${bul(e.desc)}</div></div>`;});h+='</div>';}
+    if(edus.length){h+=`<div class="gal-section"><h2>Education</h2>`;edus.forEach(e=>{h+=`<div class="gal-item"><div class="gal-dates">${esc(e.start)} -<br>${esc(e.end||'')}</div><div><strong>${esc(e.degree)}</strong><div class="gal-company">${esc(e.school)}</div>${bul(e.desc)}</div></div>`;});h+='</div>';}
+    h+='</div><div class="gal-right">';
+    h+='<div class="gal-section"><h2>Details</h2>';contact.forEach(c=>h+='<div class="gal-det">'+c+'</div>');h+='</div>';
+    if(skills.length) h+=`<div class="gal-section"><h2>Skills</h2><div class="gal-skills">${skills.map(s=>'<span>'+esc(s)+'</span>').join('')}</div></div>`;
+    h+='</div></div>';return h;
+}
+function buildAstral(name,title,contact,summary,exps,edus,skills,bul){
+    let sb=`<div class="ast-sidebar"><div class="ast-name">${name.split(' ').map(w=>esc(w).toUpperCase()).join('<br>')}</div><div class="ast-role">${esc(title)}</div>`;
+    sb+='<div class="ast-sec"><h3>DETAILS</h3>';contact.forEach(c=>sb+='<div class="ast-det">'+c+'</div>');sb+='</div>';
+    if(skills.length){sb+='<div class="ast-sec"><h3>SKILLS</h3>';skills.forEach(s=>sb+='<div class="ast-sk">'+esc(s)+'</div>');sb+='</div>';}
+    sb+='</div>';
+    let mn='<div class="ast-main">';
+    if(summary) mn+=`<div class="ast-sec"><h3>SUMMARY</h3><p>${esc(summary)}</p></div>`;
+    if(exps.length){mn+='<div class="ast-sec"><h3>EXPERIENCE</h3>';exps.forEach(e=>{mn+=`<div class="ast-item"><div class="ast-item-head"><strong>${esc(e.role)}${e.company?', '+esc(e.company):''}</strong><span>${esc(e.location||'')}${e.start?', '+esc(e.start)+' - '+esc(e.end||'Current'):''}</span></div>${bul(e.desc)}</div>`;});mn+='</div>';}
+    if(edus.length){mn+='<div class="ast-sec"><h3>EDUCATION</h3>';edus.forEach(e=>{mn+=`<div class="ast-item"><div class="ast-item-head"><strong>${esc(e.school)}${e.degree?', '+esc(e.degree):''}</strong><span>${esc(e.start||'')}${e.end?' - '+esc(e.end):''}</span></div>${bul(e.desc)}</div>`;});mn+='</div>';}
+    mn+='</div>';return sb+mn;
+}
+
+/* ========== RESUME SCORE ========== */
+function updateScore(){
+    let s=0,total=6;
+    if(document.getElementById('firstName').value.trim()) s++;
+    if(document.getElementById('jobTitle').value.trim()) s++;
+    if(document.getElementById('email').value.trim()) s++;
+    if(document.querySelectorAll('#experienceEntries .cvm-entry')[0]?.querySelector('.exp-role')?.value?.trim()) s++;
+    if(document.getElementById('summary').value.trim()) s++;
+    if(document.getElementById('skills').value.trim()) s++;
+    const pct = Math.round((s/total)*100);
+    const badge = document.getElementById('scoreBadge');
+    badge.textContent = pct+'%';
+    badge.style.background = pct>=80?'#10b981':pct>=50?'#f59e0b':'#ef4444';
+}
+
+/* ========== ADD ENTRIES ========== */
+let expI=1,eduI=1;
+window.addExperience = function(){
+    const c=document.getElementById('experienceEntries'),d=document.createElement('div');
+    d.className='cvm-entry';d.dataset.index=expI;
+    d.innerHTML=`<div class="cvm-entry-head"><strong>Position #${expI+1}</strong><div><button type="button" class="cvm-ai-btn" onclick="aiGenerate('experience',${expI})"><i class="fas fa-wand-magic-sparkles"></i> Ask AI</button><button type="button" class="cvm-rm-btn" onclick="this.closest('.cvm-entry').remove();refreshPreview()"><i class="fas fa-trash"></i></button></div></div><div class="cvm-row"><div class="cvm-f"><label>Job Title</label><input type="text" class="exp-role"></div><div class="cvm-f"><label>Company</label><input type="text" class="exp-company"></div></div><div class="cvm-row"><div class="cvm-f"><label>Start</label><input type="text" class="exp-start"></div><div class="cvm-f"><label>End</label><input type="text" class="exp-end"></div></div><div class="cvm-f"><label>Location</label><input type="text" class="exp-location"></div><div class="cvm-f"><label>Description</label><textarea class="exp-desc" rows="3"></textarea></div>`;
+    c.appendChild(d);expI++;
+};
+window.addEducation = function(){
+    const c=document.getElementById('educationEntries'),d=document.createElement('div');
+    d.className='cvm-entry';d.dataset.index=eduI;
+    d.innerHTML=`<div class="cvm-entry-head"><strong>Education #${eduI+1}</strong><div><button type="button" class="cvm-ai-btn" onclick="aiGenerate('education',${eduI})"><i class="fas fa-wand-magic-sparkles"></i> Ask AI</button><button type="button" class="cvm-rm-btn" onclick="this.closest('.cvm-entry').remove();refreshPreview()"><i class="fas fa-trash"></i></button></div></div><div class="cvm-row"><div class="cvm-f"><label>Degree</label><input type="text" class="edu-degree"></div><div class="cvm-f"><label>School</label><input type="text" class="edu-school"></div></div><div class="cvm-row"><div class="cvm-f"><label>Start</label><input type="text" class="edu-start"></div><div class="cvm-f"><label>End</label><input type="text" class="edu-end"></div></div><div class="cvm-f"><label>Details</label><textarea class="edu-desc" rows="2"></textarea></div>`;
+    c.appendChild(d);eduI++;
+};
+
+/* ========== AI GENERATE ========== */
+window.aiGenerate = async function(section, index){
+    const btn=event.currentTarget,orig=btn.innerHTML;
+    btn.disabled=true;btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Generating...';
+    try{
+        const ctx=gatherContext(section,index);
+        const resp=await fetch('{{ url_for("cv.ai_generate") }}',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({section,context:ctx})});
+        const json=await resp.json();
+        if(!json.success) throw new Error(json.error);
+        applyAiResult(section,index,json.data);refreshPreview();
+    }catch(err){alert('AI generation failed: '+err.message);}
+    finally{btn.disabled=false;btn.innerHTML=orig;}
+};
+function gatherContext(section,index){
+    const base={jobTitle:document.getElementById('jobTitle').value,fullName:getFullName(),skills:document.getElementById('skills').value};
+    if(section==='summary'){let c='';document.querySelectorAll('#experienceEntries .cvm-entry').forEach(e=>{const r=e.querySelector('.exp-role').value,co=e.querySelector('.exp-company').value;if(r||co)c+=r+' at '+co+'. ';});base.experienceContext=c;}
+    if(section==='experience'){const e=document.querySelectorAll('#experienceEntries .cvm-entry')[index];if(e){base.role=e.querySelector('.exp-role').value;base.company=e.querySelector('.exp-company').value;base.dates=e.querySelector('.exp-start').value+' - '+e.querySelector('.exp-end').value;base.description=e.querySelector('.exp-desc').value;}}
+    if(section==='education'){const e=document.querySelectorAll('#educationEntries .cvm-entry')[index];if(e){base.degree=e.querySelector('.edu-degree').value;base.school=e.querySelector('.edu-school').value;}}
+    if(section==='skills'){let c='';document.querySelectorAll('#experienceEntries .cvm-entry').forEach(e=>{const r=e.querySelector('.exp-role').value,d=e.querySelector('.exp-desc').value;if(r)c+=r+': '+d+'\n';});base.experienceContext=c;base.currentSkills=document.getElementById('skills').value;}
+    return base;
+}
+function applyAiResult(section,index,data){
+    if(section==='summary'&&data.summary) document.getElementById('summary').value=data.summary;
+    if(section==='experience'&&data.bullets){const e=document.querySelectorAll('#experienceEntries .cvm-entry')[index];if(e)e.querySelector('.exp-desc').value=data.bullets.map(b=>'• '+b).join('\n');}
+    if(section==='education'&&data.bullets){const e=document.querySelectorAll('#educationEntries .cvm-entry')[index];if(e)e.querySelector('.edu-desc').value=data.bullets.map(b=>'• '+b).join('\n');}
+    if(section==='skills'&&data.skills) document.getElementById('skills').value=data.skills.join(', ');
+}
+
+/* ========== DOWNLOADS ========== */
+document.getElementById('downloadPdfBtn').addEventListener('click',function(){
+    const el=document.getElementById('cvDocument'),n=getFullName();
+    html2pdf().set({margin:0,filename:n.replace(/\s+/g,'_')+'_CV.pdf',image:{type:'jpeg',quality:.98},html2canvas:{scale:2,useCORS:true},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(el).save();
+});
+document.getElementById('downloadDocxBtn').addEventListener('click',function(){
+    const el=document.getElementById('cvDocument'),n=getFullName();
+    const css='<style>body{font-family:Calibri,sans-serif;font-size:11pt;}</style>';
+    const html='<!DOCTYPE html><html><head><meta charset="utf-8">'+css+'</head><body>'+el.innerHTML+'</body></html>';
+    const blob=new Blob(['\ufeff',html],{type:'application/msword'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=n.replace(/\s+/g,'_')+'_CV.doc';a.click();URL.revokeObjectURL(a.href);
+});
+
+/* Init */
+updateScore();
+})();
+</script>
+
+<style>
+/* ==========================================================
+   CV MAKER — Complete Styles
+   ========================================================== */
+.cvm-app{min-height:calc(100vh - 72px);background:#f8fafc;}
+.cvm-step{display:none;}.cvm-step.active{display:flex;flex-direction:column;}
+
+/* ========== STEP 1 ========== */
+.cvm-step1-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4rem 1.5rem;min-height:calc(100vh - 72px);}
+.cvm-step1-title{font-family:'Poppins',sans-serif;font-size:2.2rem;font-weight:800;color:#0f172a;margin-bottom:2.5rem;text-align:center;}
+.cvm-step1-cards{display:flex;gap:2rem;flex-wrap:wrap;justify-content:center;}
+.cvm-choice-card{width:320px;border:2px solid #e2e8f0;border-radius:16px;padding:2rem 1.8rem;background:#fff;cursor:pointer;transition:border-color .25s,box-shadow .25s,transform .25s;}
+.cvm-choice-card:hover{border-color:#38bdf8;box-shadow:0 8px 30px rgba(56,189,248,.12);transform:translateY(-3px);}
+.cvm-choice-icon{width:72px;height:72px;margin-bottom:1.2rem;}
+.cvm-choice-card h3{font-size:1.1rem;font-weight:700;color:#0f172a;margin:0 0 .4rem;}
+.cvm-choice-card p{font-size:.92rem;color:#64748b;margin:0;line-height:1.5;}
+
+/* ========== STEP 2 — GALLERY ========== */
+.cvm-stepper{display:flex;align-items:center;justify-content:center;gap:.6rem;padding:1rem;background:#fff;border-bottom:1px solid #e2e8f0;}
+.cvm-stepper-item{display:flex;align-items:center;gap:.4rem;font-size:.85rem;color:#94a3b8;font-weight:600;}
+.cvm-stepper-item.done{color:#38bdf8;}
+.cvm-stepper-item.done .cvm-stepper-num{background:#38bdf8;color:#fff;}
+.cvm-stepper-num{width:22px;height:22px;border-radius:50%;background:#e2e8f0;color:#64748b;font-size:.72rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center;}
+.cvm-stepper-line{width:40px;height:2px;background:#e2e8f0;}
+
+.cvm-step2-wrap{max-width:1320px;margin:0 auto;padding:2rem 1.5rem 4rem;width:100%;}
+.cvm-gallery-title{font-family:'Poppins',sans-serif;font-size:2.4rem;font-weight:900;color:#0f172a;text-align:center;margin:0;}
+.cvm-gallery-sub{text-align:center;color:#64748b;font-size:1rem;margin:.4rem 0 .2rem;}
+.cvm-choose-later{display:block;text-align:center;color:#38bdf8;font-weight:700;font-size:.92rem;margin-bottom:1.8rem;text-decoration:none;}
+.cvm-choose-later:hover{color:#0284c7;}
+
+/* Category tabs */
+.cvm-cat-tabs{display:flex;gap:.3rem;justify-content:center;flex-wrap:wrap;margin-bottom:2rem;border-bottom:2px solid #e2e8f0;padding-bottom:0;}
+.cvm-cat-tab{background:none;border:none;border-bottom:3px solid transparent;padding:.6rem 1.1rem;font-size:.88rem;font-weight:600;color:#64748b;cursor:pointer;display:inline-flex;align-items:center;gap:.4rem;transition:color .2s,border-color .2s;}
+.cvm-cat-tab:hover{color:#0f172a;}
+.cvm-cat-tab.active{color:#38bdf8;border-bottom-color:#38bdf8;}
+.cvm-cat-tab i{font-size:.82rem;}
+
+/* Template cards */
+.cvm-templates-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:2rem;}
+.cvm-tpl-card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.06);transition:box-shadow .3s,transform .3s;}
+.cvm-tpl-card:hover{box-shadow:0 12px 40px rgba(0,0,0,.1);transform:translateY(-4px);}
+.cvm-tpl-name{font-family:'Poppins',sans-serif;font-size:1.35rem;font-weight:800;color:#0f172a;padding:1.1rem 1.3rem 0;margin:0;}
+.cvm-tpl-desc{font-size:.86rem;color:#64748b;padding:.25rem 1.3rem .8rem;margin:0;line-height:1.5;}
+
+.cvm-tpl-preview-wrap{position:relative;margin:0 1rem;border-radius:8px;overflow:hidden;border:1px solid #e2e8f0;}
+.cvm-tpl-preview{padding:18px 16px;min-height:370px;font-size:7px;line-height:1.5;color:#334155;background:#fff;overflow:hidden;}
+.cvm-tpl-over{position:absolute;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .3s;}
+.cvm-tpl-preview-wrap:hover .cvm-tpl-over{opacity:1;}
+.cvm-use-btn{padding:.7rem 1.8rem;border-radius:10px;border:none;background:#38bdf8;color:#fff;font-weight:700;font-size:.95rem;cursor:pointer;transition:background .2s,transform .2s;}
+.cvm-use-btn:hover{background:#0284c7;transform:scale(1.04);}
+
+/* Mini preview elements */
+.tm-hdr-c{text-align:center;margin-bottom:8px;padding-bottom:6px;border-bottom:1.5px solid #1e293b;}
+.tm-hdr-l{margin-bottom:8px;padding-bottom:6px;border-bottom:1.5px solid #1e293b;}
+.tm-name{font-size:13px;font-weight:800;color:#1e293b;font-family:'Poppins',sans-serif;}
+.tm-role{font-size:6.5px;color:#475569;font-weight:600;text-transform:uppercase;letter-spacing:.06em;}
+.tm-meta{font-size:5.5px;color:#64748b;margin-top:1px;}
+.tm-s{margin-top:7px;}
+.tm-h{font-size:6.5px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#1e293b;margin-bottom:2px;border-bottom:1px solid #e2e8f0;padding-bottom:1px;}
+.tm-h.teal{color:#0d9488;border:0;}
+.tm-sub{font-size:6px;font-weight:700;color:#334155;margin-top:3px;}
+.tm-l{height:3.5px;background:#f1f5f9;border-radius:2px;margin:2px 0;}
+.tm-l.w60{width:60%;}.tm-l.w75{width:75%;}.tm-l.w80{width:80%;}
+.tm-ls{height:3px;background:#f1f5f9;border-radius:2px;margin:2px 0;width:78%;}
+.tm-pills{display:flex;flex-wrap:wrap;gap:2px;}.tm-pills span{width:32px;height:4px;background:#e2e8f0;border-radius:2px;}
+.mt4{margin-top:4px;}
+.tm-avatar{width:32px;height:32px;border-radius:50%;background:#fbbf24;color:#1e293b;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;margin:0 auto 4px;}
+.tm-gal-hdr{background:linear-gradient(135deg,#134e5e,#71b280);padding:16px 14px 12px;text-align:center;}
+.galaxy-mini{padding:0;}
+.tm-gal-body{display:grid;grid-template-columns:1fr 80px;gap:8px;padding:10px 14px;}
+.tm-tags{display:flex;flex-wrap:wrap;gap:2px;}.tm-tags span{background:#0d9488;color:#fff;font-size:5px;padding:1.5px 4px;border-radius:2px;font-weight:600;}
+.astral-mini{display:flex;padding:0;}
+.tm-ast-sb{width:85px;background:#f8fafc;padding:14px 8px;border-right:2px solid #0ea5e9;}
+.tm-ast-mn{flex:1;padding:14px 12px;}
+.solstice-mini{padding:0;}
+.tm-sol-body{display:grid;grid-template-columns:1fr 70px;gap:8px;padding:10px 14px;}
+.comet-mini,.pulsar-mini{padding:18px 16px;}
+.tm-pul-top{background:linear-gradient(135deg,#1e3a5f,#3b82f6);padding:10px 14px;border-radius:4px 4px 0 0;text-align:right;}
+.tm-pul-body{padding:10px 14px;}
+
+/* Footer */
+.cvm-tpl-foot{display:flex;align-items:center;justify-content:space-between;padding:.7rem 1.3rem;border-top:1px solid #f1f5f9;}
+.cvm-tpl-fl{display:flex;align-items:center;gap:.4rem;}
+.cdot{width:16px;height:16px;border-radius:50%;display:inline-block;}
+.cvm-lbl{font-size:.75rem;color:#94a3b8;font-weight:600;}
+.cvm-badges{display:flex;gap:.3rem;}
+.cvm-badges span{background:#1e3a5f;color:#fff;font-size:.7rem;font-weight:700;padding:.2rem .55rem;border-radius:4px;}
+
+/* ========== STEP 3 — WIZARD EDITOR ========== */
+.cvm-wizard-bar{display:flex;align-items:center;justify-content:center;gap:.3rem;padding:.8rem 1rem;background:#fff;border-bottom:2px solid #e2e8f0;flex-shrink:0;flex-wrap:wrap;}
+.cvm-wiz-step{display:flex;align-items:center;gap:.3rem;font-size:.82rem;color:#94a3b8;font-weight:600;cursor:pointer;white-space:nowrap;}
+.cvm-wiz-step span{width:20px;height:20px;border-radius:50%;border:2px solid #cbd5e1;display:inline-flex;align-items:center;justify-content:center;font-size:0;transition:all .3s;}
+.cvm-wiz-step.active{color:#38bdf8;}
+.cvm-wiz-step.active span{border-color:#38bdf8;background:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.2);}
+.cvm-wiz-step.done{color:#10b981;}
+.cvm-wiz-step.done span{border-color:#10b981;background:#10b981;}
+.cvm-wiz-step.done span::after{content:'✓';font-size:10px;color:#fff;}
+.cvm-wiz-line{width:30px;height:2px;background:#e2e8f0;flex-shrink:0;}
+
+/* Editor layout */
+.cvm-editor-layout{display:grid;grid-template-columns:1fr 1fr;flex:1;overflow:hidden;height:calc(100vh - 72px - 52px);}
+
+/* Form panel */
+.cvm-form-panel{overflow-y:auto;padding:0;background:#fff;border-right:1px solid #e2e8f0;}
+.cvm-form-panel::-webkit-scrollbar{width:4px;}
+.cvm-form-panel::-webkit-scrollbar-thumb{background:rgba(56,189,248,.15);border-radius:10px;}
+
+.cvm-wiz-pane{display:none;padding:2rem 2.5rem;}
+.cvm-wiz-pane.active{display:block;}
+.cvm-pane-title{font-family:'Poppins',sans-serif;font-size:1.5rem;font-weight:800;color:#0f172a;margin:0 0 .3rem;}
+.cvm-pane-sub{font-size:.92rem;color:#64748b;margin:0 0 1.5rem;line-height:1.5;}
+
+.cvm-f{margin-bottom:.9rem;}
+.cvm-f label{display:block;font-size:.82rem;font-weight:600;color:#475569;margin-bottom:.35rem;}
+.cvm-f input,.cvm-f textarea,.cvm-f select{width:100%;border:2px solid #e2e8f0;border-radius:10px;padding:.65rem .9rem;font-size:.92rem;color:#1e293b;background:#fff;transition:border-color .2s,box-shadow .2s;}
+.cvm-f input:focus,.cvm-f textarea:focus{outline:none;border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.1);}
+.cvm-f input.has-value{border-color:#10b981;}
+.cvm-f textarea{resize:vertical;font-family:inherit;}
+.cvm-row{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;}
+.cvm-f-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:.35rem;}
+.cvm-f-top label{margin-bottom:0;}
+
+/* AI button */
+.cvm-ai-btn{display:inline-flex;align-items:center;gap:.35rem;background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border:none;border-radius:8px;padding:.35rem .7rem;font-size:.75rem;font-weight:700;cursor:pointer;transition:opacity .2s,transform .2s;white-space:nowrap;}
+.cvm-ai-btn:hover{opacity:.88;transform:translateY(-1px);}
+.cvm-ai-btn:disabled{opacity:.5;cursor:wait;}
+
+.cvm-rm-btn{background:none;border:1px solid #fca5a5;color:#ef4444;border-radius:6px;padding:.25rem .45rem;font-size:.7rem;cursor:pointer;margin-left:.3rem;}
+.cvm-rm-btn:hover{background:#fef2f2;}
+
+.cvm-entry{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:.9rem;margin-bottom:.7rem;}
+.cvm-entry-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem;font-size:.88rem;color:#334155;}
+
+.cvm-add-btn{display:flex;align-items:center;justify-content:center;gap:.35rem;width:100%;padding:.6rem;border:2px dashed #cbd5e1;border-radius:10px;background:transparent;color:#64748b;font-size:.85rem;font-weight:700;cursor:pointer;transition:border-color .2s,color .2s;}
+.cvm-add-btn:hover{border-color:#38bdf8;color:#38bdf8;}
+
+/* Nav buttons */
+.cvm-nav-btns{display:flex;justify-content:space-between;align-items:center;margin-top:2rem;padding-top:1.2rem;border-top:1px solid #f1f5f9;}
+.cvm-next-btn{display:inline-flex;align-items:center;gap:.5rem;background:#38bdf8;color:#fff;border:none;border-radius:12px;padding:.8rem 2rem;font-size:1rem;font-weight:700;cursor:pointer;transition:background .2s;margin-left:auto;}
+.cvm-next-btn:hover{background:#0284c7;}
+.cvm-prev-btn{display:inline-flex;align-items:center;gap:.4rem;background:none;border:none;color:#64748b;font-size:.92rem;font-weight:600;cursor:pointer;}
+.cvm-prev-btn:hover{color:#0f172a;}
+
+/* Finalize */
+.cvm-finalize-tpl{margin-bottom:1.5rem;}
+.cvm-finalize-tpl label{display:block;font-size:.82rem;font-weight:600;color:#475569;margin-bottom:.35rem;}
+.cvm-finalize-tpl select{width:100%;border:2px solid #e2e8f0;border-radius:10px;padding:.65rem .9rem;font-size:.92rem;}
+.cvm-dl-group{display:flex;gap:1rem;margin-bottom:1rem;}
+.cvm-dl-main{flex:1;display:flex;align-items:center;justify-content:center;gap:.5rem;background:#38bdf8;color:#fff;border:none;border-radius:12px;padding:.85rem;font-size:1rem;font-weight:700;cursor:pointer;transition:background .2s;}
+.cvm-dl-main:hover{background:#0284c7;}
+.cvm-dl-sec{flex:1;display:flex;align-items:center;justify-content:center;gap:.5rem;background:#fff;color:#38bdf8;border:2px solid #38bdf8;border-radius:12px;padding:.85rem;font-size:1rem;font-weight:700;cursor:pointer;transition:background .2s;}
+.cvm-dl-sec:hover{background:#f0f9ff;}
+
+/* ===== PREVIEW PANEL ===== */
+.cvm-preview-panel{background:#e2e8f0;display:flex;flex-direction:column;overflow:hidden;}
+.cvm-score-bar{display:flex;align-items:center;gap:.5rem;padding:.6rem 1.2rem;background:#fff;border-bottom:1px solid #e2e8f0;font-size:.88rem;font-weight:600;color:#334155;}
+.cvm-score-badge{background:#ef4444;color:#fff;font-size:.75rem;font-weight:800;padding:.2rem .55rem;border-radius:6px;min-width:38px;text-align:center;}
+.cvm-score-fire{font-size:1.1rem;}
+.cvm-preview-scroll{flex:1;overflow-y:auto;padding:1.5rem 1rem;display:flex;justify-content:center;}
+.cvm-cv-page{width:210mm;min-height:297mm;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.12);border-radius:3px;overflow:hidden;flex-shrink:0;}
+
+/* ===== CV TEMPLATE STYLES ===== */
+.cv-tpl{font-family:'Inter',sans-serif;font-size:10pt;line-height:1.55;color:#1e293b;min-height:297mm;}
+
+/* Celestial / Comet */
+.cv-tpl.celestial,.cv-tpl.comet{padding:36px 44px;}
+.cel-header{text-align:center;padding-bottom:12px;border-bottom:2.5px solid #1e293b;margin-bottom:14px;}
+.cv-tpl.comet .cel-header{text-align:left;}
+.cv-tpl.astralis{padding:36px 44px;}
+.cv-tpl.astralis .cel-header{border-bottom:1.5px solid #334155;}
+.cv-tpl.astralis .cel-header h1{font-family:Georgia,serif;letter-spacing:.03em;}
+.cel-header h1{font-size:22pt;font-weight:800;margin:2px 0 4px;font-family:'Poppins',sans-serif;color:#0f172a;}
+.cel-role{font-size:9pt;color:#475569;font-weight:600;text-transform:uppercase;letter-spacing:.06em;}
+.cel-contact{font-size:8.5pt;color:#64748b;}
+.cel-section{margin-top:14px;}
+.cel-section h2{font-size:10pt;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#1e293b;border-bottom:1.2px solid #cbd5e1;padding-bottom:3px;margin:0 0 8px;}
+.cel-section p{margin:0;font-size:9.5pt;color:#334155;}
+.cel-item{margin-bottom:10px;}
+.cel-item-head{display:flex;justify-content:space-between;align-items:baseline;font-size:9.5pt;}
+.cel-date{font-size:8.5pt;color:#64748b;white-space:nowrap;}
+.cel-company{font-size:9pt;color:#475569;font-style:italic;}
+.cel-section ul{margin:3px 0 0;padding-left:16px;font-size:9pt;color:#334155;}
+.cel-section li{margin-bottom:2px;}
+.cel-skills{display:flex;flex-wrap:wrap;gap:8px;}
+.cel-skills span{font-size:8.5pt;}
+.cel-skills span::after{content:' •';color:#cbd5e1;margin-left:8px;}
+.cel-skills span:last-child::after{content:'';}
+
+/* Galaxy / Solstice */
+.cv-tpl.galaxy,.cv-tpl.solstice{}
+.gal-header{background:linear-gradient(135deg,#134e5e,#71b280);padding:30px 40px 22px;text-align:center;color:#fff;}
+.cv-tpl.solstice .gal-header{background:#fff;color:#1e293b;border-bottom:2px solid #94a3b8;padding:24px 40px 16px;}
+.cv-tpl.orbit .gal-header{background:#0f172a;color:#fff;text-align:left;padding:28px 30px 20px;}
+.cv-tpl.orbit .gal-avatar{background:#38bdf8;color:#0f172a;margin:0 0 8px;}
+.cv-tpl.orbit .gal-body{grid-template-columns:1fr 220px;gap:20px;padding:20px 30px 30px;}
+.cv-tpl.orbit .gal-right{background:#0f172a;color:#e2e8f0;padding:14px;border-radius:8px;}
+.cv-tpl.orbit .gal-right .gal-section h2{color:#38bdf8;}
+.cv-tpl.orbit .gal-right .gal-det{color:#cbd5e1;}
+.cv-tpl.solstice .gal-role{color:#64748b;}
+.gal-avatar{width:56px;height:56px;border-radius:50%;background:#fbbf24;color:#1e293b;font-size:16pt;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 6px;}
+.cv-tpl.solstice .gal-avatar{display:none;}
+.gal-header h1{font-size:20pt;font-weight:800;margin:0;font-family:'Poppins',sans-serif;}
+.gal-role{font-size:10pt;opacity:.85;margin-top:2px;}
+.gal-body{display:grid;grid-template-columns:1fr 200px;gap:24px;padding:24px 40px 36px;}
+.gal-section{margin-bottom:14px;}
+.gal-section h2{font-size:10pt;font-weight:700;color:#0d9488;margin:0 0 6px;}
+.gal-section p{margin:0;font-size:9.5pt;color:#334155;}
+.gal-item{display:flex;gap:10px;margin-bottom:10px;}
+.gal-dates{font-size:8pt;color:#64748b;min-width:58px;flex-shrink:0;line-height:1.4;}
+.gal-company{font-size:8.5pt;color:#64748b;}
+.gal-section ul{margin:3px 0 0;padding-left:14px;font-size:9pt;color:#334155;}
+.gal-section li{margin-bottom:2px;}
+.gal-det{font-size:8.5pt;color:#334155;margin-bottom:3px;}
+.gal-skills{display:flex;flex-wrap:wrap;gap:5px;}
+.gal-skills span{background:#0d9488;color:#fff;font-size:8pt;padding:3px 8px;border-radius:4px;font-weight:600;}
+
+/* Astral / Pulsar */
+.cv-tpl.astral,.cv-tpl.pulsar{display:flex;min-height:297mm;}
+.ast-sidebar{width:200px;background:#f8fafc;border-right:3px solid #0ea5e9;padding:36px 20px;flex-shrink:0;}
+.cv-tpl.pulsar .ast-sidebar{background:#1e3a5f;border-right:0;}
+.cv-tpl.eclipse{display:flex;min-height:297mm;}
+.cv-tpl.eclipse .ast-sidebar{background:#fef3c7;border-right:3px solid #f59e0b;position:relative;}
+.cv-tpl.eclipse .ast-sidebar::before{content:'';width:54px;height:54px;border-radius:50%;background:#f59e0b;display:block;margin:0 auto 12px;}
+.cv-tpl.eclipse .ast-sec h3{border-bottom-color:#f59e0b;}
+.cv-tpl.pulsar .ast-name,.cv-tpl.pulsar .ast-role{color:#fff;}
+.cv-tpl.pulsar .ast-sec h3{color:#38bdf8;border-color:#38bdf8;}
+.cv-tpl.pulsar .ast-det,.cv-tpl.pulsar .ast-sk{color:rgba(255,255,255,.85);}
+.ast-name{font-size:18pt;font-weight:900;line-height:1.15;color:#0f172a;font-family:'Poppins',sans-serif;}
+.ast-role{font-size:9pt;color:#64748b;margin-top:4px;margin-bottom:20px;}
+.ast-sec{margin-bottom:16px;}
+.ast-sec h3{font-size:8.5pt;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#0f172a;margin:0 0 6px;padding-bottom:3px;border-bottom:1.5px solid #0ea5e9;}
+.ast-det{font-size:8pt;color:#475569;margin-bottom:3px;word-break:break-all;}
+.ast-sk{font-size:8.5pt;color:#334155;padding:2px 0;border-bottom:1px solid #e2e8f0;}
+.cv-tpl.pulsar .ast-sk{border-color:rgba(255,255,255,.15);}
+.ast-main{flex:1;padding:36px 32px;}
+.ast-sec p{margin:0;font-size:9.5pt;color:#334155;}
+.ast-item{margin-bottom:10px;}
+.ast-item-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:9.5pt;}
+.ast-item-head span{font-size:8pt;color:#64748b;white-space:nowrap;}
+.ast-sec ul{margin:3px 0 0;padding-left:14px;font-size:9pt;color:#334155;}
+.ast-sec li{margin-bottom:2px;}
+
+/* ===== NAV BUTTON ===== */
+.cv-maker-cta{display:inline-flex;align-items:center;gap:.5rem;padding:.45rem 1rem;border-radius:10px;font-weight:700;font-size:.88rem;color:#a5b4fc;border:1px solid rgba(102,126,234,.4);background:rgba(102,126,234,.1);transition:all .3s;}
+.cv-maker-cta:hover{background:rgba(102,126,234,.2);color:#c7d2fe;border-color:rgba(102,126,234,.6);}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:1100px){.cvm-editor-layout{grid-template-columns:1fr;}.cvm-preview-panel{display:none;}}
+@media(max-width:800px){.cvm-templates-grid{grid-template-columns:1fr;}.cvm-step1-cards{flex-direction:column;align-items:center;}.cvm-wiz-pane{padding:1.5rem 1rem;}}
+</style>
+{% endblock %}

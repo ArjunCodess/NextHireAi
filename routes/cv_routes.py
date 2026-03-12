@@ -509,3 +509,94 @@ def get_active_cv():
             'success': False,
             'error': f'Failed to retrieve active CV: {str(e)}'
         }), 500
+
+
+@cv_bp.route('/maker')
+@require_auth
+def cv_maker():
+    """CV Maker page - build a CV from scratch with AI assistance"""
+    return render_template('cv/maker.html')
+
+
+@cv_bp.route('/ai-generate', methods=['POST'])
+@require_auth
+def ai_generate():
+    """AI content generation for CV maker sections"""
+    try:
+        data = request.get_json()
+        section = data.get('section', '')
+        context = data.get('context', {})
+
+        if not section:
+            return jsonify({'success': False, 'error': 'Section is required'}), 400
+
+        from services.openrouter_cv_service import OpenRouterCVService
+        service = OpenRouterCVService()
+
+        prompt = _build_cv_section_prompt(section, context)
+        response_text = service._call_openrouter(prompt, max_tokens=1500)
+        result = service._parse_json_response(response_text)
+
+        if result:
+            return jsonify({'success': True, 'data': result})
+
+        return jsonify({'success': False, 'error': 'AI returned an invalid response'}), 500
+
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+
+def _build_cv_section_prompt(section, ctx):
+    """Build a targeted prompt for each CV section"""
+    job_title = ctx.get('jobTitle', 'professional')
+    name = ctx.get('fullName', '')
+
+    base_instruction = "IMPORTANT: Respond ONLY with valid JSON. No markdown, no code blocks, no extra text."
+
+    if section == 'summary':
+        return f"""{base_instruction}
+Write a compelling 2-3 sentence professional summary for a CV.
+Person: {name}
+Job title / target role: {job_title}
+Skills: {ctx.get('skills', '')}
+Experience context: {ctx.get('experienceContext', '')}
+
+Return JSON: {{"summary": "<the summary text>"}}"""
+
+    if section == 'experience':
+        company = ctx.get('company', '')
+        role = ctx.get('role', job_title)
+        dates = ctx.get('dates', '')
+        description = ctx.get('description', '')
+        return f"""{base_instruction}
+Improve or generate 3-5 achievement-oriented bullet points for this role on a CV.
+Role: {role} at {company} ({dates})
+Existing description (if any): {description}
+Target role context: {job_title}
+
+Return JSON: {{"bullets": ["<bullet 1>", "<bullet 2>", "<bullet 3>"]}}"""
+
+    if section == 'skills':
+        return f"""{base_instruction}
+Suggest 8-12 relevant skills (mix of technical and soft) for this CV.
+Job title / target role: {job_title}
+Current skills mentioned: {ctx.get('currentSkills', '')}
+Experience context: {ctx.get('experienceContext', '')}
+
+Return JSON: {{"skills": ["<skill 1>", "<skill 2>", ...]}}"""
+
+    if section == 'education':
+        degree = ctx.get('degree', '')
+        school = ctx.get('school', '')
+        return f"""{base_instruction}
+Write 1-2 concise bullet points highlighting academic achievements or relevant coursework.
+Degree: {degree}
+School: {school}
+Target role: {job_title}
+
+Return JSON: {{"bullets": ["<bullet 1>", "<bullet 2>"]}}"""
+
+    return f"""{base_instruction}
+The user asked for AI help with section "{section}" but no specific handler exists.
+Provide a helpful, generic JSON response.
+Return JSON: {{"text": "<helpful content>"}}"""

@@ -9,8 +9,10 @@ import re
 import time
 import requests
 
-OPENROUTER_API_KEY = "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"
+OPENROUTER_API_KEY = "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"
 OPENROUTER_API_URL = "https://openrouter.ai/api/v1/chat/completions"
+OPENROUTER_APP_REFERER = "http://localhost:5000"
+OPENROUTER_APP_TITLE = "SkillMatrix"
 
 
 class OpenRouterCVService:
@@ -19,13 +21,15 @@ class OpenRouterCVService:
     def __init__(self):
         self.api_key = OPENROUTER_API_KEY
         self.api_url = OPENROUTER_API_URL
-        self.model = "openai/gpt-3.5-turbo"
+        self.model = "deepseek/deepseek-chat-v3-0324"
 
     def _call_openrouter(self, prompt, max_tokens=4000):
         """Make a request to OpenRouter API with retry on rate limit"""
         headers = {
             "Authorization": f"Bearer {self.api_key}",
             "Content-Type": "application/json",
+            "HTTP-Referer": OPENROUTER_APP_REFERER,
+            "X-OpenRouter-Title": OPENROUTER_APP_TITLE,
         }
         payload = {
             "model": self.model,
@@ -41,6 +45,10 @@ class OpenRouterCVService:
             ],
             "max_tokens": max_tokens,
             "temperature": 0.1,
+            "response_format": {"type": "json_object"},
+            "plugins": [
+                {"id": "response-healing"}
+            ],
         }
 
         max_retries = 3
@@ -56,6 +64,13 @@ class OpenRouterCVService:
                 print(f"⏳ Rate limited, retrying in {wait_time}s (attempt {attempt + 1}/{max_retries})")
                 time.sleep(wait_time)
                 continue
+            if not response.ok:
+                try:
+                    error_payload = response.json()
+                    error_message = error_payload.get("error", {}).get("message") or response.text
+                except ValueError:
+                    error_message = response.text
+                raise Exception(f"OpenRouter request failed ({response.status_code}): {error_message}")
             response.raise_for_status()
             data = response.json()
 
@@ -67,28 +82,47 @@ class OpenRouterCVService:
 
     def _parse_json_response(self, response_text):
         """Parse JSON from AI response, handling various formats"""
+        if not response_text:
+            return None
+
+        cleaned_text = response_text.strip()
+
         # Try direct JSON parsing
         try:
-            return json.loads(response_text)
+            return json.loads(cleaned_text)
         except json.JSONDecodeError:
             pass
 
         # Try extracting from markdown code blocks
         try:
-            json_match = re.search(r'```(?:json)?\s*\n?(.*?)\n?\s*```', response_text, re.DOTALL)
+            json_match = re.search(r'```(?:json)?\s*\n?(.*?)\n?\s*```', cleaned_text, re.DOTALL)
             if json_match:
                 return json.loads(json_match.group(1).strip())
         except (json.JSONDecodeError, AttributeError):
             pass
 
+        # Try common cleanup for slightly malformed JSON
+        try:
+            normalized = cleaned_text
+            normalized = re.sub(r'^```(?:json)?\s*', '', normalized)
+            normalized = re.sub(r'\s*```$', '', normalized)
+            normalized = normalized.replace('“', '"').replace('”', '"').replace("‘", "'").replace("’", "'")
+            normalized = re.sub(r',\s*([}\]])', r'\1', normalized)
+            return json.loads(normalized.strip())
+        except json.JSONDecodeError:
+            pass
+
         # Try finding JSON object in the response
         try:
-            start = response_text.index('{')
-            end = response_text.rindex('}') + 1
-            return json.loads(response_text[start:end])
+            start = cleaned_text.index('{')
+            end = cleaned_text.rindex('}') + 1
+            snippet = cleaned_text[start:end]
+            snippet = re.sub(r',\s*([}\]])', r'\1', snippet)
+            return json.loads(snippet)
         except (ValueError, json.JSONDecodeError):
             pass
 
+        print(f"⚠ Failed to parse OpenRouter JSON response: {cleaned_text[:500]}")
         return None
 
     def parse_cv_with_ai(self, raw_text):

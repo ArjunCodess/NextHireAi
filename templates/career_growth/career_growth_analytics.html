@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 
 {% block title %}Career Growth Analytics - SkillMatrix{% endblock %}
 
@@ -30,6 +30,119 @@
 
     <!-- Main Grid Layout -->
     <div class="analytics-grid">
+
+        <!-- Live Market Pulse Section -->
+        <div class="grid-row row-live full-width" id="liveMarketSection" style="display:none;">
+            <div class="card glass-panel live-market-card">
+                <div class="card-header live-header">
+                    <div class="live-title-area">
+                        <h3><i class="fas fa-broadcast-tower"></i> Live Market Pulse</h3>
+                        <span class="live-badge"><span class="live-dot"></span> LIVE</span>
+                    </div>
+                    <div class="live-meta">
+                        <span class="live-source" id="liveSource">Source: Market Intelligence</span>
+                        <span class="live-updated" id="liveUpdated">Updated just now</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <!-- KPI Summary Cards -->
+                    <div class="live-kpi-grid">
+                        <div class="kpi-card">
+                            <div class="kpi-icon" style="background: linear-gradient(135deg, #667eea, #764ba2);">
+                                <i class="fas fa-briefcase"></i>
+                            </div>
+                            <div class="kpi-content">
+                                <span class="kpi-value" id="liveJobCount">--</span>
+                                <span class="kpi-label">Active Openings</span>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-icon" style="background: linear-gradient(135deg, #11998e, #38ef7d);">
+                                <i class="fas fa-rupee-sign"></i>
+                            </div>
+                            <div class="kpi-content">
+                                <span class="kpi-value" id="liveAvgSalary">--</span>
+                                <span class="kpi-label">Avg. Salary (INR)</span>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-icon" style="background: linear-gradient(135deg, #f093fb, #f5576c);">
+                                <i class="fas fa-fire"></i>
+                            </div>
+                            <div class="kpi-content">
+                                <span class="kpi-value" id="liveDemandLevel">--</span>
+                                <span class="kpi-label">Demand Level</span>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-icon" style="background: linear-gradient(135deg, #4facfe, #00f2fe);">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <div class="kpi-content">
+                                <span class="kpi-value" id="liveGrowthRate">--</span>
+                                <span class="kpi-label">YoY Growth</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Salary Range Bar -->
+                    <div class="salary-range-visual">
+                        <div class="range-header">
+                            <span class="range-title"><i class="fas fa-money-bill-wave"></i> Salary Range</span>
+                            <span class="range-seasonal" id="liveSeasonal">--</span>
+                        </div>
+                        <div class="range-bar-container">
+                            <div class="range-bar">
+                                <div class="range-fill" id="liveRangeFill"></div>
+                                <div class="range-marker" id="liveRangeMarker">
+                                    <span class="marker-label" id="liveRangeMarkerLabel">Avg</span>
+                                </div>
+                            </div>
+                            <div class="range-labels">
+                                <span id="liveMinSalary">--</span>
+                                <span id="liveMaxSalary">--</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Two Column: Salary Distribution + Top Companies -->
+                    <div class="live-detail-grid">
+                        <!-- Salary Distribution -->
+                        <div class="live-detail-section">
+                            <h4><i class="fas fa-chart-bar"></i> Salary Distribution</h4>
+                            <canvas id="salaryHistogramChart" height="220"></canvas>
+                        </div>
+
+                        <!-- Top Hiring Companies -->
+                        <div class="live-detail-section">
+                            <h4><i class="fas fa-building"></i> Top Hiring Companies</h4>
+                            <div class="top-companies-list" id="liveTopCompanies">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Hot Skills + Top Locations -->
+                    <div class="live-detail-grid">
+                        <!-- Hot Skills -->
+                        <div class="live-detail-section">
+                            <h4><i class="fas fa-bolt"></i> In-Demand Skills Right Now</h4>
+                            <div class="hot-skills-container" id="liveHotSkills">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+
+                        <!-- Top Locations -->
+                        <div class="live-detail-section">
+                            <h4><i class="fas fa-map-marker-alt"></i> Top Hiring Locations</h4>
+                            <div class="top-locations-list" id="liveTopLocations">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
 
         <!-- Row 1: Rising Skills Analysis & Salary Impact -->
         <div class="grid-row row-1">
@@ -125,97 +238,6 @@
             </div>
         </div>
 
-        <!-- Row 3: Company Salary Analysis -->
-        <div class="grid-row row-3 full-width">
-            <div class="card glass-panel company-analysis-card">
-                <div class="card-header">
-                    <h3><i class="fas fa-building"></i> Company-wise Salary Analysis</h3>
-                    <div class="experience-selector">
-                        <label for="experienceLevel">Experience Level:</label>
-                        <select id="experienceLevel" class="glass-select small" onchange="updateCompanySalaries()">
-                            <option value="fresher">Fresher (0-2 years)</option>
-                            <option value="mid" selected>Mid-Level (3-6 years)</option>
-                            <option value="senior">Senior (7+ years)</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="card-body">
-                    <div class="salary-subtitle" id="salarySubtitle">
-                        Salary breakdown for <span class="role-highlight">Data Scientist</span> - <span
-                            class="level-highlight">Mid-Level (3-6 years)</span> • <strong>Estimated market
-                            ranges</strong> based on industry research. Actual compensation may vary based on role,
-                        skills, experience, and location.
-                    </div>
-                    <div class="company-grid enhanced-grid" id="companySalaryGrid">
-                        <!-- Company cards injected via JS -->
-                    </div>
-                    <div class="salary-chart-section">
-                        <h4><i class="fas fa-chart-bar"></i> Salary Comparison Across Experience Levels</h4>
-                        <canvas id="companySalaryChart"></canvas>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Row 4: Location-Based Salary Analysis (India) -->
-        <div class="grid-row row-4 full-width">
-            <div class="card glass-panel location-analysis-card">
-                <div class="card-header">
-                    <div class="header-left">
-                        <h3><i class="fas fa-map-marker-alt"></i> Location-Based Salary Analysis (India)</h3>
-                    </div>
-                    <div class="header-right">
-                        <label for="locationExperienceLevel">Experience Level:</label>
-                        <select id="locationExperienceLevel" class="glass-select small"
-                            onchange="updateLocationSalaries()">
-                            <option value="fresher">Fresher (0-2 years)</option>
-                            <option value="mid" selected>Mid level (2-5 years)</option>
-                            <option value="senior">Senior (5+ years)</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="card-body">
-                    <div class="location-subtitle" id="locationSubtitle">
-                        City-wise Average Salary comparison for <span class="role-highlight">Data Scientist</span> -
-                        <span class="level-highlight">Mid level (2-5 years)</span>
-                    </div>
-
-                    <!-- Chart Section -->
-                    <div class="location-chart-section">
-                        <canvas id="locationSalaryChart"></canvas>
-                    </div>
-
-                    <!-- Table and Insights Section -->
-                    <div class="location-data-section">
-                        <!-- Table -->
-                        <div class="location-table-container">
-                            <table class="location-table" id="locationTable">
-                                <thead>
-                                    <tr>
-                                        <th>Rank</th>
-                                        <th>City</th>
-                                        <th>Average Salary</th>
-                                        <th>City Type</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="locationTableBody">
-                                    <!-- Populated by JS -->
-                                </tbody>
-                            </table>
-                        </div>
-
-                        <!-- Key Insights -->
-                        <div class="location-insights">
-                            <h4><i class="fas fa-lightbulb"></i> Key Insights</h4>
-                            <div class="insight-list" id="locationInsights">
-                                <!-- Populated by JS -->
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
     </div>
 </div>
 
@@ -257,6 +279,443 @@
         --text-primary: #1f2937;
         --text-secondary: #6b7280;
     }
+
+    /* ===== LIVE MARKET PULSE STYLES ===== */
+    .live-market-card {
+        border: 1px solid rgba(102, 126, 234, 0.2);
+        overflow: hidden;
+    }
+
+    .live-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .live-title-area {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .live-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        background: rgba(239, 68, 68, 0.1);
+        color: #ef4444;
+        font-size: 0.7rem;
+        font-weight: 700;
+        padding: 0.25rem 0.6rem;
+        border-radius: 20px;
+        letter-spacing: 1px;
+    }
+
+    .live-dot {
+        width: 7px;
+        height: 7px;
+        background: #ef4444;
+        border-radius: 50%;
+        animation: livePulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes livePulse {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    .live-meta {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        font-size: 0.78rem;
+        color: var(--text-secondary);
+    }
+
+    .live-source {
+        background: rgba(102, 126, 234, 0.08);
+        padding: 0.2rem 0.6rem;
+        border-radius: 12px;
+        font-weight: 500;
+    }
+
+    /* KPI Grid */
+    .live-kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .kpi-card {
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+        padding: 1rem 1.1rem;
+        background: rgba(102, 126, 234, 0.04);
+        border-radius: 14px;
+        border: 1px solid rgba(102, 126, 234, 0.08);
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .kpi-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.1);
+    }
+
+    .kpi-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+    }
+
+    .kpi-content {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .kpi-value {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        line-height: 1.2;
+    }
+
+    .kpi-label {
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+        font-weight: 500;
+    }
+
+    /* Salary Range Visual */
+    .salary-range-visual {
+        background: rgba(102, 126, 234, 0.04);
+        border-radius: 14px;
+        padding: 1rem 1.3rem;
+        margin-bottom: 1.5rem;
+        border: 1px solid rgba(102, 126, 234, 0.08);
+    }
+
+    .range-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.8rem;
+    }
+
+    .range-title {
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: var(--text-primary);
+    }
+
+    .range-title i {
+        margin-right: 0.4rem;
+        color: #667eea;
+    }
+
+    .range-seasonal {
+        font-size: 0.75rem;
+        padding: 0.2rem 0.65rem;
+        border-radius: 20px;
+        font-weight: 600;
+    }
+
+    .range-seasonal.peak {
+        background: rgba(16, 185, 129, 0.1);
+        color: #10B981;
+    }
+
+    .range-seasonal.slow {
+        background: rgba(245, 158, 11, 0.1);
+        color: #f59e0b;
+    }
+
+    .range-seasonal.moderate {
+        background: rgba(59, 130, 246, 0.1);
+        color: #3b82f6;
+    }
+
+    .range-bar-container {
+        position: relative;
+    }
+
+    .range-bar {
+        height: 14px;
+        background: linear-gradient(90deg, #e0e7ff 0%, #667eea 35%, #764ba2 65%, #c084fc 100%);
+        border-radius: 7px;
+        position: relative;
+        overflow: visible;
+    }
+
+    .range-fill {
+        height: 100%;
+        border-radius: 7px;
+    }
+
+    .range-marker {
+        position: absolute;
+        top: -6px;
+        width: 26px;
+        height: 26px;
+        background: white;
+        border: 3px solid #667eea;
+        border-radius: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        transition: left 0.8s ease;
+    }
+
+    .marker-label {
+        font-size: 0.55rem;
+        font-weight: 700;
+        color: #667eea;
+    }
+
+    .range-labels {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 0.5rem;
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+    }
+
+    /* Detail Grid */
+    .live-detail-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .live-detail-section {
+        background: rgba(102, 126, 234, 0.03);
+        border-radius: 14px;
+        padding: 1.2rem;
+        border: 1px solid rgba(102, 126, 234, 0.06);
+    }
+
+    .live-detail-section h4 {
+        font-size: 0.9rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        color: var(--text-primary);
+    }
+
+    .live-detail-section h4 i {
+        margin-right: 0.4rem;
+        color: #667eea;
+    }
+
+    /* Top Companies List */
+    .top-companies-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        max-height: 260px;
+        overflow-y: auto;
+    }
+
+    .company-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.55rem 0.8rem;
+        background: rgba(255, 255, 255, 0.6);
+        border-radius: 10px;
+        border: 1px solid rgba(102, 126, 234, 0.06);
+        transition: background 0.2s;
+    }
+
+    .company-item:hover {
+        background: rgba(102, 126, 234, 0.08);
+    }
+
+    .company-name {
+        font-weight: 600;
+        font-size: 0.85rem;
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .company-rank {
+        width: 22px;
+        height: 22px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 6px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: white;
+        background: var(--primary-gradient);
+        flex-shrink: 0;
+    }
+
+    .company-openings {
+        font-size: 0.78rem;
+        color: var(--text-secondary);
+        font-weight: 500;
+    }
+
+    /* Hot Skills */
+    .hot-skills-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.55rem;
+    }
+
+    .hot-skill-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.45rem 0.85rem;
+        border-radius: 20px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+        color: #667eea;
+        border: 1px solid rgba(102, 126, 234, 0.15);
+        transition: all 0.2s;
+    }
+
+    .hot-skill-tag:hover {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.2), rgba(118, 75, 162, 0.2));
+        transform: translateY(-1px);
+    }
+
+    .hot-skill-tag i {
+        font-size: 0.7rem;
+    }
+
+    /* Top Locations */
+    .top-locations-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.55rem;
+    }
+
+    .location-item {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        padding: 0.5rem 0;
+    }
+
+    .location-bar-wrap {
+        flex: 1;
+    }
+
+    .location-bar-label {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.82rem;
+        margin-bottom: 0.3rem;
+    }
+
+    .location-bar-label .loc-name {
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .location-bar-label .loc-count {
+        color: var(--text-secondary);
+        font-weight: 500;
+    }
+
+    .location-bar-track {
+        height: 8px;
+        background: rgba(102, 126, 234, 0.08);
+        border-radius: 4px;
+        overflow: hidden;
+    }
+
+    .location-bar-fill {
+        height: 100%;
+        border-radius: 4px;
+        background: var(--primary-gradient);
+        transition: width 1s ease;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+        .live-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+        .live-detail-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+        .live-kpi-grid { grid-template-columns: 1fr; }
+        .live-header { flex-direction: column; align-items: flex-start; }
+    }
+
+    /* Dark Mode for Live Market */
+    [data-theme="dark"] .live-market-card {
+        border-color: rgba(102, 126, 234, 0.15);
+    }
+
+    [data-theme="dark"] .kpi-card {
+        background: rgba(102, 126, 234, 0.08);
+        border-color: rgba(102, 126, 234, 0.12);
+    }
+
+    [data-theme="dark"] .kpi-value {
+        color: #e5e7eb;
+    }
+
+    [data-theme="dark"] .salary-range-visual {
+        background: rgba(102, 126, 234, 0.06);
+        border-color: rgba(102, 126, 234, 0.1);
+    }
+
+    [data-theme="dark"] .range-marker {
+        background: #1f2937;
+    }
+
+    [data-theme="dark"] .live-detail-section {
+        background: rgba(102, 126, 234, 0.05);
+        border-color: rgba(102, 126, 234, 0.08);
+    }
+
+    [data-theme="dark"] .company-item {
+        background: rgba(255, 255, 255, 0.04);
+        border-color: rgba(102, 126, 234, 0.08);
+    }
+
+    [data-theme="dark"] .company-item:hover {
+        background: rgba(102, 126, 234, 0.12);
+    }
+
+    [data-theme="dark"] .company-name,
+    [data-theme="dark"] .loc-name,
+    [data-theme="dark"] .range-title {
+        color: #e5e7eb;
+    }
+
+    [data-theme="dark"] .hot-skill-tag {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.15), rgba(118, 75, 162, 0.15));
+        border-color: rgba(102, 126, 234, 0.2);
+    }
+
+    [data-theme="dark"] .live-source {
+        background: rgba(102, 126, 234, 0.12);
+        color: #a5b4fc;
+    }
+
+    /* ===== END LIVE MARKET PULSE STYLES ===== */
 
     .career-growth-container {
         padding: 2rem;
@@ -372,372 +831,6 @@
 
     .row-2 {
         grid-template-columns: 1fr 2fr;
-    }
-
-    .row-3 {
-        grid-template-columns: 1fr;
-    }
-
-    .row-4 {
-        grid-template-columns: 1fr;
-    }
-
-    .location-analysis-card {
-        margin-top: 0.5rem;
-    }
-
-    .location-analysis-card .card-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }
-
-    .location-analysis-card .header-left h3 {
-        margin: 0;
-        color: #667eea;
-    }
-
-    .location-analysis-card .header-right {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-    }
-
-    .location-analysis-card .header-right label {
-        font-size: 0.9rem;
-        color: var(--text-secondary);
-        font-weight: 600;
-    }
-
-    .location-subtitle {
-        background: #f8fafc;
-        padding: 0.75rem 1rem;
-        border-radius: 8px;
-        margin-bottom: 1.5rem;
-        font-size: 0.9rem;
-        color: var(--text-secondary);
-        border-left: 4px solid #667eea;
-    }
-
-    .location-chart-section {
-        margin-bottom: 2rem;
-    }
-
-    .location-chart-section canvas {
-        max-height: 350px;
-    }
-
-    .location-data-section {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 2rem;
-        margin-top: 2rem;
-    }
-
-    /* Location Table Styles */
-    .location-table-container {
-        background: #f9fafb;
-        border-radius: 12px;
-        padding: 1.5rem;
-        border: 1px solid #e5e7eb;
-    }
-
-    .location-table {
-        width: 100%;
-        border-collapse: collapse;
-    }
-
-    .location-table thead th {
-        text-align: left;
-        padding: 0.75rem;
-        font-size: 0.85rem;
-        font-weight: 700;
-        color: var(--text-secondary);
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        border-bottom: 2px solid #e5e7eb;
-    }
-
-    .location-table tbody tr {
-        border-bottom: 1px solid #f3f4f6;
-        transition: background 0.2s;
-    }
-
-    .location-table tbody tr:hover {
-        background: #ffffff;
-    }
-
-    .location-table tbody td {
-        padding: 1rem 0.75rem;
-        font-size: 0.9rem;
-        color: var(--text-primary);
-    }
-
-    .location-table .rank-badge {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 28px;
-        height: 28px;
-        border-radius: 50%;
-        font-weight: 700;
-        font-size: 0.85rem;
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    }
-
-    .location-table .rank-badge.rank-1,
-    .location-table .rank-badge.rank-2,
-    .location-table .rank-badge.rank-3 {
-        background: #10b981;
-        color: white;
-    }
-
-    .location-table .rank-badge.rank-4,
-    .location-table .rank-badge.rank-5,
-    .location-table .rank-badge.rank-6 {
-        background: #3b82f6;
-        color: white;
-    }
-
-    .location-table .rank-badge.rank-7,
-    .location-table .rank-badge.rank-8,
-    .location-table .rank-badge.rank-9,
-    .location-table .rank-badge.rank-10 {
-        background: #6b7280;
-        color: white;
-    }
-
-    .location-table .salary-value {
-        font-weight: 700;
-        color: #667eea;
-        font-size: 1rem;
-    }
-
-    .location-table .tier-badge {
-        display: inline-block;
-        padding: 0.25rem 0.75rem;
-        border-radius: 12px;
-        font-size: 0.75rem;
-        font-weight: 600;
-        background: #e5e7eb;
-        color: #4b5563;
-    }
-
-    .location-table .tier-badge.tier-1 {
-        background: #dbeafe;
-        color: #1e40af;
-    }
-
-    .location-table .tier-badge.tier-2 {
-        background: #fef3c7;
-        color: #92400e;
-    }
-
-    /* Location Insights Styles */
-    .location-insights {
-        background: #f9fafb;
-        border-radius: 12px;
-        padding: 1.5rem;
-        border: 1px solid #e5e7eb;
-    }
-
-    .location-insights h4 {
-        margin: 0 0 1rem 0;
-        font-size: 1rem;
-        color: var(--text-primary);
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-    }
-
-    .location-insights h4 i {
-        color: #fbbf24;
-    }
-
-    .insight-list {
-        display: flex;
-        flex-direction: column;
-        gap: 1rem;
-    }
-
-    .insight-item {
-        display: flex;
-        align-items: flex-start;
-        gap: 0.75rem;
-        padding: 0.75rem;
-        background: white;
-        border-radius: 8px;
-        border-left: 3px solid #10b981;
-    }
-
-    .insight-item .insight-icon {
-        width: 24px;
-        height: 24px;
-        border-radius: 50%;
-        background: #10b981;
-        color: white;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 0.75rem;
-        flex-shrink: 0;
-        margin-top: 2px;
-    }
-
-    .insight-item .insight-text {
-        font-size: 0.9rem;
-        color: var(--text-primary);
-        line-height: 1.5;
-    }
-
-    /* Dark Mode Support for Location Section */
-    [data-theme="dark"] .location-subtitle {
-        background: rgba(102, 126, 234, 0.15);
-        color: #e0e7ff;
-        border-left-color: #818cf8;
-    }
-
-    [data-theme="dark"] .location-subtitle .role-highlight {
-        color: #a5b4fc;
-    }
-
-    [data-theme="dark"] .location-subtitle .level-highlight {
-        color: #86efac;
-    }
-
-    [data-theme="dark"] .location-analysis-card .header-left h3 {
-        color: #a5b4fc;
-    }
-
-    [data-theme="dark"] .location-analysis-card .header-right label {
-        color: #d1d5db;
-    }
-
-    [data-theme="dark"] .location-table-container,
-    [data-theme="dark"] .location-insights {
-        background: rgba(255, 255, 255, 0.05);
-        border-color: rgba(255, 255, 255, 0.1);
-    }
-
-    [data-theme="dark"] .location-table thead th {
-        color: #d1d5db;
-        border-bottom-color: rgba(255, 255, 255, 0.15);
-    }
-
-    [data-theme="dark"] .location-table tbody tr {
-        border-bottom-color: rgba(255, 255, 255, 0.08);
-    }
-
-    [data-theme="dark"] .location-table tbody tr:hover {
-        background: rgba(255, 255, 255, 0.05);
-    }
-
-    [data-theme="dark"] .location-table tbody td {
-        color: #e5e7eb;
-    }
-
-    /* Dark Mode - Rank Column Cell Enhancement */
-    [data-theme="dark"] .location-table tbody td:first-child {
-        /* Add subtle background to rank column for better visual separation */
-        background: rgba(255, 255, 255, 0.03);
-        border-right: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    [data-theme="dark"] .location-table tbody tr:hover td:first-child {
-        background: rgba(255, 255, 255, 0.08);
-    }
-
-    [data-theme="dark"] .location-table .salary-value {
-        color: #a5b4fc;
-    }
-
-    [data-theme="dark"] .location-table .tier-badge {
-        background: rgba(255, 255, 255, 0.1);
-        color: #d1d5db;
-    }
-
-    [data-theme="dark"] .location-table .tier-badge.tier-1 {
-        background: rgba(59, 130, 246, 0.2);
-        color: #93c5fd;
-    }
-
-    [data-theme="dark"] .location-table .tier-badge.tier-2 {
-        background: rgba(251, 191, 36, 0.2);
-        color: #fcd34d;
-    }
-
-    [data-theme="dark"] .location-insights h4 {
-        color: #e5e7eb;
-    }
-
-    [data-theme="dark"] .location-insights h4 i {
-        color: #fbbf24;
-    }
-
-    [data-theme="dark"] .insight-item {
-        background: rgba(255, 255, 255, 0.05);
-        border-left-color: #10b981;
-    }
-
-    [data-theme="dark"] .insight-item .insight-text {
-        color: #d1d5db;
-    }
-
-    [data-theme="dark"] .insight-item .insight-icon {
-        background: #10b981;
-        color: white;
-    }
-
-    /* Dark Mode - Rank Badges */
-    [data-theme="dark"] .location-table .rank-badge {
-        /* Ensure rank badges remain visible in dark mode with enhanced contrast */
-        box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25);
-        font-weight: 900;
-        font-size: 0.9rem;
-        /* Add subtle background glow for better visibility */
-        position: relative;
-    }
-
-    [data-theme="dark"] .location-table .rank-badge.rank-1,
-    [data-theme="dark"] .location-table .rank-badge.rank-2,
-    [data-theme="dark"] .location-table .rank-badge.rank-3 {
-        background: #10b981;
-        color: #ffffff;
-        box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.4),
-            0 2px 8px rgba(16, 185, 129, 0.5),
-            0 0 12px rgba(16, 185, 129, 0.3);
-        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-    }
-
-    [data-theme="dark"] .location-table .rank-badge.rank-4,
-    [data-theme="dark"] .location-table .rank-badge.rank-5,
-    [data-theme="dark"] .location-table .rank-badge.rank-6 {
-        background: #3b82f6;
-        color: #ffffff;
-        box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.4),
-            0 2px 8px rgba(59, 130, 246, 0.5),
-            0 0 12px rgba(59, 130, 246, 0.3);
-        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-    }
-
-    [data-theme="dark"] .location-table .rank-badge.rank-7,
-    [data-theme="dark"] .location-table .rank-badge.rank-8,
-    [data-theme="dark"] .location-table .rank-badge.rank-9,
-    [data-theme="dark"] .location-table .rank-badge.rank-10 {
-        background: #d1d5db;
-        color: #111827;
-        box-shadow: 0 0 0 2px rgba(209, 213, 219, 0.4),
-            0 2px 8px rgba(209, 213, 219, 0.5),
-            0 0 12px rgba(209, 213, 219, 0.3);
-        text-shadow: none;
-        font-weight: 900;
-    }
-
-    /* Responsive */
-    @media (max-width: 1024px) {
-        .location-data-section {
-            grid-template-columns: 1fr;
-        }
     }
 
     .card {
@@ -1065,364 +1158,6 @@
         color: var(--text-secondary);
     }
 
-    /* Company Cards Enhanced */
-    .company-grid.enhanced-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-        gap: 1.5rem;
-        margin-bottom: 2rem;
-    }
-
-    .company-card {
-        border: 1px solid #e5e7eb;
-        border-radius: 16px;
-        padding: 1.5rem;
-        background: white;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-        transition: all 0.3s ease;
-        position: relative;
-        overflow: hidden;
-    }
-
-    .company-card.enhanced {
-        border: none;
-        color: white;
-        position: relative;
-    }
-
-    .company-card.enhanced::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background: rgba(255, 255, 255, 0.1);
-        opacity: 0;
-        transition: opacity 0.3s ease;
-    }
-
-    .company-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-    }
-
-    .company-card.enhanced:hover::before {
-        opacity: 1;
-    }
-
-    .company-header {
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-        margin-bottom: 1rem;
-    }
-
-    .company-logo {
-        width: 40px;
-        height: 40px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: rgba(255, 255, 255, 0.2);
-        border-radius: 10px;
-        backdrop-filter: blur(10px);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    .company-logo svg {
-        width: 24px;
-        height: 24px;
-        filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.1));
-    }
-
-    /* Professional Company Cards */
-    .company-card.professional-card {
-        border-radius: 16px;
-        padding: 20px 24px;
-        background: white;
-        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        position: relative;
-        overflow: hidden;
-    }
-
-    .company-card.professional-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
-    }
-
-    .company-header-professional {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        margin-bottom: 20px;
-        padding-bottom: 16px;
-        border-bottom: 1px solid rgba(0, 0, 0, 0.06);
-    }
-
-    /* Company Logo Container - Premium Glass Effect */
-    .company-logo-container {
-        width: 48px;
-        height: 48px;
-        padding: 8px;
-        border-radius: 12px;
-        background: rgba(255, 255, 255, 0.05);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-        backdrop-filter: blur(10px);
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-        transition: all 0.3s ease;
-    }
-
-    .company-logo-container:hover {
-        background: rgba(255, 255, 255, 0.08);
-        border-color: rgba(255, 255, 255, 0.15);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-    }
-
-    .company-logo-img {
-        width: 40px;
-        height: 40px;
-        object-fit: contain;
-        display: block;
-    }
-
-    .company-logo-fallback {
-        width: 40px;
-        height: 40px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-
-    .company-logo-fallback svg {
-        width: 24px;
-        height: 24px;
-        filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.1));
-    }
-
-    /* Dark Mode Logo Container */
-    [data-theme="dark"] .company-logo-container {
-        background: rgba(255, 255, 255, 0.05);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-    }
-
-    [data-theme="dark"] .company-logo-container:hover {
-        background: rgba(255, 255, 255, 0.08);
-        border-color: rgba(255, 255, 255, 0.15);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-    }
-
-    .company-info-professional {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-    }
-
-    .company-name-professional {
-        font-size: 16px;
-        font-weight: 600;
-        color: #1a1a1a;
-        margin: 0;
-        line-height: 1.2;
-    }
-
-    .company-location-professional {
-        font-size: 13px;
-        color: #6b7280;
-        font-weight: 500;
-    }
-
-    .salary-section-professional {
-        text-align: center;
-        padding: 16px;
-        background: rgba(255, 255, 255, 0.6);
-        border-radius: 12px;
-        border: 1px solid rgba(0, 0, 0, 0.06);
-        margin-bottom: 16px;
-    }
-
-    .salary-label-professional {
-        font-size: 12px;
-        color: #6b7280;
-        font-weight: 500;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        margin-bottom: 4px;
-    }
-
-    .salary-value-professional {
-        font-size: 24px;
-        font-weight: 700;
-        color: #1a1a1a;
-        line-height: 1.2;
-    }
-
-    .salary-disclaimer {
-        font-size: 10px;
-        color: #9ca3af;
-        font-weight: 500;
-        margin-top: 6px;
-        font-style: italic;
-        line-height: 1.3;
-    }
-
-    /* Dark Mode Support */
-    [data-theme="dark"] .salary-section-professional {
-        background: rgba(255, 255, 255, 0.05);
-        border-color: rgba(255, 255, 255, 0.08);
-    }
-
-    [data-theme="dark"] .salary-label-professional {
-        color: #9AA4BF;
-    }
-
-    [data-theme="dark"] .salary-value-professional {
-        color: #E6E9F0;
-    }
-
-    [data-theme="dark"] .salary-disclaimer {
-        color: #6b7280;
-    }
-
-    .focus-areas-professional {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        justify-content: center;
-    }
-
-    .focus-tag-professional {
-        padding: 4px 10px;
-        border-radius: 16px;
-        font-size: 11px;
-        font-weight: 600;
-    }
-
-    .company-name {
-        font-weight: 700;
-        font-size: 1.1rem;
-        color: white;
-        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-    }
-
-    .company-card .name {
-        font-weight: 700;
-        font-size: 1.1rem;
-        display: block;
-        margin-bottom: 0.5rem;
-        color: var(--text-primary);
-    }
-
-    .company-salary {
-        font-size: 1.6rem;
-        font-weight: 800;
-        color: white;
-        display: block;
-        margin-bottom: 0.75rem;
-        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
-    }
-
-    .company-card .salary {
-        font-size: 1.4rem;
-        font-weight: 800;
-        color: var(--accent-color);
-        display: block;
-        margin-bottom: 0.75rem;
-    }
-
-    .company-location {
-        font-size: 0.9rem;
-        color: rgba(255, 255, 255, 0.9);
-        margin-bottom: 0.75rem;
-        display: flex;
-        align-items: center;
-        gap: 0.3rem;
-    }
-
-    .company-card .location {
-        font-size: 0.85rem;
-        color: var(--text-secondary);
-        margin-bottom: 0.75rem;
-        display: flex;
-        align-items: center;
-        gap: 0.3rem;
-    }
-
-    .company-card .focus-areas {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.3rem;
-    }
-
-    .company-card .focus-tag {
-        background: rgba(255, 255, 255, 0.2);
-        color: white;
-        padding: 0.2rem 0.6rem;
-        border-radius: 12px;
-        font-size: 0.75rem;
-        font-weight: 500;
-        backdrop-filter: blur(10px);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    .company-card:not(.enhanced) .focus-tag {
-        background: #f3f4f6;
-        color: var(--text-secondary);
-        border: none;
-    }
-
-    .experience-selector {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-    }
-
-    .experience-selector label {
-        font-size: 0.9rem;
-        color: var(--text-secondary);
-        font-weight: 600;
-    }
-
-    .salary-subtitle {
-        background: #f8fafc;
-        padding: 1rem;
-        border-radius: 8px;
-        margin-bottom: 1.5rem;
-        font-size: 0.9rem;
-        color: var(--text-secondary);
-        border-left: 4px solid var(--accent-color);
-    }
-
-    .role-highlight {
-        color: var(--accent-color);
-        font-weight: 600;
-    }
-
-    .level-highlight {
-        color: var(--success-color);
-        font-weight: 600;
-    }
-
-    .salary-chart-section {
-        margin-top: 2rem;
-        padding-top: 2rem;
-        border-top: 1px solid #e5e7eb;
-    }
-
-    .salary-chart-section h4 {
-        margin-bottom: 1rem;
-        color: var(--text-primary);
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-    }
-
     /* Modal - Enhanced with Colors and Animations */
     .modal-overlay {
         display: none;
@@ -1648,7 +1383,7 @@
     }
 
     .modal-section ul li::before {
-        content: '▸';
+        content: 'â–¸';
         position: static;
         color: #667eea;
         font-size: 14px;
@@ -2179,8 +1914,7 @@
     @media (max-width: 1024px) {
 
         .row-1,
-        .row-2,
-        .row-3 {
+        .row-2 {
             grid-template-columns: 1fr;
         }
     }
@@ -2334,14 +2068,14 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <script>
-    let risingSkillsChart, companySalaryChart, locationSalaryChart;
+    let risingSkillsChart;
     let currentHiringReadinessData = null; // Store current hiring readiness data globally
 
     // Debug function - call from console: window.debugHiringReadiness()
     window.debugHiringReadiness = function() {
-        console.log('\n🐛 ========================================');
-        console.log('🐛 DEBUG: HIRING READINESS STATE');
-        console.log('🐛 ========================================');
+        console.log('\nðŸ› ========================================');
+        console.log('ðŸ› DEBUG: HIRING READINESS STATE');
+        console.log('ðŸ› ========================================');
         console.log('Current Role:', document.getElementById('marketRole')?.value);
         console.log('Current Hiring Readiness Data:', currentHiringReadinessData);
         console.log('Data Available:', !!currentHiringReadinessData);
@@ -2352,44 +2086,13 @@
             console.log('  - Breakdown:', currentHiringReadinessData.breakdown);
         }
         console.log('Modal Display:', document.getElementById('hiringReadinessModal')?.style.display);
-        console.log('🐛 ========================================\n');
+        console.log('ðŸ› ========================================\n');
         return currentHiringReadinessData;
     };
 
     document.addEventListener('DOMContentLoaded', () => {
         // Load roles first, then data
         loadMarketRoles();
-
-        // Watch for theme changes and refresh location chart
-        const observer = new MutationObserver((mutations) => {
-            mutations.forEach((mutation) => {
-                if (mutation.type === 'attributes' && mutation.attributeName === 'data-theme') {
-                    console.log('🎨 Theme changed, refreshing location chart...');
-                    // Refresh location chart with current data
-                    if (locationSalaryChart && locationSalaryChart.data) {
-                        const currentData = {
-                            locations: locationSalaryChart.data.labels.map((city, index) => ({
-                                city: city,
-                                salary: locationSalaryChart.data.datasets[0].data[index],
-                                salary_formatted: `₹${locationSalaryChart.data.datasets[0].data[index].toFixed(1)} L`,
-                                tier: 'Tier 1', // Placeholder
-                                description: 'City'
-                            }))
-                        };
-                        // Re-render with new theme
-                        setTimeout(() => {
-                            updateLocationSalaries();
-                        }, 100);
-                    }
-                }
-            });
-        });
-
-        // Start observing theme changes
-        observer.observe(document.documentElement, {
-            attributes: true,
-            attributeFilter: ['data-theme']
-        });
     });
 
     async function loadMarketRoles() {
@@ -2426,6 +2129,10 @@
                     <p>Select a role from the dropdown above to view comprehensive market insights, salary trends, and career progression paths.</p>
                     <div class="prompt-features">
                         <div class="feature-item">
+                            <i class="fas fa-broadcast-tower"></i>
+                            <span>Live Market Pulse</span>
+                        </div>
+                        <div class="feature-item">
                             <i class="fas fa-trending-up"></i>
                             <span>Rising Skills Analysis</span>
                         </div>
@@ -2454,15 +2161,15 @@
     async function updateMarketData() {
         const role = document.getElementById('marketRole').value;
         
-        console.log('\n🔄 ========================================');
-        console.log('🔄 UPDATE MARKET DATA TRIGGERED');
-        console.log('🔄 ========================================');
-        console.log('📋 Selected Role:', role);
-        console.log('⏰ Timestamp:', new Date().toISOString());
+        console.log('\nðŸ”„ ========================================');
+        console.log('ðŸ”„ UPDATE MARKET DATA TRIGGERED');
+        console.log('ðŸ”„ ========================================');
+        console.log('ðŸ“‹ Selected Role:', role);
+        console.log('â° Timestamp:', new Date().toISOString());
         
         // If no role selected, don't proceed
         if (!role) {
-            console.warn('⚠️ No role selected, aborting');
+            console.warn('âš ï¸ No role selected, aborting');
             return;
         }
 
@@ -2473,6 +2180,66 @@
             // Restore the original grid structure
             const analyticsGrid = document.querySelector('.analytics-grid');
             analyticsGrid.innerHTML = `
+                <!-- Live Market Pulse Section -->
+                <div class="grid-row row-live full-width" id="liveMarketSection" style="display:none;">
+                    <div class="card glass-panel live-market-card">
+                        <div class="card-header live-header">
+                            <div class="live-title-area">
+                                <h3><i class="fas fa-broadcast-tower"></i> Live Market Pulse</h3>
+                                <span class="live-badge"><span class="live-dot"></span> LIVE</span>
+                            </div>
+                            <div class="live-meta">
+                                <span class="live-source" id="liveSource">Source: Market Intelligence</span>
+                                <span class="live-updated" id="liveUpdated">Updated just now</span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="live-kpi-grid">
+                                <div class="kpi-card">
+                                    <div class="kpi-icon" style="background: linear-gradient(135deg, #667eea, #764ba2);"><i class="fas fa-briefcase"></i></div>
+                                    <div class="kpi-content"><span class="kpi-value" id="liveJobCount">--</span><span class="kpi-label">Active Openings</span></div>
+                                </div>
+                                <div class="kpi-card">
+                                    <div class="kpi-icon" style="background: linear-gradient(135deg, #11998e, #38ef7d);"><i class="fas fa-rupee-sign"></i></div>
+                                    <div class="kpi-content"><span class="kpi-value" id="liveAvgSalary">--</span><span class="kpi-label">Avg. Salary (INR)</span></div>
+                                </div>
+                                <div class="kpi-card">
+                                    <div class="kpi-icon" style="background: linear-gradient(135deg, #f093fb, #f5576c);"><i class="fas fa-fire"></i></div>
+                                    <div class="kpi-content"><span class="kpi-value" id="liveDemandLevel">--</span><span class="kpi-label">Demand Level</span></div>
+                                </div>
+                                <div class="kpi-card">
+                                    <div class="kpi-icon" style="background: linear-gradient(135deg, #4facfe, #00f2fe);"><i class="fas fa-chart-line"></i></div>
+                                    <div class="kpi-content"><span class="kpi-value" id="liveGrowthRate">--</span><span class="kpi-label">YoY Growth</span></div>
+                                </div>
+                            </div>
+                            <div class="salary-range-visual">
+                                <div class="range-header">
+                                    <span class="range-title"><i class="fas fa-money-bill-wave"></i> Salary Range</span>
+                                    <span class="range-seasonal" id="liveSeasonal">--</span>
+                                </div>
+                                <div class="range-bar-container">
+                                    <div class="range-bar">
+                                        <div class="range-fill" id="liveRangeFill"></div>
+                                        <div class="range-marker" id="liveRangeMarker"><span class="marker-label" id="liveRangeMarkerLabel">Avg</span></div>
+                                    </div>
+                                    <div class="range-labels">
+                                        <span id="liveMinSalary">--</span>
+                                        <span id="liveMaxSalary">--</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="live-detail-grid">
+                                <div class="live-detail-section"><h4><i class="fas fa-chart-bar"></i> Salary Distribution</h4><canvas id="salaryHistogramChart" height="220"></canvas></div>
+                                <div class="live-detail-section"><h4><i class="fas fa-building"></i> Top Hiring Companies</h4><div class="top-companies-list" id="liveTopCompanies"></div></div>
+                            </div>
+                            <div class="live-detail-grid">
+                                <div class="live-detail-section"><h4><i class="fas fa-bolt"></i> In-Demand Skills Right Now</h4><div class="hot-skills-container" id="liveHotSkills"></div></div>
+                                <div class="live-detail-section"><h4><i class="fas fa-map-marker-alt"></i> Top Hiring Locations</h4><div class="top-locations-list" id="liveTopLocations"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Row 1: Rising Skills Analysis & Salary Impact -->
                 <div class="grid-row row-1">
                     <!-- Professional Rising Skills Chart -->
@@ -2566,105 +2333,11 @@
                     </div>
                 </div>
 
-                <!-- Row 3: Company Salary Analysis -->
-                <div class="grid-row row-3 full-width">
-                    <div class="card glass-panel company-analysis-card">
-                        <div class="card-header">
-                            <h3><i class="fas fa-building"></i> Company-wise Salary Analysis</h3>
-                            <div class="experience-selector">
-                                <label for="experienceLevel">Experience Level:</label>
-                                <select id="experienceLevel" class="glass-select small" onchange="updateCompanySalaries()">
-                                    <option value="fresher">Fresher (0-2 years)</option>
-                                    <option value="mid" selected>Mid-Level (3-6 years)</option>
-                                    <option value="senior">Senior (7+ years)</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="card-body">
-                            <div class="salary-subtitle" id="salarySubtitle">
-                                Salary breakdown for <span class="role-highlight">${role}</span> - <span
-                                    class="level-highlight">Mid-Level (3-6 years)</span> • <strong>Estimated market
-                                    ranges</strong> based on industry research. Actual compensation may vary based on role,
-                                skills, experience, and location.
-                            </div>
-                            <div class="company-grid enhanced-grid" id="companySalaryGrid">
-                                <!-- Company cards injected via JS -->
-                            </div>
-                            <div class="salary-chart-section">
-                                <h4><i class="fas fa-chart-bar"></i> Salary Comparison Across Experience Levels</h4>
-                                <canvas id="companySalaryChart"></canvas>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Row 4: Location-Based Salary Analysis (India) -->
-                <div class="grid-row row-4 full-width">
-                    <div class="card glass-panel location-analysis-card">
-                        <div class="card-header">
-                            <div class="header-left">
-                                <h3><i class="fas fa-map-marker-alt"></i> Location-Based Salary Analysis (India)</h3>
-                            </div>
-                            <div class="header-right">
-                                <label for="locationExperienceLevel">Experience Level:</label>
-                                <select id="locationExperienceLevel" class="glass-select small"
-                                    onchange="updateLocationSalaries()">
-                                    <option value="fresher">Fresher (0-2 years)</option>
-                                    <option value="mid" selected>Mid level (2-5 years)</option>
-                                    <option value="senior">Senior (5+ years)</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="card-body">
-                            <div class="location-subtitle" id="locationSubtitle">
-                                City-wise Average Salary comparison for <span class="role-highlight">${role}</span> -
-                                <span class="level-highlight">Mid level (2-5 years)</span>
-                            </div>
-
-                            <!-- Chart Section -->
-                            <div class="location-chart-section">
-                                <canvas id="locationSalaryChart"></canvas>
-                            </div>
-
-                            <!-- Table and Insights Section -->
-                            <div class="location-data-section">
-                                <!-- Table -->
-                                <div class="location-table-container">
-                                    <table class="location-table" id="locationTable">
-                                        <thead>
-                                            <tr>
-                                                <th>Rank</th>
-                                                <th>City</th>
-                                                <th>Average Salary</th>
-                                                <th>City Type</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="locationTableBody">
-                                            <!-- Populated by JS -->
-                                        </tbody>
-                                    </table>
-                                </div>
-
-                                <!-- Key Insights -->
-                                <div class="location-insights">
-                                    <h4><i class="fas fa-lightbulb"></i> Key Insights</h4>
-                                    <div class="insight-list" id="locationInsights">
-                                        <!-- Populated by JS -->
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
             `;
         }
 
         const roleSpans = document.querySelectorAll('.role-name');
         roleSpans.forEach(span => span.textContent = role);
-
-        // Update subtitle
-        const experienceLevel = document.getElementById('experienceLevel').value;
-        updateSalarySubtitle(role, experienceLevel);
 
         try {
             const response = await fetch(`/analysis/api/career-growth-data?role=${role}`);
@@ -2675,7 +2348,6 @@
                 renderSalaryInfo(data.data);
                 renderSkillsList(data.data.trending_skills);
                 renderCareerPath(data.data.career_path);
-                await updateCompanySalaries(); // Load company salaries separately
             }
         } catch (error) {
             console.error('Error fetching market data:', error);
@@ -2687,70 +2359,12 @@
         } catch (error) {
             console.error('Error updating hiring readiness:', error);
         }
-    }
 
-    async function updateCompanySalaries() {
-        const role = document.getElementById('marketRole').value || 'Data Scientist';
-        const experienceLevel = document.getElementById('experienceLevel').value;
-
-        updateSalarySubtitle(role, experienceLevel);
-
+        // Fetch and render live market data
         try {
-            const response = await fetch(`/analysis/api/company-salaries-by-level?role=${role}&level=${experienceLevel}`);
-            const data = await response.json();
-
-            if (data.success) {
-                renderEnhancedCompanySalaries(data.company_salaries);
-                renderCompanySalaryChart(data.company_salaries);
-            }
+            await fetchLiveMarketData(role);
         } catch (error) {
-            console.error('Error fetching company salaries:', error);
-        }
-
-        // Also update location salaries when experience level changes
-        await updateLocationSalaries();
-    }
-
-    async function updateLocationSalaries() {
-        const role = document.getElementById('marketRole').value || 'Data Scientist';
-        const experienceLevel = document.getElementById('locationExperienceLevel').value;
-
-        // Update subtitle
-        const levelLabels = {
-            'fresher': 'Fresher (0-2 years)',
-            'mid': 'Mid level (2-5 years)',
-            'senior': 'Senior (5+ years)'
-        };
-
-        const subtitle = document.getElementById('locationSubtitle');
-        if (subtitle) {
-            subtitle.innerHTML = `City-wise Average Salary comparison for <span class="role-highlight">${role}</span> - <span class="level-highlight">${levelLabels[experienceLevel]}</span>`;
-        }
-
-        try {
-            const response = await fetch(`/analysis/api/location-salaries?role=${role}&level=${experienceLevel}`);
-            const data = await response.json();
-
-            if (data.success) {
-                renderLocationSalaryChart(data.location_data);
-                renderLocationTable(data.location_data);
-                renderLocationInsights(data.location_data);
-            }
-        } catch (error) {
-            console.error('Error fetching location salaries:', error);
-        }
-    }
-
-    function updateSalarySubtitle(role, experienceLevel) {
-        const levelLabels = {
-            'fresher': 'Fresher (0-2 years)',
-            'mid': 'Mid-Level (3-6 years)',
-            'senior': 'Senior (7+ years)'
-        };
-
-        const subtitle = document.getElementById('salarySubtitle');
-        if (subtitle) {
-            subtitle.innerHTML = `Salary breakdown for <span class="role-highlight">${role}</span> - <span class="level-highlight">${levelLabels[experienceLevel]}</span> • Real market data from CSV datasets and industry research`;
+            console.error('Error fetching live market data:', error);
         }
     }
 
@@ -2790,7 +2404,7 @@
                         callbacks: {
                             afterLabel: function (context) {
                                 const skill = data.trending_skills[context.dataIndex];
-                                return skill.present_in_cv ? '✅ Present in your CV' : '⚠️ Missing from your CV';
+                                return skill.present_in_cv ? 'âœ… Present in your CV' : 'âš ï¸ Missing from your CV';
                             }
                         }
                     }
@@ -2835,9 +2449,9 @@
     }
 
     async function updateHiringReadiness(role) {
-        console.log(`\n🔄 === UPDATING HIRING READINESS ===`);
-        console.log(`📋 Target Role: ${role}`);
-        console.log(`⏰ Timestamp: ${new Date().toISOString()}`);
+        console.log(`\nðŸ”„ === UPDATING HIRING READINESS ===`);
+        console.log(`ðŸ“‹ Target Role: ${role}`);
+        console.log(`â° Timestamp: ${new Date().toISOString()}`);
         
         // Set loading state
         const currentReadinessEl = document.getElementById('currentReadiness');
@@ -2943,7 +2557,7 @@
             console.log('Target Role:', role);
             console.log('Current Readiness:', data.current_readiness + '%');
             console.log('Projected Readiness:', data.projected_readiness + '%');
-            console.log('Competitiveness:', data.competitiveness, '→', data.projected_competitiveness);
+            console.log('Competitiveness:', data.competitiveness, 'â†’', data.projected_competitiveness);
             console.log('Breakdown:', data.breakdown);
             console.log('Improvements:', data.improvements);
             console.log('Has CV:', data.has_cv);
@@ -2962,19 +2576,19 @@
                 timestamp: new Date().toISOString()
             };
             
-            console.log('💾 ========================================');
-            console.log('💾 STORED HIRING READINESS DATA');
-            console.log('💾 ========================================');
+            console.log('ðŸ’¾ ========================================');
+            console.log('ðŸ’¾ STORED HIRING READINESS DATA');
+            console.log('ðŸ’¾ ========================================');
             console.log('Role:', currentHiringReadinessData.role);
             console.log('Current Score:', currentHiringReadinessData.current_readiness);
             console.log('Breakdown:', currentHiringReadinessData.breakdown);
             console.log('Timestamp:', currentHiringReadinessData.timestamp);
-            console.log('💾 ========================================\n');
-            console.log('💡 TIP: Call window.debugHiringReadiness() to check current state');
+            console.log('ðŸ’¾ ========================================\n');
+            console.log('ðŸ’¡ TIP: Call window.debugHiringReadiness() to check current state');
 
             // Update modal calculation if it's open
             if (document.getElementById('hiringReadinessModal').style.display === 'block') {
-                console.log('🔄 Modal is open, updating it now...');
+                console.log('ðŸ”„ Modal is open, updating it now...');
                 updateModalCalculationExample();
             }
 
@@ -3133,440 +2747,6 @@
         container.innerHTML = html;
     }
 
-    function renderEnhancedCompanySalaries(companies) {
-        const grid = document.getElementById('companySalaryGrid');
-
-        // Company brand colors and official logos
-        const companyBranding = {
-            'Google': {
-                gradient: 'linear-gradient(135deg, rgba(66, 133, 244, 0.08) 0%, rgba(52, 168, 83, 0.08) 100%)',
-                logo: `<svg role="img" viewBox="0 0 24 24" width="32" height="32" xmlns="http://www.w3.org/2000/svg" fill="#4285f4">
-                    <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                    <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                    <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
-                    <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
-                </svg>`,
-                textColor: '#4285f4',
-                progressColor: '#4285f4'
-            },
-            'Microsoft': {
-                gradient: 'linear-gradient(135deg, rgba(0, 120, 212, 0.08) 0%, rgba(106, 90, 205, 0.08) 100%)',
-                logo: `<svg role="img" viewBox="0 0 24 24" width="32" height="32" xmlns="http://www.w3.org/2000/svg" fill="#0078d4">
-                    <path d="M11.4 24H0V12.6h11.4V24zM24 24H12.6V12.6H24V24zM11.4 11.4H0V0h11.4v11.4zm12.6 0H12.6V0H24v11.4z"/>
-                </svg>`,
-                textColor: '#0078d4',
-                progressColor: '#0078d4'
-            },
-            'Amazon': {
-                gradient: 'linear-gradient(135deg, rgba(255, 153, 0, 0.08) 0%, rgba(35, 47, 62, 0.08) 100%)',
-                logo: `<svg role="img" viewBox="0 0 24 24" width="32" height="32" xmlns="http://www.w3.org/2000/svg" fill="#ff9900">
-                    <path d="M.045 18.02c.072-.116.187-.124.348-.022 3.636 2.11 7.594 3.166 11.87 3.166 2.852 0 5.668-.533 8.447-1.595l.315-.14c.138-.06.234-.1.293-.13.226-.088.39-.046.525.13.12.174.09.336-.12.48-.256.19-.6.41-1.006.654-1.244.743-2.64 1.316-4.185 1.726-1.548.41-3.156.615-4.83.615-3.268 0-6.104-.665-8.516-1.997-.604-.33-1.14-.675-1.615-1.03C.45 19.647.02 19.095 0 18.42c-.01-.087.015-.15.045-.4zm7.738-4.56c-.457 0-.77-.298-.77-.735 0-.454.324-.735.77-.735.457 0 .77.28.77.735 0 .437-.313.735-.77.735zm8.24 0c-.457 0-.77-.298-.77-.735 0-.454.324-.735.77-.735.457 0 .77.28.77.735 0 .437-.313.735-.77.735z"/>
-                </svg>`,
-                textColor: '#ff9900',
-                progressColor: '#ff9900'
-            },
-            'Meta': {
-                gradient: 'linear-gradient(135deg, rgba(24, 119, 242, 0.08) 0%, rgba(66, 103, 178, 0.08) 100%)',
-                logo: `<svg role="img" viewBox="0 0 87.5 56" width="32" height="32" xmlns="http://www.w3.org/2000/svg">
-                    <defs>
-                        <linearGradient id="metaGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                            <stop offset="0%" style="stop-color:#0081FB;stop-opacity:1" />
-                            <stop offset="50%" style="stop-color:#0064E0;stop-opacity:1" />
-                            <stop offset="100%" style="stop-color:#0081FB;stop-opacity:1" />
-                        </linearGradient>
-                    </defs>
-                    <path fill="url(#metaGradient)" d="M38.5,0C17.2,0,0,12.6,0,28c0,8.4,4.2,15.8,10.9,21v7l6.7-3.7c1.8,0.5,3.7,0.7,5.7,0.7c21.3,0,38.5-12.6,38.5-28S59.8,0,38.5,0z M49,0C70.3,0,87.5,12.6,87.5,28S70.3,56,49,56c-2,0-3.9-0.2-5.7-0.7L36.6,59v-7C29.9,46.2,25.7,38.8,25.7,30.4c0-0.8,0-1.6,0.1-2.4C27.3,12.2,37.1,0,49,0z"/>
-                </svg>`,
-                textColor: '#1877f2',
-                progressColor: '#1877f2'
-            },
-            'Netflix': {
-                gradient: 'linear-gradient(135deg, rgba(229, 9, 20, 0.08) 0%, rgba(139, 69, 19, 0.08) 100%)',
-                logo: `<svg role="img" viewBox="0 0 24 24" width="32" height="32" xmlns="http://www.w3.org/2000/svg" fill="#e50914">
-                    <path d="M5.398 0v.006c3.028 8.556 5.37 15.175 8.348 23.596 2.344.058 4.85.398 4.854.398-2.8-7.924-5.923-16.747-8.487-24zm8.489 0v9.63L18.6 22.951c-.043-7.86-.004-15.71.002-22.95zM5.398 1.05V24c2.873-.358 4.682-.476 5.190-.65-2.93-8.546-5.190-15.176-8.348-23.596z"/>
-                </svg>`,
-                textColor: '#e50914',
-                progressColor: '#e50914'
-            },
-            'Adobe': {
-                gradient: 'linear-gradient(135deg, rgba(255, 0, 0, 0.08) 0%, rgba(255, 20, 147, 0.08) 100%)',
-                logo: `<svg role="img" viewBox="0 0 24 24" width="32" height="32" xmlns="http://www.w3.org/2000/svg" fill="#ff0000">
-                    <path d="M13.966 22.624l-1.69-4.281H8.122l3.892-9.144 5.662 13.425zM8.884 1.376H0v21.248zm15.116 0h-8.884L24 22.624z"/>
-                </svg>`,
-                textColor: '#ff0000',
-                progressColor: '#ff0000'
-            },
-            'Salesforce': {
-                gradient: 'linear-gradient(135deg, rgba(0, 161, 224, 0.08) 0%, rgba(0, 112, 210, 0.08) 100%)',
-                logo: `<svg role="img" viewBox="0 0 24 24" width="32" height="32" xmlns="http://www.w3.org/2000/svg" fill="#00a1e0">
-                    <path d="M10.006 5.415c1.096 0 2.077.446 2.793 1.164l.716-.716c-.896-.896-2.134-1.448-3.509-1.448-2.738 0-4.955 2.217-4.955 4.955 0 .273.022.54.065.8C2.833 10.616.833 12.616.833 15.083c0 2.738 2.217 4.955 4.955 4.955h13.379c2.738 0 4.955-2.217 4.955-4.955 0-2.738-2.217-4.955-4.955-4.955-.273 0-.54.022-.8.065-.446-2.283-2.446-4.283-4.913-4.283-1.375 0-2.613.552-3.509 1.448l.716.716c.716-.718 1.697-1.164 2.793-1.164 2.19 0 3.955 1.765 3.955 3.955v.833h.833c2.19 0 3.955 1.765 3.955 3.955s-1.765 3.955-3.955 3.955H5.788c-2.19 0-3.955-1.765-3.955-3.955s1.765-3.955 3.955-3.955h.833v-.833c0-2.19 1.765-3.955 3.955-3.955z"/>
-                </svg>`,
-                textColor: '#00a1e0',
-                progressColor: '#00a1e0'
-            },
-            'Oracle': {
-                gradient: 'linear-gradient(135deg, rgba(255, 0, 0, 0.08) 0%, rgba(128, 0, 0, 0.08) 100%)',
-                logo: `<svg role="img" viewBox="0 0 24 24" width="32" height="32" xmlns="http://www.w3.org/2000/svg" fill="#f80000">
-                    <path d="M16.412 4.412h-8.824a7.588 7.588 0 000 15.176h8.824a7.588 7.588 0 000-15.176zm0 12.176h-8.824a4.588 4.588 0 010-9.176h8.824a4.588 4.588 0 010 9.176z"/>
-                </svg>`,
-                textColor: '#f80000',
-                progressColor: '#f80000'
-            },
-            'IBM': {
-                gradient: 'linear-gradient(135deg, rgba(70, 107, 176, 0.08) 0%, rgba(54, 69, 79, 0.08) 100%)',
-                logo: `<svg role="img" viewBox="0 0 24 24" width="32" height="32" xmlns="http://www.w3.org/2000/svg" fill="#466bb0">
-                    <path d="M0 9.036h1.681v1.92H0v-1.92zm0 2.304h1.681v1.92H0v-1.92zM0 6.732h1.681v1.92H0V6.732zm2.165 0h6.427v1.92H2.165V6.732zm0 4.608h2.067v1.92H2.165v-1.92zm2.551 0h3.876v1.92H4.716v-1.92zm0-2.304h3.876v1.92H4.716v-1.92zm4.36 2.304h2.067v1.92H9.076v-1.92zm0-2.304h2.067v1.92H9.076v-1.92zm2.551-2.304h6.427v1.92h-6.427V6.732zm0 2.304h2.067v1.92h-2.067v-1.92zm2.551 0h3.876v1.92h-3.876v-1.92zm0 2.304h3.876v1.92h-3.876v-1.92zm4.36-2.304h2.067v1.92h-2.067v-1.92zm2.551-2.304H24v1.92h-1.681V6.732zm0 2.304H24v1.92h-1.681v-1.92zm0 2.304H24v1.92h-1.681v-1.92z"/>
-                </svg>`,
-                textColor: '#466bb0',
-                progressColor: '#466bb0'
-            },
-            'Accenture': {
-                gradient: 'linear-gradient(135deg, rgba(162, 25, 132, 0.08) 0%, rgba(109, 12, 89, 0.08) 100%)',
-                logo: `<svg role="img" viewBox="0 0 24 24" width="32" height="32" xmlns="http://www.w3.org/2000/svg" fill="#a21984">
-                    <path d="M9.6 0L0 24h4.8l1.44-3.6h7.2L14.88 24H19.2L9.6 0zM7.2 16.8l2.4-6 2.4 6H7.2zM24 19.2v4.8h-4.8v-4.8H24z"/>
-                </svg>`,
-                textColor: '#a21984',
-                progressColor: '#a21984'
-            },
-            'Spotify': {
-                gradient: 'linear-gradient(135deg, rgba(30, 215, 96, 0.08) 0%, rgba(25, 20, 20, 0.08) 100%)',
-                logo: `<svg role="img" viewBox="0 0 24 24" width="32" height="32" xmlns="http://www.w3.org/2000/svg" fill="#1ed760">
-                    <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.42 1.56-.299.421-1.02.599-1.559.3z"/>
-                </svg>`,
-                textColor: '#1ed760',
-                progressColor: '#1ed760'
-            },
-            'Uber': {
-                gradient: 'linear-gradient(135deg, rgba(0, 0, 0, 0.08) 0%, rgba(118, 118, 118, 0.08) 100%)',
-                logo: `<svg role="img" viewBox="0 0 24 24" width="32" height="32" xmlns="http://www.w3.org/2000/svg" fill="#000000">
-                    <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.568 14.794a5.57 5.57 0 01-5.568 5.568 5.57 5.57 0 01-5.568-5.568V9.206a5.57 5.57 0 015.568-5.568 5.57 5.57 0 015.568 5.568v5.588z"/>
-                </svg>`,
-                textColor: '#000000',
-                progressColor: '#000000'
-            },
-            'Airbnb': {
-                gradient: 'linear-gradient(135deg, rgba(255, 90, 95, 0.08) 0%, rgba(255, 56, 92, 0.08) 100%)',
-                logo: `<svg role="img" viewBox="0 0 24 24" width="32" height="32" xmlns="http://www.w3.org/2000/svg" fill="#ff5a5f">
-                    <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.6 0 12 0zm7.5 19.5c-.9.9-2.1 1.5-3.6 1.5s-2.7-.6-3.6-1.5L12 19.2l-.3.3c-.9.9-2.1 1.5-3.6 1.5s-2.7-.6-3.6-1.5c-1.8-1.8-1.8-4.8 0-6.6L12 5.4l7.5 7.5c1.8 1.8 1.8 4.8 0 6.6z"/>
-                </svg>`,
-                textColor: '#ff5a5f',
-                progressColor: '#ff5a5f'
-            }
-        };
-
-        // Function to get official company logo URLs
-        function getCompanyLogoUrl(companyName) {
-            const logoUrls = {
-                'Google': 'https://upload.wikimedia.org/wikipedia/commons/2/2f/Google_2015_logo.svg',
-                'Microsoft': 'https://upload.wikimedia.org/wikipedia/commons/4/44/Microsoft_logo.svg',
-                'Amazon': 'https://upload.wikimedia.org/wikipedia/commons/a/a9/Amazon_logo.svg',
-                'Meta': 'https://upload.wikimedia.org/wikipedia/commons/0/05/Meta_Platforms_Inc._logo_%28cropped%29.svg',
-                'Netflix': 'https://upload.wikimedia.org/wikipedia/commons/0/08/Netflix_2015_logo.svg',
-                'Adobe': 'https://upload.wikimedia.org/wikipedia/commons/8/8d/Adobe_Corporate_Logo.svg',
-                'Salesforce': 'https://upload.wikimedia.org/wikipedia/commons/f/f9/Salesforce.com_logo.svg',
-                'Oracle': 'https://upload.wikimedia.org/wikipedia/commons/5/50/Oracle_logo.svg',
-                'IBM': 'https://upload.wikimedia.org/wikipedia/commons/5/51/IBM_logo.svg',
-                'Accenture': 'https://upload.wikimedia.org/wikipedia/commons/c/cd/Accenture.svg',
-                'Spotify': 'https://upload.wikimedia.org/wikipedia/commons/1/19/Spotify_logo_without_text.svg',
-                'Uber': 'https://upload.wikimedia.org/wikipedia/commons/c/cc/Uber_logo_2018.png',
-                'Airbnb': 'https://upload.wikimedia.org/wikipedia/commons/6/69/Airbnb_Logo_B%C3%A9lo.svg'
-            };
-            return logoUrls[companyName] || '';
-        }
-
-        grid.innerHTML = companies.map(c => {
-            const branding = companyBranding[c.company] || {
-                gradient: 'linear-gradient(135deg, rgba(102, 126, 234, 0.08) 0%, rgba(118, 75, 162, 0.08) 100%)',
-                logo: `<svg role="img" viewBox="0 0 24 24" width="32" height="32" xmlns="http://www.w3.org/2000/svg" fill="#667eea">
-                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-                </svg>`,
-                textColor: '#667eea',
-                progressColor: '#667eea'
-            };
-
-            return `
-                <div class="company-card professional-card" style="background: ${branding.gradient}; border: 1px solid rgba(0, 0, 0, 0.06);">
-                    <div class="company-header-professional">
-                        <div class="company-logo-container">
-                            <img src="${getCompanyLogoUrl(c.company)}" 
-                                 alt="${c.company} Logo" 
-                                 class="company-logo-img"
-                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                            <div class="company-logo-fallback" style="display: none;">
-                                ${branding.logo}
-                            </div>
-                        </div>
-                        <div class="company-info-professional">
-                            <h6 class="company-name-professional">${c.company}</h6>
-                            <span class="company-location-professional">${c.location}</span>
-                        </div>
-                    </div>
-                    
-                    <div class="salary-section-professional">
-                        <div class="salary-label-professional">ESTIMATED MARKET SALARY RANGE</div>
-                        <div class="salary-value-professional">${c.salary_range}</div>
-                        <div class="salary-disclaimer">Varies by role, skills & experience</div>
-                    </div>
-                    
-                    <div class="focus-areas-professional">
-                        ${c.focus_areas.map(area => `<span class="focus-tag-professional" style="background: rgba(${branding.textColor === '#000000' ? '0, 0, 0' : branding.textColor.replace('#', '').match(/.{2}/g).map(hex => parseInt(hex, 16)).join(', ')}, 0.1); color: ${branding.textColor}; border: 1px solid rgba(${branding.textColor === '#000000' ? '0, 0, 0' : branding.textColor.replace('#', '').match(/.{2}/g).map(hex => parseInt(hex, 16)).join(', ')}, 0.2);">${area}</span>`).join('')}
-                    </div>
-                </div>
-            `;
-        }).join('');
-    }
-
-    function renderCompanySalaryChart(companies) {
-        const ctx = document.getElementById('companySalaryChart').getContext('2d');
-        if (companySalaryChart) companySalaryChart.destroy();
-
-        // Extract salary values - use average of range
-        const salaryData = companies.map(c => {
-            // Calculate average of min and max
-            return (c.salary_min + c.salary_max) / 2;
-        });
-        const companyNames = companies.map(c => c.company);
-
-        // Brand-accurate colors for each company
-        const brandColors = {
-            'Google': '#4285f4',
-            'Microsoft': '#0078d4',
-            'Amazon': '#ff9900',
-            'Meta': '#1877f2',
-            'Netflix': '#e50914',
-            'Adobe': '#ff0000',
-            'Salesforce': '#00a1e0',
-            'Oracle': '#f80000',
-            'IBM': '#466bb0',
-            'Accenture': '#a21984',
-            'Spotify': '#1ed760',
-            'Uber': '#000000',
-            'Airbnb': '#ff5a5f'
-        };
-
-        const backgroundColors = companyNames.map(company =>
-            brandColors[company] || '#667eea'
-        );
-
-        companySalaryChart = new Chart(ctx, {
-            type: 'bar',
-            data: {
-                labels: companyNames,
-                datasets: [{
-                    label: 'Salary (₹ Lakhs)',
-                    data: salaryData,
-                    backgroundColor: backgroundColors,
-                    borderRadius: 6,
-                    borderSkipped: false,
-                }]
-            },
-            options: {
-                responsive: true,
-                plugins: {
-                    legend: { display: false },
-                    tooltip: {
-                        callbacks: {
-                            label: function (context) {
-                                const company = companies[context.dataIndex];
-                                return `Range: ₹${company.salary_min} L – ₹${company.salary_max} L`;
-                            }
-                        }
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        grid: { display: false },
-                        title: {
-                            display: true,
-                            text: 'Salary (₹ Lakhs)'
-                        }
-                    },
-                    x: {
-                        grid: { display: false },
-                        ticks: {
-                            maxRotation: 45,
-                            minRotation: 45
-                        }
-                    }
-                },
-                layout: {
-                    padding: {
-                        top: 20
-                    }
-                }
-            }
-        });
-    }
-
-    function renderCompanySalaries(companies) {
-        // Legacy function - kept for backward compatibility
-        renderEnhancedCompanySalaries(companies);
-    }
-
-    function renderLocationSalaryChart(locationData) {
-        const ctx = document.getElementById('locationSalaryChart').getContext('2d');
-        if (locationSalaryChart) locationSalaryChart.destroy();
-
-        const locations = locationData.locations;
-        const cityNames = locations.map(l => l.city);
-        const salaries = locations.map(l => l.salary);
-
-        // Detect dark mode
-        const isDarkMode = document.documentElement.getAttribute('data-theme') === 'dark';
-
-        // Use consistent purple color for all bars
-        const purpleColor = '#667eea';
-
-        // Dark mode colors
-        const textColor = isDarkMode ? '#e5e7eb' : '#374151';
-        const gridColor = isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.05)';
-        const titleColor = isDarkMode ? '#d1d5db' : '#1f2937';
-
-        locationSalaryChart = new Chart(ctx, {
-            type: 'bar',
-            data: {
-                labels: cityNames,
-                datasets: [{
-                    label: 'Salary (₹ Lpa)',
-                    data: salaries,
-                    backgroundColor: purpleColor,
-                    borderColor: purpleColor,
-                    borderWidth: 0,
-                    borderRadius: 6,
-                    borderSkipped: false,
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: true,
-                plugins: {
-                    legend: { display: false },
-                    tooltip: {
-                        backgroundColor: isDarkMode ? 'rgba(30, 41, 59, 0.95)' : 'rgba(0, 0, 0, 0.8)',
-                        titleColor: '#ffffff',
-                        bodyColor: '#ffffff',
-                        borderColor: isDarkMode ? 'rgba(255, 255, 255, 0.2)' : 'rgba(0, 0, 0, 0.1)',
-                        borderWidth: 1,
-                        callbacks: {
-                            label: function (context) {
-                                const location = locations[context.dataIndex];
-                                // Show range if available, otherwise single value
-                                const salaryInfo = location.salary_range
-                                    ? `Range: ${location.salary_range}`
-                                    : `Salary: ${location.salary_formatted}`;
-                                return [
-                                    salaryInfo,
-                                    `Tier: ${location.tier}`,
-                                    `${location.description}`
-                                ];
-                            }
-                        }
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        grid: {
-                            display: true,
-                            color: gridColor,
-                            drawBorder: false
-                        },
-                        title: {
-                            display: true,
-                            text: 'Salary (₹ Lpa)',
-                            font: { size: 12, weight: 'bold' },
-                            color: titleColor
-                        },
-                        ticks: {
-                            color: textColor,
-                            font: { size: 11 },
-                            callback: function (value) {
-                                return '₹' + value + 'L';
-                            }
-                        },
-                        border: {
-                            display: false
-                        }
-                    },
-                    x: {
-                        grid: { display: false },
-                        ticks: {
-                            color: textColor,
-                            font: { size: 11, weight: '600' },
-                            maxRotation: 45,
-                            minRotation: 45
-                        },
-                        border: {
-                            display: false
-                        }
-                    }
-                }
-            }
-        });
-    }
-
-    function renderLocationTable(locationData) {
-        const tbody = document.getElementById('locationTableBody');
-        const locations = locationData.locations;
-
-        tbody.innerHTML = locations.map((loc, index) => {
-            const rank = index + 1;
-            const rankClass = `rank-${rank}`;
-            const tierClass = loc.tier.toLowerCase().replace(' ', '-');
-
-            // Display range if available, otherwise single value
-            const salaryDisplay = loc.salary_range || loc.salary_formatted;
-
-            return `
-                <tr>
-                    <td>
-                        <span class="rank-badge ${rankClass}">${rank}</span>
-                    </td>
-                    <td><strong>${loc.city}</strong></td>
-                    <td><span class="salary-value">${salaryDisplay}</span></td>
-                    <td><span class="tier-badge ${tierClass}">${loc.tier}</span></td>
-                </tr>
-            `;
-        }).join('');
-    }
-
-    function renderLocationInsights(locationData) {
-        const insightsContainer = document.getElementById('locationInsights');
-        const locations = locationData.locations;
-
-        // Calculate insights
-        const topCity = locations[0];
-        const bottomCity = locations[locations.length - 1];
-        const salaryDiff = ((topCity.salary - bottomCity.salary) / bottomCity.salary * 100).toFixed(0);
-
-        // Calculate Tier 1 average
-        const tier1Cities = locations.filter(l => l.tier === 'Tier 1');
-        const tier1Avg = tier1Cities.reduce((sum, l) => sum + l.salary, 0) / tier1Cities.length;
-
-        const insights = [
-            {
-                icon: '✓',
-                text: `<strong>${topCity.city}</strong> offers the highest salaries for ${locationData.role}`
-            },
-            {
-                icon: '✓',
-                text: `Salary difference between top and bottom cities: <strong>${salaryDiff}%</strong>`
-            },
-            {
-                icon: '✓',
-                text: `Tier 1 cities average: <strong>₹${tier1Avg.toFixed(1)} L</strong>`
-            }
-        ];
-
-        insightsContainer.innerHTML = insights.map(insight => `
-            <div class="insight-item">
-                <div class="insight-icon">${insight.icon}</div>
-                <div class="insight-text">${insight.text}</div>
-            </div>
-        `).join('');
-    }
-
     // Modal Logic
     async function openSkillModal(skillName) {
         const modal = document.getElementById('skillModal');
@@ -3607,12 +2787,12 @@
 
     // Hiring Readiness Modal Functions
     function openHiringReadinessModal() {
-        console.log('🔓 Opening Hiring Readiness Modal');
-        console.log('📊 Current Data:', currentHiringReadinessData);
+        console.log('ðŸ”“ Opening Hiring Readiness Modal');
+        console.log('ðŸ“Š Current Data:', currentHiringReadinessData);
         
         // Check if we have data
         if (!currentHiringReadinessData) {
-            console.warn('⚠️ No hiring readiness data available yet. Fetching...');
+            console.warn('âš ï¸ No hiring readiness data available yet. Fetching...');
             const role = document.getElementById('marketRole').value;
             if (role) {
                 // Fetch data first, then open modal
@@ -3642,8 +2822,8 @@
     }
 
     function updateModalWithRoleData(role) {
-        console.log('🔄 Updating modal with role data:', role);
-        console.log('📊 Current stored data:', currentHiringReadinessData);
+        console.log('ðŸ”„ Updating modal with role data:', role);
+        console.log('ðŸ“Š Current stored data:', currentHiringReadinessData);
         
         // Update role indicator in modal header
         const roleIndicator = document.getElementById('modalRoleIndicator');
@@ -3658,13 +2838,13 @@
         if (modalTargetRole) {
             modalTargetRole.textContent = role;
         } else {
-            console.warn('⚠️ modalTargetRole element not found');
+            console.warn('âš ï¸ modalTargetRole element not found');
         }
         
         if (modalExampleRole) {
             modalExampleRole.textContent = role;
         } else {
-            console.warn('⚠️ modalExampleRole element not found');
+            console.warn('âš ï¸ modalExampleRole element not found');
         }
         
         // Update core skills based on role
@@ -3727,7 +2907,7 @@
     }
 
     function updateModalCalculationExample() {
-        console.log('📊 === UPDATING MODAL CALCULATION ===');
+        console.log('ðŸ“Š === UPDATING MODAL CALCULATION ===');
         console.log('Current Hiring Readiness Data:', currentHiringReadinessData);
         
         // Use stored hiring readiness data if available
@@ -3735,7 +2915,7 @@
             const data = currentHiringReadinessData;
             const breakdown = data.breakdown;
             
-            console.log('✅ Using actual breakdown data:');
+            console.log('âœ… Using actual breakdown data:');
             console.log('  - Skill Match:', breakdown.skill_match);
             console.log('  - ATS Compatibility:', breakdown.ats_compatibility);
             console.log('  - Experience Alignment:', breakdown.experience_alignment);
@@ -3753,7 +2933,7 @@
             const modalCompletenessScore = document.getElementById('modalCompletenessScore');
             const modalCompletenessScore2 = document.getElementById('modalCompletenessScore2');
             
-            console.log('🔍 Checking if modal elements exist:');
+            console.log('ðŸ” Checking if modal elements exist:');
             console.log('  - modalCurrentScore:', !!modalCurrentScore);
             console.log('  - modalSkillScore:', !!modalSkillScore);
             console.log('  - modalAtsScore:', !!modalAtsScore);
@@ -3762,7 +2942,7 @@
             
             if (modalCurrentScore) {
                 modalCurrentScore.textContent = data.current_readiness;
-                console.log('✏️ Set modalCurrentScore to:', data.current_readiness);
+                console.log('âœï¸ Set modalCurrentScore to:', data.current_readiness);
             }
             if (modalCurrentScore2) modalCurrentScore2.textContent = data.current_readiness;
             
@@ -3778,7 +2958,7 @@
             const experienceScore = breakdown.experience_alignment || 0;
             const completenessScore = breakdown.resume_completeness || 0;
             
-            console.log('📝 Setting component scores:');
+            console.log('ðŸ“ Setting component scores:');
             console.log('  - Skill Score:', skillScore);
             console.log('  - ATS Score:', atsScore);
             console.log('  - Experience Score:', experienceScore);
@@ -3787,22 +2967,22 @@
             // Update component scores with actual values
             if (modalSkillScore) {
                 modalSkillScore.textContent = skillScore;
-                console.log('✏️ Set modalSkillScore to:', skillScore);
+                console.log('âœï¸ Set modalSkillScore to:', skillScore);
             }
             if (modalSkillScore2) modalSkillScore2.textContent = skillScore;
             if (modalAtsScore) {
                 modalAtsScore.textContent = atsScore;
-                console.log('✏️ Set modalAtsScore to:', atsScore);
+                console.log('âœï¸ Set modalAtsScore to:', atsScore);
             }
             if (modalAtsScore2) modalAtsScore2.textContent = atsScore;
             if (modalCompletenessScore) {
                 modalCompletenessScore.textContent = completenessScore;
-                console.log('✏️ Set modalCompletenessScore to:', completenessScore);
+                console.log('âœï¸ Set modalCompletenessScore to:', completenessScore);
             }
             if (modalCompletenessScore2) modalCompletenessScore2.textContent = completenessScore;
             if (modalExperienceScore) {
                 modalExperienceScore.textContent = experienceScore;
-                console.log('✏️ Set modalExperienceScore to:', experienceScore);
+                console.log('âœï¸ Set modalExperienceScore to:', experienceScore);
             }
             if (modalExperienceScore2) modalExperienceScore2.textContent = experienceScore;
             
@@ -3819,7 +2999,7 @@
             document.getElementById('skillsTotalCalc').textContent = `${coreSkillsScore} + ${Math.round(secondarySkillsScore)} = ${skillScore}%`;
             
             const skillsContribution = (skillScore * 0.4).toFixed(1);
-            document.getElementById('skillsContribution').textContent = `${skillScore}% × 40% = ${skillsContribution} points`;
+            document.getElementById('skillsContribution').textContent = `${skillScore}% Ã— 40% = ${skillsContribution} points`;
             document.getElementById('skillsCalcFinal').textContent = skillsContribution;
             
             // Update breakdown details for ATS
@@ -3842,7 +3022,7 @@
             document.getElementById('atsTotalCalc').textContent = `${keywordsPoints} + ${sectionsPoints} + ${achievementsPoints} + ${verbsPoints} + ${formatPoints} = ${atsScore}%`;
             
             const atsContribution = (atsScore * 0.25).toFixed(1);
-            document.getElementById('atsContribution').textContent = `${atsScore}% × 25% = ${atsContribution} points`;
+            document.getElementById('atsContribution').textContent = `${atsScore}% Ã— 25% = ${atsContribution} points`;
             document.getElementById('atsCalcFinal').textContent = atsContribution;
             
             // Update breakdown details for Experience
@@ -3859,7 +3039,7 @@
             document.getElementById('experienceTotalCalc').textContent = `${yearsPoints} + ${positionsPoints} + ${relevancePoints} = ${experienceScore}%`;
             
             const experienceContribution = (experienceScore * 0.2).toFixed(1);
-            document.getElementById('experienceContribution').textContent = `${experienceScore}% × 20% = ${experienceContribution} points`;
+            document.getElementById('experienceContribution').textContent = `${experienceScore}% Ã— 20% = ${experienceContribution} points`;
             document.getElementById('experienceCalcFinal').textContent = experienceContribution;
             
             // Update breakdown details for Completeness
@@ -3879,7 +3059,7 @@
             document.getElementById('completenessTotalCalc').textContent = `${projectsPoints} + ${achievementsListPoints} + ${bulletsPoints} + ${criticalSectionsPoints} = ${completenessScore}%`;
             
             const completenessContribution = (completenessScore * 0.15).toFixed(2);
-            document.getElementById('completenessContribution').textContent = `${completenessScore}% × 15% = ${completenessContribution} points`;
+            document.getElementById('completenessContribution').textContent = `${completenessScore}% Ã— 15% = ${completenessContribution} points`;
             document.getElementById('completenessCalcFinal').textContent = completenessContribution;
             
             // Update final total
@@ -4001,9 +3181,9 @@
             document.getElementById('modalCurrentCompetitiveness').textContent = currentComp;
             document.getElementById('modalProjectedCompetitiveness').textContent = projectedComp;
             
-            console.log('✅ Modal updated with actual data');
+            console.log('âœ… Modal updated with actual data');
         } else {
-            console.warn('⚠️ No hiring readiness data available - showing loading state');
+            console.warn('âš ï¸ No hiring readiness data available - showing loading state');
             // Show loading or placeholder state
             document.getElementById('modalCurrentScore').textContent = '...';
             document.getElementById('modalCurrentScore2').textContent = '...';
@@ -4020,6 +3200,209 @@
         if (score >= 50) return 'Medium';
         return 'Low';
     }
+
+    // ===== LIVE MARKET PULSE FUNCTIONS =====
+    let salaryHistogramChart = null;
+
+    async function fetchLiveMarketData(role) {
+        try {
+            const response = await fetch(`/analysis/api/live-market-data?role=${encodeURIComponent(role)}`);
+            const result = await response.json();
+
+            if (result.success) {
+                renderLiveMarketPulse(result.data);
+            } else {
+                console.error('Live market data error:', result.error);
+            }
+        } catch (error) {
+            console.error('Failed to fetch live market data:', error);
+        }
+    }
+
+    function renderLiveMarketPulse(data) {
+        const section = document.getElementById('liveMarketSection');
+        section.style.display = 'block';
+
+        // Source badge
+        const sourceMap = {
+            'adzuna_live': 'Adzuna Live API',
+            'market_intelligence': 'Market Intelligence'
+        };
+        document.getElementById('liveSource').textContent = 'Source: ' + (sourceMap[data.source] || data.source);
+
+        // Last updated
+        const updated = new Date(data.last_updated);
+        const now = new Date();
+        const diffMin = Math.round((now - updated) / 60000);
+        document.getElementById('liveUpdated').textContent = diffMin < 2 ? 'Updated just now'
+            : diffMin < 60 ? `Updated ${diffMin}m ago`
+            : `Updated ${Math.round(diffMin / 60)}h ago`;
+
+        // KPI Cards
+        document.getElementById('liveJobCount').textContent = data.job_count.toLocaleString('en-IN');
+        
+        const avgLakhs = (data.salary.average / 100000).toFixed(1);
+        document.getElementById('liveAvgSalary').textContent = 'â‚¹' + avgLakhs + ' L';
+        document.getElementById('liveDemandLevel').textContent = data.demand_level;
+
+        const trendArrow = data.demand_trend.direction === 'up' ? 'â†‘' : 'â†’';
+        document.getElementById('liveGrowthRate').textContent = trendArrow + ' ' + data.growth_rate + '%';
+
+        // Salary Range Bar
+        const minLakhs = (data.salary.min / 100000).toFixed(1);
+        const maxLakhs = (data.salary.max / 100000).toFixed(1);
+        document.getElementById('liveMinSalary').textContent = 'â‚¹' + minLakhs + ' L';
+        document.getElementById('liveMaxSalary').textContent = 'â‚¹' + maxLakhs + ' L';
+
+        // Position the average marker
+        const range = data.salary.max - data.salary.min;
+        const avgPos = range > 0 ? ((data.salary.average - data.salary.min) / range) * 100 : 50;
+        const marker = document.getElementById('liveRangeMarker');
+        marker.style.left = avgPos + '%';
+
+        // Seasonal badge
+        const seasonal = data.demand_trend.seasonal_status;
+        const seasonalEl = document.getElementById('liveSeasonal');
+        seasonalEl.textContent = seasonal;
+        seasonalEl.className = 'range-seasonal ' +
+            (seasonal === 'Peak Hiring' ? 'peak' : seasonal === 'Slow Period' ? 'slow' : 'moderate');
+
+        // Salary Distribution Chart
+        renderSalaryHistogram(data.salary_histogram);
+
+        // Top Companies
+        renderLiveCompanies(data.top_companies);
+
+        // Hot Skills
+        renderHotSkills(data.hot_skills || []);
+
+        // Top Locations
+        renderLiveLocations(data.top_locations);
+    }
+
+    function renderSalaryHistogram(histogram) {
+        if (!histogram || histogram.length === 0) return;
+
+        const ctx = document.getElementById('salaryHistogramChart');
+        if (!ctx) return;
+
+        if (salaryHistogramChart) {
+            salaryHistogramChart.destroy();
+        }
+
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const textColor = isDark ? '#e5e7eb' : '#6b7280';
+        const gridColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)';
+
+        salaryHistogramChart = new Chart(ctx.getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: histogram.map(h => h.range),
+                datasets: [{
+                    label: '% of Professionals',
+                    data: histogram.map(h => h.percentage),
+                    backgroundColor: histogram.map((_, i) => {
+                        const colors = [
+                            'rgba(102,126,234,0.3)', 'rgba(102,126,234,0.4)',
+                            'rgba(102,126,234,0.55)', 'rgba(102,126,234,0.75)',
+                            'rgba(118,75,162,0.7)', 'rgba(118,75,162,0.5)',
+                            'rgba(118,75,162,0.35)', 'rgba(118,75,162,0.2)'
+                        ];
+                        return colors[i] || 'rgba(102,126,234,0.4)';
+                    }),
+                    borderRadius: 6,
+                    borderSkipped: false
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => ctx.parsed.y + '% of professionals'
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: textColor, font: { size: 10 }, maxRotation: 45 }
+                    },
+                    y: {
+                        grid: { color: gridColor },
+                        ticks: { color: textColor, callback: v => v + '%' },
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    }
+
+    function renderLiveCompanies(companies) {
+        const container = document.getElementById('liveTopCompanies');
+        if (!container || !companies || companies.length === 0) return;
+
+        container.innerHTML = companies.map((c, i) => `
+            <div class="company-item">
+                <span class="company-name">
+                    <span class="company-rank">${i + 1}</span>
+                    ${escapeHtml(c.name)}
+                </span>
+                <span class="company-openings">${c.openings} openings</span>
+            </div>
+        `).join('');
+    }
+
+    function renderHotSkills(skills) {
+        const container = document.getElementById('liveHotSkills');
+        if (!container) return;
+
+        if (skills.length === 0) {
+            container.innerHTML = '<span class="text-muted">No skill data available</span>';
+            return;
+        }
+
+        const icons = ['fa-fire', 'fa-bolt', 'fa-star', 'fa-gem', 'fa-rocket',
+                        'fa-code', 'fa-database', 'fa-cloud'];
+        container.innerHTML = skills.map((s, i) => `
+            <span class="hot-skill-tag">
+                <i class="fas ${icons[i % icons.length]}"></i>
+                ${escapeHtml(s)}
+            </span>
+        `).join('');
+    }
+
+    function renderLiveLocations(locations) {
+        const container = document.getElementById('liveTopLocations');
+        if (!container || !locations || locations.length === 0) return;
+
+        const maxCount = Math.max(...locations.map(l => l.count));
+        container.innerHTML = locations.map(l => {
+            const pct = maxCount > 0 ? Math.round((l.count / maxCount) * 100) : 0;
+            return `
+                <div class="location-item">
+                    <div class="location-bar-wrap">
+                        <div class="location-bar-label">
+                            <span class="loc-name">${escapeHtml(l.name)}</span>
+                            <span class="loc-count">${l.count.toLocaleString('en-IN')} jobs</span>
+                        </div>
+                        <div class="location-bar-track">
+                            <div class="location-bar-fill" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+    }
+    // ===== END LIVE MARKET PULSE =====
 
     function switchModalTab(tabName) {
         // Hide all tab contents
@@ -4145,7 +3528,7 @@
                                     <strong>Total Skills Score:</strong> <span id="skillsTotalCalc">42 + 0 = 42%</span>
                                 </div>
                                 <div class="breakdown-contribution">
-                                    <strong>Contribution to Overall:</strong> <span id="skillsContribution">42% × 40% = 16.8 points</span>
+                                    <strong>Contribution to Overall:</strong> <span id="skillsContribution">42% Ã— 40% = 16.8 points</span>
                                 </div>
                             </div>
                         </div>
@@ -4192,7 +3575,7 @@
                                     <strong>Total ATS Score:</strong> <span id="atsTotalCalc">18 + 19 + 10 + 9 + 4 = 60%</span>
                                 </div>
                                 <div class="breakdown-contribution">
-                                    <strong>Contribution to Overall:</strong> <span id="atsContribution">60% × 25% = 15 points</span>
+                                    <strong>Contribution to Overall:</strong> <span id="atsContribution">60% Ã— 25% = 15 points</span>
                                 </div>
                             </div>
                         </div>
@@ -4225,7 +3608,7 @@
                                     <strong>Total Experience Score:</strong> <span id="experienceTotalCalc">20 + 10 + 15 = 45%</span>
                                 </div>
                                 <div class="breakdown-contribution">
-                                    <strong>Contribution to Overall:</strong> <span id="experienceContribution">45% × 20% = 9 points</span>
+                                    <strong>Contribution to Overall:</strong> <span id="experienceContribution">45% Ã— 20% = 9 points</span>
                                 </div>
                             </div>
                         </div>
@@ -4265,13 +3648,13 @@
                                     <strong>Total Completeness Score:</strong> <span id="completenessTotalCalc">10 + 20 + 10 + 15 = 55%</span>
                                 </div>
                                 <div class="breakdown-contribution">
-                                    <strong>Contribution to Overall:</strong> <span id="completenessContribution">55% × 15% = 8.25 points</span>
+                                    <strong>Contribution to Overall:</strong> <span id="completenessContribution">55% Ã— 15% = 8.25 points</span>
                                 </div>
                             </div>
                         </div>
 
                         <div class="formula-simple">
-                            <strong>Your Score = </strong> (Skills × 40%) + (ATS × 25%) + (Experience × 20%) + (Completeness × 15%)
+                            <strong>Your Score = </strong> (Skills Ã— 40%) + (ATS Ã— 25%) + (Experience Ã— 20%) + (Completeness Ã— 15%)
                             <div class="final-calculation">
                                 = (<span id="skillsCalcFinal">16.8</span> + <span id="atsCalcFinal">15</span> + <span id="experienceCalcFinal">9</span> + <span id="completenessCalcFinal">8.25</span>) = <strong><span id="totalScoreFinal">49</span>%</strong>
                             </div>
@@ -4341,7 +3724,7 @@
                                         <span class="logic-then">THEN +8 points available</span>
                                     </div>
                                     <div class="improvement-result">
-                                        <span class="result-badge success">✓ Can Improve: +8 points</span>
+                                        <span class="result-badge success">âœ“ Can Improve: +8 points</span>
                                     </div>
                                 </div>
 
@@ -4355,7 +3738,7 @@
                                         <span class="logic-then">THEN +6 points available</span>
                                     </div>
                                     <div class="improvement-result">
-                                        <span class="result-badge success">✓ Can Improve: +6 points</span>
+                                        <span class="result-badge success">âœ“ Can Improve: +6 points</span>
                                     </div>
                                 </div>
 
@@ -4369,7 +3752,7 @@
                                         <span class="logic-then">THEN +5 points available</span>
                                     </div>
                                     <div class="improvement-result">
-                                        <span class="result-badge success">✓ Can Improve: +5 points</span>
+                                        <span class="result-badge success">âœ“ Can Improve: +5 points</span>
                                     </div>
                                 </div>
 
@@ -4383,7 +3766,7 @@
                                         <span class="logic-then">THEN +4 points available</span>
                                     </div>
                                     <div class="improvement-result">
-                                        <span class="result-badge success">✓ Can Improve: +4 points</span>
+                                        <span class="result-badge success">âœ“ Can Improve: +4 points</span>
                                     </div>
                                 </div>
 
@@ -4407,7 +3790,7 @@
                                     </ul>
                                     <div class="safety-calc">
                                         <strong>Realistic Improvement:</strong>
-                                        <span><span id="maxAllowedImprovement2">23</span> × ~85% ≈ <span id="modalImprovementGain4">14</span> points</span>
+                                        <span><span id="maxAllowedImprovement2">23</span> Ã— ~85% â‰ˆ <span id="modalImprovementGain4">14</span> points</span>
                                     </div>
                                 </div>
 
@@ -4501,7 +3884,7 @@
                         </div>
                         <div class="your-position">
                             <strong>Your Position:</strong> 
-                            <span id="modalCurrentCompetitiveness">Medium</span> → 
+                            <span id="modalCurrentCompetitiveness">Medium</span> â†’ 
                             <span id="modalProjectedCompetitiveness">High</span> (after improvements)
                         </div>
                     </div>
@@ -4549,7 +3932,7 @@
                         </div>
                         <div class="calculation-example">
                             <strong>Example:</strong> If you have 3/5 core skills and 2/7 secondary skills:
-                            <br>Score = (3/5 × 70) + (2/7 × 30) = 42 + 8.6 = 50.6/100
+                            <br>Score = (3/5 Ã— 70) + (2/7 Ã— 30) = 42 + 8.6 = 50.6/100
                         </div>
                     </div>
 
@@ -4648,11 +4031,11 @@
                             <div class="action-steps">
                                 <h5>Quick Fixes:</h5>
                                 <ul>
-                                    <li>✅ Add role-specific keywords throughout your CV</li>
-                                    <li>✅ Quantify achievements with numbers (e.g., "Improved performance by 40%")</li>
-                                    <li>✅ Use action verbs (developed, implemented, optimized, led)</li>
-                                    <li>✅ Ensure clear section headings (Experience, Skills, Education)</li>
-                                    <li>✅ Add 5-10 bullet points describing your work</li>
+                                    <li>âœ… Add role-specific keywords throughout your CV</li>
+                                    <li>âœ… Quantify achievements with numbers (e.g., "Improved performance by 40%")</li>
+                                    <li>âœ… Use action verbs (developed, implemented, optimized, led)</li>
+                                    <li>âœ… Ensure clear section headings (Experience, Skills, Education)</li>
+                                    <li>âœ… Add 5-10 bullet points describing your work</li>
                                 </ul>
                             </div>
                         </div>
@@ -4669,11 +4052,11 @@
                             <div class="action-steps">
                                 <h5>Project Strategy:</h5>
                                 <ul>
-                                    <li>🚀 Build 2-3 projects using your target role skills</li>
-                                    <li>📊 Include quantified results (users, performance, scale)</li>
-                                    <li>🔗 Host projects on GitHub with good documentation</li>
-                                    <li>💼 Add projects to your CV with technical details</li>
-                                    <li>🏆 Highlight achievements and problem-solving</li>
+                                    <li>ðŸš€ Build 2-3 projects using your target role skills</li>
+                                    <li>ðŸ“Š Include quantified results (users, performance, scale)</li>
+                                    <li>ðŸ”— Host projects on GitHub with good documentation</li>
+                                    <li>ðŸ’¼ Add projects to your CV with technical details</li>
+                                    <li>ðŸ† Highlight achievements and problem-solving</li>
                                 </ul>
                             </div>
                         </div>
@@ -4690,10 +4073,10 @@
                             <div class="action-steps">
                                 <h5>Experience Optimization:</h5>
                                 <ul>
-                                    <li>📝 Rewrite job descriptions to highlight relevant skills</li>
-                                    <li>🎯 Use role-specific keywords in experience descriptions</li>
-                                    <li>📈 Quantify your impact and achievements</li>
-                                    <li>🔄 Reframe responsibilities to match target role</li>
+                                    <li>ðŸ“ Rewrite job descriptions to highlight relevant skills</li>
+                                    <li>ðŸŽ¯ Use role-specific keywords in experience descriptions</li>
+                                    <li>ðŸ“ˆ Quantify your impact and achievements</li>
+                                    <li>ðŸ”„ Reframe responsibilities to match target role</li>
                                 </ul>
                             </div>
                         </div>
@@ -4703,10 +4086,10 @@
                         <h4><i class="fas fa-exclamation-triangle"></i> What You Cannot Improve Quickly</h4>
                         <div class="warning-box">
                             <ul>
-                                <li>❌ <strong>Years of Experience</strong>: Takes time, cannot be faked</li>
-                                <li>❌ <strong>Deep Expertise</strong>: Requires months/years of practice</li>
-                                <li>❌ <strong>Industry Knowledge</strong>: Comes with real-world experience</li>
-                                <li>❌ <strong>Leadership Experience</strong>: Needs actual management roles</li>
+                                <li>âŒ <strong>Years of Experience</strong>: Takes time, cannot be faked</li>
+                                <li>âŒ <strong>Deep Expertise</strong>: Requires months/years of practice</li>
+                                <li>âŒ <strong>Industry Knowledge</strong>: Comes with real-world experience</li>
+                                <li>âŒ <strong>Leadership Experience</strong>: Needs actual management roles</li>
                             </ul>
                             <p class="warning-note">
                                 <i class="fas fa-lightbulb"></i> 
@@ -4735,13 +4118,13 @@
                                 <h4><i class="fas fa-tachometer-alt"></i> Quick Wins (ATS Optimization)</h4>
                                 <div class="timeline-impact">Expected Gain: +6-8 points</div>
                                 <ul>
-                                    <li>✅ Add role-specific keywords to your CV</li>
-                                    <li>✅ Quantify existing achievements with numbers</li>
-                                    <li>✅ Improve CV formatting and structure</li>
-                                    <li>✅ Add action verbs to job descriptions</li>
+                                    <li>âœ… Add role-specific keywords to your CV</li>
+                                    <li>âœ… Quantify existing achievements with numbers</li>
+                                    <li>âœ… Improve CV formatting and structure</li>
+                                    <li>âœ… Add action verbs to job descriptions</li>
                                 </ul>
                                 <div class="timeline-result">
-                                    <strong>Result:</strong> 58% → 64-66% (Medium to Medium+)
+                                    <strong>Result:</strong> 58% â†’ 64-66% (Medium to Medium+)
                                 </div>
                             </div>
                         </div>
@@ -4752,13 +4135,13 @@
                                 <h4><i class="fas fa-code"></i> Core Skill Development</h4>
                                 <div class="timeline-impact">Expected Gain: +8-14 points</div>
                                 <ul>
-                                    <li>🎯 Focus on 1-2 missing core skills</li>
-                                    <li>📚 Take online courses (Coursera, Udemy)</li>
-                                    <li>💻 Practice with coding challenges</li>
-                                    <li>🔨 Build 1-2 small projects</li>
+                                    <li>ðŸŽ¯ Focus on 1-2 missing core skills</li>
+                                    <li>ðŸ“š Take online courses (Coursera, Udemy)</li>
+                                    <li>ðŸ’» Practice with coding challenges</li>
+                                    <li>ðŸ”¨ Build 1-2 small projects</li>
                                 </ul>
                                 <div class="timeline-result">
-                                    <strong>Result:</strong> 66% → 72-80% (Medium+ to High)
+                                    <strong>Result:</strong> 66% â†’ 72-80% (Medium+ to High)
                                 </div>
                             </div>
                         </div>
@@ -4769,13 +4152,13 @@
                                 <h4><i class="fas fa-project-diagram"></i> Portfolio Development</h4>
                                 <div class="timeline-impact">Expected Gain: +4-6 points</div>
                                 <ul>
-                                    <li>🚀 Build 2-3 comprehensive projects</li>
-                                    <li>📊 Include quantified results and metrics</li>
-                                    <li>🔗 Host projects on GitHub with documentation</li>
-                                    <li>💼 Add projects to CV with technical details</li>
+                                    <li>ðŸš€ Build 2-3 comprehensive projects</li>
+                                    <li>ðŸ“Š Include quantified results and metrics</li>
+                                    <li>ðŸ”— Host projects on GitHub with documentation</li>
+                                    <li>ðŸ’¼ Add projects to CV with technical details</li>
                                 </ul>
                                 <div class="timeline-result">
-                                    <strong>Result:</strong> 80% → 84-86% (High to Very High)
+                                    <strong>Result:</strong> 80% â†’ 84-86% (High to Very High)
                                 </div>
                             </div>
                         </div>
@@ -4786,10 +4169,10 @@
                                 <h4><i class="fas fa-polish"></i> Polish & Optimization</h4>
                                 <div class="timeline-impact">Expected Gain: +2-4 points</div>
                                 <ul>
-                                    <li>🎨 Refine project presentations</li>
-                                    <li>📝 Optimize CV based on job applications</li>
-                                    <li>🔄 Get feedback and iterate</li>
-                                    <li>🎯 Apply to target roles</li>
+                                    <li>ðŸŽ¨ Refine project presentations</li>
+                                    <li>ðŸ“ Optimize CV based on job applications</li>
+                                    <li>ðŸ”„ Get feedback and iterate</li>
+                                    <li>ðŸŽ¯ Apply to target roles</li>
                                 </ul>
                                 <div class="timeline-result">
                                     <strong>Final Result:</strong> 86-90% (Very High - Ready for top companies!)
