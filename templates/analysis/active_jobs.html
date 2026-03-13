@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block title %}Job Finder - SkillMatrix Platform{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <div class="welcome-section">
+            <h1 class="welcome-title">Live Job Finder</h1>
+            <p class="welcome-subtitle">Search active openings by role and location</p>
+            <div class="hero-divider"></div>
+        </div>
+    </div>
+
+    <div class="compliance-section">
+        <div class="card compliance-card">
+            <div class="card-header">
+                <div class="card-header-content">
+                    <div class="card-icon">
+                        <i class="fas fa-briefcase"></i>
+                    </div>
+                    <div>
+                        <h3 class="card-title">Find Active Jobs</h3>
+                        <p class="card-subtitle">Powered by live jobs APIs with automatic fallback</p>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label">Role</label>
+                        <input id="jobTitle" class="form-control" value="Data Engineer" placeholder="Role title">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Location</label>
+                        <input id="jobLocation" class="form-control" value="United States" placeholder="Location">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Limit</label>
+                        <input id="jobLimit" class="form-control" type="number" min="1" max="25" value="10">
+                    </div>
+                    <div class="col-md-2 d-grid">
+                        <button id="jobSearchBtn" class="btn btn-primary" onclick="searchJobs()">
+                            <i class="fas fa-search"></i> Search
+                        </button>
+                    </div>
+                </div>
+
+                <div id="jobMeta" class="mt-3 text-muted small d-none"></div>
+                <div id="companyRankings" class="mt-3"></div>
+                <div id="jobResults" class="mt-3"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function escapeHtml(value) {
+    if (value === null || value === undefined) return '';
+    return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+}
+
+async function searchJobs() {
+    const btn = document.getElementById('jobSearchBtn');
+    const title = (document.getElementById('jobTitle').value || '').trim();
+    const location = (document.getElementById('jobLocation').value || 'United States').trim();
+    const limit = parseInt(document.getElementById('jobLimit').value || '10', 10);
+    const resultsEl = document.getElementById('jobResults');
+    const metaEl = document.getElementById('jobMeta');
+    const rankEl = document.getElementById('companyRankings');
+
+    if (!title) {
+        showAlert('Please enter a role title.', 'warning');
+        return;
+    }
+
+    btn.disabled = true;
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Searching...';
+    resultsEl.innerHTML = '';
+    rankEl.innerHTML = '';
+    metaEl.classList.add('d-none');
+
+    try {
+        const url = `/analysis/api/active-jobs?title=${encodeURIComponent(title)}&location=${encodeURIComponent(location)}&limit=${encodeURIComponent(limit)}`;
+        const response = await fetch(url);
+        const result = await response.json();
+
+        if (!result.success) {
+            showAlert(result.error || 'Failed to fetch jobs.', 'danger');
+            return;
+        }
+
+        const data = result.data || {};
+        const jobs = Array.isArray(data.jobs) ? data.jobs : [];
+        const rankings = Array.isArray(data.company_rankings) ? data.company_rankings : [];
+
+        metaEl.textContent = `Source: ${data.source || 'active_jobs_api'} • Jobs: ${jobs.length} • CV Skills: ${data.user_skills_count || 0}`;
+        metaEl.classList.remove('d-none');
+
+        if (rankings.length > 0) {
+            let rankHtml = '<div class="card"><div class="card-body"><h5 class="mb-3">Company Opportunity Rankings</h5><div class="row g-3">';
+            rankings.slice(0, 6).forEach(item => {
+                const fitClass = item.fit_score >= 75 ? 'success' : item.fit_score >= 50 ? 'warning' : 'danger';
+                const skills = (item.matched_skills || []).map(s => `<span class="badge bg-light text-dark border me-1 mb-1">${escapeHtml(s)}</span>`).join('');
+                const roles = (item.sample_roles || []).slice(0, 3).map(r => `<li>${escapeHtml(r)}</li>`).join('');
+                rankHtml += `
+                <div class="col-lg-6">
+                    <div class="border rounded p-3 h-100">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <h6 class="mb-1">${escapeHtml(item.company_name || 'Unknown Company')}</h6>
+                                <div class="small text-muted">Openings: ${item.openings || 0}</div>
+                            </div>
+                            <span class="badge bg-${fitClass}">${item.fit_score || 0}% Fit</span>
+                        </div>
+                        <div class="small fw-semibold mb-1">Matched Skills</div>
+                        <div class="mb-2">${skills || '<span class="small text-muted">No direct overlap</span>'}</div>
+                        <div class="small fw-semibold mb-1">Sample Roles</div>
+                        <ul class="small mb-0">${roles || '<li>No role samples.</li>'}</ul>
+                    </div>
+                </div>`;
+            });
+            rankHtml += '</div></div></div>';
+            rankEl.innerHTML = rankHtml;
+        }
+
+        if (jobs.length === 0) {
+            resultsEl.innerHTML = '<div class="alert alert-info mb-0">No jobs found for this query.</div>';
+            return;
+        }
+
+        let html = '<div class="list-group">';
+        jobs.forEach(job => {
+            const titleText = escapeHtml(job.title || 'Untitled Role');
+            const companyText = escapeHtml(job.company || 'Unknown Company');
+            const locationText = escapeHtml(job.location || 'Location not specified');
+            const postedText = escapeHtml(job.posted || 'Recently');
+            const sourceText = escapeHtml(job.source || data.source || 'Jobs API');
+            const snippetText = escapeHtml(job.snippet || '');
+            const apply = job.apply_url ? `<a class="btn btn-sm btn-outline-primary" href="${escapeHtml(job.apply_url)}" target="_blank" rel="noopener noreferrer">Apply</a>` : '';
+
+            html += `
+            <div class="list-group-item py-3">
+                <div class="d-flex justify-content-between align-items-start gap-3">
+                    <div>
+                        <h6 class="mb-1">${titleText}</h6>
+                        <div class="small text-muted">${companyText} • ${locationText}</div>
+                        <div class="small text-muted mb-2">Posted: ${postedText} • Source: ${sourceText}</div>
+                        ${snippetText ? `<div class="small">${snippetText}</div>` : ''}
+                    </div>
+                    <div>${apply}</div>
+                </div>
+            </div>`;
+        });
+        html += '</div>';
+
+        resultsEl.innerHTML = html;
+    } catch (error) {
+        showAlert('Failed to load jobs. Please try again.', 'danger');
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalText;
+    }
+}
+
+function showAlert(message, type) {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+    alertDiv.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+    alertDiv.innerHTML = `
+    ${message}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+`;
+
+    document.body.appendChild(alertDiv);
+    setTimeout(() => {
+        if (alertDiv.parentNode) alertDiv.remove();
+    }, 5000);
+}
+</script>
+{% endblock %}

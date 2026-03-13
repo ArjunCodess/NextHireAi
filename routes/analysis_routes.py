@@ -565,6 +565,13 @@ def career_growth_analytics():
     """Career Growth Analytics page"""
     return render_template('career_growth/career_growth_analytics.html')
 
+
+@analysis_bp.route('/active-jobs')
+@require_auth
+def active_jobs_page():
+    """Active Jobs Finder page."""
+    return render_template('analysis/active_jobs.html')
+
 @analysis_bp.route('/api/market-roles')
 @require_auth
 def get_market_roles():
@@ -656,9 +663,86 @@ def get_active_jobs():
                 'error': data['error']
             }), 500
 
+        # Blend active jobs with CV skills to rank company opportunity fit
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        cursor.execute('''
+            SELECT pcd.extracted_skills
+            FROM parsed_cv_data pcd
+            JOIN cv_uploads cu ON pcd.cv_upload_id = cu.id
+            WHERE cu.user_id = ? AND cu.is_active = 1
+            ORDER BY pcd.parsed_at DESC
+            LIMIT 1
+        ''', (session['user_id'],))
+        cv_data = cursor.fetchone()
+        conn.close()
+
+        user_skills = []
+        if cv_data and cv_data['extracted_skills']:
+            try:
+                skills_data = json.loads(cv_data['extracted_skills'])
+                if isinstance(skills_data, list):
+                    for skill in skills_data:
+                        if isinstance(skill, dict):
+                            name = (skill.get('skill_name') or '').strip()
+                            if name:
+                                user_skills.append(name)
+                        elif isinstance(skill, str) and skill.strip():
+                            user_skills.append(skill.strip())
+            except Exception:
+                user_skills = []
+
+        company_rankings = []
+        jobs = data.get('jobs', [])
+        if jobs:
+            skill_pool = list({s.lower() for s in user_skills if isinstance(s, str) and s.strip()})
+            company_map = {}
+            for job in jobs:
+                company = job.get('company') or 'Unknown Company'
+                text_blob = f"{job.get('title', '')} {job.get('snippet', '')}".lower()
+                matched = [s for s in skill_pool if s in text_blob]
+
+                if company not in company_map:
+                    company_map[company] = {
+                        'company_name': company,
+                        'openings': 0,
+                        'matched_skills': set(),
+                        'locations': set(),
+                        'sample_roles': []
+                    }
+
+                item = company_map[company]
+                item['openings'] += 1
+                item['matched_skills'].update(matched)
+                if job.get('location'):
+                    item['locations'].add(job['location'])
+                if job.get('title') and len(item['sample_roles']) < 4 and job['title'] not in item['sample_roles']:
+                    item['sample_roles'].append(job['title'])
+
+            total_skills = max(1, len(skill_pool))
+            for _, item in company_map.items():
+                skill_score = (len(item['matched_skills']) / total_skills) * 75
+                openings_score = min(25, item['openings'] * 4)
+                fit_score = int(round(min(95, skill_score + openings_score)))
+
+                company_rankings.append({
+                    'company_name': item['company_name'],
+                    'fit_score': fit_score,
+                    'openings': item['openings'],
+                    'matched_skills': sorted(list(item['matched_skills']))[:10],
+                    'locations': sorted(list(item['locations']))[:4],
+                    'sample_roles': item['sample_roles']
+                })
+
+            company_rankings.sort(key=lambda x: (x['fit_score'], x['openings']), reverse=True)
+
         return jsonify({
             'success': True,
-            'data': data
+            'data': {
+                **data,
+                'user_skills_count': len(user_skills),
+                'company_rankings': company_rankings[:10]
+            }
         })
     except Exception as e:
         return jsonify({

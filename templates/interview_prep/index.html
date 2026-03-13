@@ -1,0 +1,695 @@
+{% extends "base.html" %}
+
+{% block title %}Interview Prep - SkillMatrix Platform{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <div class="welcome-section">
+            <h1 class="welcome-title">Interview Prep Lab</h1>
+            <p class="welcome-subtitle">Generate a personalized interview strategy and practice kit</p>
+            <div class="hero-divider"></div>
+        </div>
+    </div>
+
+    <div class="compliance-section mb-4">
+        <div class="card compliance-card">
+            <div class="card-header">
+                <div class="card-header-content">
+                    <div class="card-icon"><i class="fas fa-user-graduate"></i></div>
+                    <div>
+                        <h3 class="card-title">Build Interview Prep Kit</h3>
+                        <p class="card-subtitle">Role-specific technical + behavioral preparation in one click</p>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-5">
+                        <label class="form-label">Role</label>
+                        <input id="prepRole" class="form-control" value="Software Engineer">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Level</label>
+                        <select id="prepLevel" class="form-control">
+                            <option>Entry Level</option>
+                            <option selected>Mid-Level</option>
+                            <option>Senior</option>
+                            <option>Lead</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Focus</label>
+                        <select id="prepFocus" class="form-control">
+                            <option selected>General</option>
+                            <option>System Design</option>
+                            <option>DSA</option>
+                            <option>Behavioral</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-grid">
+                        <button id="prepBtn" class="btn btn-primary" onclick="generatePrep()">
+                            <i class="fas fa-bolt"></i> Generate
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="prepResults" class="mb-4"></div>
+
+    <div class="card compliance-card mb-4">
+        <div class="card-header">
+            <div class="card-header-content">
+                <div class="card-icon"><i class="fas fa-robot"></i></div>
+                <div>
+                    <h3 class="card-title">Live Interview Agent</h3>
+                    <p class="card-subtitle">Auto-generated questions, dynamic follow-ups, scoring, and full transcript</p>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label">Target Role</label>
+                    <input id="liveRole" class="form-control" value="Software Engineer">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Level</label>
+                    <select id="liveLevel" class="form-control">
+                        <option>Entry Level</option>
+                        <option selected>Mid-Level</option>
+                        <option>Senior</option>
+                        <option>Lead</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Candidate Name</label>
+                    <input id="candidateName" class="form-control" value="Candidate">
+                </div>
+                <div class="col-md-1">
+                    <label class="form-label">Q</label>
+                    <input id="maxQuestions" class="form-control" type="number" min="3" max="10" value="6">
+                </div>
+                <div class="col-md-2 d-grid">
+                    <button id="startLiveBtn" class="btn btn-success" onclick="startLiveInterview()">
+                        <i class="fas fa-play"></i> Start
+                    </button>
+                </div>
+            </div>
+
+            <div class="mt-3">
+                <label class="form-label">Job Description (Optional)</label>
+                <textarea id="liveJD" class="form-control" rows="3" placeholder="Paste JD for better interview personalization"></textarea>
+            </div>
+
+            <div id="livePanel" class="mt-4" style="display:none;">
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <div class="small text-muted mb-1">Current Question</div>
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <h5 id="currentQuestion" class="mb-0"></h5>
+                            <button class="btn btn-outline-info btn-sm" type="button" onclick="speakCurrentQuestion()">
+                                <i class="fas fa-volume-up"></i> Listen
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Your Answer</label>
+                    <textarea id="answerInput" class="form-control" rows="4" placeholder="Type your answer here"></textarea>
+                    <div class="mt-2 d-flex gap-2">
+                        <button id="voiceBtn" class="btn btn-outline-secondary btn-sm" type="button" onclick="toggleVoiceCapture()">
+                            <i class="fas fa-microphone"></i> Start Voice
+                        </button>
+                        <button id="submitAnswerBtn" class="btn btn-primary btn-sm" type="button" onclick="submitAnswer()">
+                            <i class="fas fa-paper-plane"></i> Submit Answer
+                        </button>
+                        <button id="finishBtn" class="btn btn-warning btn-sm" type="button" onclick="finishInterview()">
+                            <i class="fas fa-flag-checkered"></i> Finish Interview
+                        </button>
+                    </div>
+                </div>
+
+                <div id="lastEvaluation" class="card mb-3" style="display:none;">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
+                            <h6 class="mb-0">AI Evaluation</h6>
+                            <button class="btn btn-outline-info btn-sm" type="button" onclick="speakEvaluationMistakes()">
+                                <i class="fas fa-volume-up"></i> Listen
+                            </button>
+                        </div>
+                        <div id="evalContent"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header"><h5 class="mb-0">Live Transcript</h5></div>
+                <div class="card-body" style="max-height:500px;overflow:auto;" id="transcriptPanel">
+                    <div class="text-muted">Start an interview to see transcript.</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header"><h5 class="mb-0">Final Interview Report</h5></div>
+                <div class="card-body" style="max-height:500px;overflow:auto;" id="reportPanel">
+                    <div class="text-muted">Finish interview to generate report.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function esc(v){return String(v||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+let liveSessionId = null;
+let latestEvaluation = null;
+let isVoiceCapturing = false;
+let recognitionSession = null;
+let recognitionKeepAlive = false;
+let recorderSession = null;
+let recorderStream = null;
+let recorderChunks = [];
+
+function stopSpeaking(){
+    if(window.speechSynthesis){
+        window.speechSynthesis.cancel();
+    }
+}
+
+function speakText(text){
+    if(!window.speechSynthesis){
+        showAlert('Text-to-speech is not supported in this browser.', 'info');
+        return;
+    }
+
+    const safeText = (text || '').trim();
+    if(!safeText){
+        showAlert('Nothing available to read yet.', 'warning');
+        return;
+    }
+
+    stopSpeaking();
+    const utter = new SpeechSynthesisUtterance(safeText);
+    utter.rate = 0.95;
+    utter.pitch = 1;
+    utter.volume = 1;
+    window.speechSynthesis.speak(utter);
+}
+
+function speakCurrentQuestion(){
+    const question = (document.getElementById('currentQuestion').textContent || '').trim();
+    if(!question){
+        showAlert('No question available to read.', 'warning');
+        return;
+    }
+    speakText(`Current interview question: ${question}`);
+}
+
+function speakEvaluationMistakes(){
+    if(!latestEvaluation){
+        showAlert('Submit an answer first to get AI evaluation.', 'warning');
+        return;
+    }
+
+    const competency = latestEvaluation.competency || 'General competency';
+    const feedback = latestEvaluation.feedback || '';
+    const score = latestEvaluation.score;
+    const improvements = Array.isArray(latestEvaluation.improvements) ? latestEvaluation.improvements : [];
+
+    const mistakesLine = improvements.length
+        ? `Key mistakes and improvements: ${improvements.join('. ')}.`
+        : 'No specific mistakes were detected in this answer.';
+
+    const text = `AI evaluation summary. Score ${score} out of 10. Competency: ${competency}. Feedback: ${feedback}. ${mistakesLine}`;
+    speakText(text);
+}
+
+function appendTranscript(question, answer, score){
+    const panel = document.getElementById('transcriptPanel');
+    if(panel.querySelector('.text-muted')) panel.innerHTML = '';
+    const block = document.createElement('div');
+    block.className = 'mb-3 pb-3 border-bottom';
+    block.innerHTML = `
+        <div><strong>Q:</strong> ${esc(question)}</div>
+        <div class="mt-1"><strong>A:</strong> ${esc(answer)}</div>
+        ${score !== null && score !== undefined ? `<div class="small text-muted mt-1">Score: ${esc(score)}/10</div>` : ''}
+    `;
+    panel.prepend(block);
+}
+
+function renderEvaluation(e){
+    const panel = document.getElementById('lastEvaluation');
+    const content = document.getElementById('evalContent');
+    if(!e){
+        latestEvaluation = null;
+        panel.style.display = 'none';
+        return;
+    }
+    latestEvaluation = e;
+    const strengths = Array.isArray(e.strengths) ? e.strengths : [];
+    const improvements = Array.isArray(e.improvements) ? e.improvements : [];
+    content.innerHTML = `
+        <div><strong>Score:</strong> ${esc(e.score)}/10</div>
+        <div class="mt-1"><strong>Competency:</strong> ${esc(e.competency || 'General')}</div>
+        <div class="mt-1"><strong>Feedback:</strong> ${esc(e.feedback || '')}</div>
+        <div class="mt-2"><strong>Strengths:</strong><ul class="mb-1">${strengths.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>
+        <div><strong>Improvements:</strong><ul class="mb-0">${improvements.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div>
+    `;
+    panel.style.display = 'block';
+}
+
+async function startLiveInterview(){
+    const role = (document.getElementById('liveRole').value||'').trim();
+    const level = document.getElementById('liveLevel').value;
+    const candidate_name = (document.getElementById('candidateName').value||'Candidate').trim();
+    const job_description = (document.getElementById('liveJD').value||'').trim();
+    const max_questions = parseInt(document.getElementById('maxQuestions').value || '6', 10);
+
+    if(!role){ showAlert('Target role is required.', 'warning'); return; }
+
+    const btn = document.getElementById('startLiveBtn');
+    btn.disabled = true;
+    const original = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Starting...';
+
+    try {
+        const res = await fetch('/interview-prep/live/start', {
+            method: 'POST',
+            headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({role, level, candidate_name, job_description, max_questions})
+        });
+        const result = await res.json();
+        if(!result.success){ showAlert(result.error || 'Failed to start interview.', 'danger'); return; }
+
+        liveSessionId = result.session_id;
+        document.getElementById('livePanel').style.display = '';
+        document.getElementById('currentQuestion').textContent = result.current_question || 'No question generated.';
+        document.getElementById('answerInput').value = '';
+        document.getElementById('transcriptPanel').innerHTML = '<div class="text-muted">Interview started. Answer the first question.</div>';
+        document.getElementById('reportPanel').innerHTML = '<div class="text-muted">Interview in progress. Report will appear after completion.</div>';
+        renderEvaluation(null);
+        showAlert(result.opening || 'Interview started.', 'success');
+    } catch(e){
+        showAlert('Unable to start interview.', 'danger');
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = original;
+    }
+}
+
+async function submitAnswer(){
+    if(!liveSessionId){ showAlert('Start an interview session first.', 'warning'); return; }
+
+    const question = document.getElementById('currentQuestion').textContent || '';
+    const answer = (document.getElementById('answerInput').value || '').trim();
+    if(!answer){ showAlert('Answer cannot be empty.', 'warning'); return; }
+
+    const btn = document.getElementById('submitAnswerBtn');
+    btn.disabled = true;
+    const original = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Evaluating...';
+
+    try {
+        const res = await fetch('/interview-prep/live/answer', {
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({session_id: liveSessionId, answer})
+        });
+        const result = await res.json();
+        if(!result.success){ showAlert(result.error || 'Failed to process answer.', 'danger'); return; }
+
+        renderEvaluation(result.evaluation || null);
+        appendTranscript(question, answer, result.evaluation ? result.evaluation.score : null);
+        document.getElementById('answerInput').value = '';
+
+        if(result.is_complete){
+            document.getElementById('currentQuestion').textContent = 'Interview complete. Click Finish Interview for final report.';
+            showAlert('Interview questions completed. Generate final report now.', 'info');
+            return;
+        }
+
+        document.getElementById('currentQuestion').textContent = result.next_question || 'No next question generated.';
+    } catch(e){
+        showAlert('Failed to submit answer.', 'danger');
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = original;
+    }
+}
+
+async function finishInterview(){
+    if(!liveSessionId){ showAlert('Start an interview session first.', 'warning'); return; }
+
+    const btn = document.getElementById('finishBtn');
+    btn.disabled = true;
+    const original = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Building Report...';
+
+    try {
+        const res = await fetch('/interview-prep/live/finish', {
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({session_id: liveSessionId})
+        });
+        const result = await res.json();
+        if(!result.success){ showAlert(result.error || 'Failed to finish interview.', 'danger'); return; }
+
+        const r = result.report || {};
+        const cs = r.category_scores || {};
+        const strengths = Array.isArray(r.key_strengths) ? r.key_strengths : [];
+        const improvements = Array.isArray(r.improvement_areas) ? r.improvement_areas : [];
+        const nextSteps = Array.isArray(r.next_steps) ? r.next_steps : [];
+
+        document.getElementById('reportPanel').innerHTML = `
+            <div class="mb-2"><strong>Overall Score:</strong> ${esc(r.overall_score || 0)}/100</div>
+            <div class="mb-2"><strong>Recommendation:</strong> ${esc(r.hiring_recommendation || 'N/A')}</div>
+            <div class="mb-3"><strong>Summary:</strong><br>${esc(r.summary || '')}</div>
+            <div class="mb-2"><strong>Category Scores</strong></div>
+            <ul>
+                <li>Technical: ${esc(cs.technical || 0)}</li>
+                <li>Problem Solving: ${esc(cs.problem_solving || 0)}</li>
+                <li>Communication: ${esc(cs.communication || 0)}</li>
+                <li>Experience: ${esc(cs.experience || 0)}</li>
+            </ul>
+            <div class="mb-2"><strong>Key Strengths</strong></div>
+            <ul>${strengths.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>
+            <div class="mb-2"><strong>Improvement Areas</strong></div>
+            <ul>${improvements.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>
+            <div class="mb-2"><strong>Next Steps</strong></div>
+            <ul>${nextSteps.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>
+            <hr>
+            <div class="small text-muted"><strong>Full Transcript</strong><br>${esc(result.transcript || '').replace(/\n/g,'<br>')}</div>
+        `;
+
+        showAlert('Interview report generated successfully.', 'success');
+    } catch(e){
+        showAlert('Failed to generate final report.', 'danger');
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = original;
+    }
+}
+
+function updateVoiceButton(){
+    const btn = document.getElementById('voiceBtn');
+    if(!btn) return;
+    if(isVoiceCapturing){
+        btn.classList.remove('btn-outline-secondary');
+        btn.classList.add('btn-outline-danger');
+        btn.innerHTML = '<i class="fas fa-stop"></i> End Capture';
+    } else {
+        btn.classList.remove('btn-outline-danger');
+        btn.classList.add('btn-outline-secondary');
+        btn.innerHTML = '<i class="fas fa-microphone"></i> Start Voice';
+    }
+}
+
+async function toggleVoiceCapture(){
+    if(isVoiceCapturing){
+        await endVoiceCapture(true);
+        return;
+    }
+    await startVoiceCapture();
+}
+
+async function startVoiceCapture(){
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if(SpeechRecognition){
+        try {
+            startSpeechRecognitionSession(SpeechRecognition);
+            return;
+        } catch (e) {
+            // Fall through to recorder-based transcription
+        }
+    }
+
+    await startRecorderSession();
+}
+
+function startSpeechRecognitionSession(SpeechRecognition){
+    recognitionSession = new SpeechRecognition();
+    recognitionKeepAlive = true;
+    isVoiceCapturing = true;
+    updateVoiceButton();
+
+    recognitionSession.lang = 'en-US';
+    recognitionSession.continuous = true;
+    recognitionSession.interimResults = true;
+    recognitionSession.maxAlternatives = 1;
+
+    recognitionSession.onresult = function(event){
+        const input = document.getElementById('answerInput');
+        let finalText = '';
+        for(let i = event.resultIndex; i < event.results.length; i++){
+            const result = event.results[i];
+            if(result.isFinal){
+                finalText += (result[0] && result[0].transcript) ? result[0].transcript + ' ' : '';
+            }
+        }
+        if(finalText.trim()){
+            input.value = (input.value ? input.value + ' ' : '') + finalText.trim();
+        }
+    };
+
+    recognitionSession.onerror = async function(event){
+        const code = event && event.error ? String(event.error) : '';
+        if(!recognitionKeepAlive || code === 'aborted') return;
+
+        if(code === 'not-allowed' || code === 'service-not-allowed'){
+            await endVoiceCapture(false);
+            showAlert('Microphone permission denied. Please allow mic access.', 'warning');
+            return;
+        }
+
+        await endVoiceCapture(false);
+        await startRecorderSession();
+    };
+
+    recognitionSession.onend = function(){
+        // Keep listening through natural pauses unless user pressed End Capture.
+        if(recognitionKeepAlive){
+            setTimeout(() => {
+                if(!recognitionKeepAlive || !recognitionSession) return;
+                try { recognitionSession.start(); } catch (e) {}
+            }, 150);
+            return;
+        }
+        recognitionSession = null;
+    };
+
+    recognitionSession.start();
+    showAlert('Voice capture started. You can pause and continue speaking. Click End Capture when done.', 'info');
+}
+
+async function endVoiceCapture(showDoneMessage){
+    recognitionKeepAlive = false;
+
+    if(recognitionSession){
+        try { recognitionSession.stop(); } catch (e) {}
+        recognitionSession = null;
+    }
+
+    if(recorderSession && recorderSession.state !== 'inactive'){
+        try { recorderSession.stop(); } catch (e) {}
+    }
+
+    if(recorderStream){
+        recorderStream.getTracks().forEach(track => track.stop());
+        recorderStream = null;
+    }
+
+    isVoiceCapturing = false;
+    updateVoiceButton();
+
+    if(showDoneMessage){
+        showAlert('Voice capture ended.', 'info');
+    }
+}
+
+async function startRecorderSession(){
+    if(!navigator.mediaDevices || !window.MediaRecorder){
+        showAlert('Voice capture is not supported in this browser. Use text input.', 'info');
+        return;
+    }
+
+    try {
+        recorderStream = await navigator.mediaDevices.getUserMedia({audio: true});
+        recorderChunks = [];
+        isVoiceCapturing = true;
+        updateVoiceButton();
+
+        const mimeCandidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'];
+        let selectedMime = '';
+        for (const candidate of mimeCandidates) {
+            if (window.MediaRecorder.isTypeSupported && window.MediaRecorder.isTypeSupported(candidate)) {
+                selectedMime = candidate;
+                break;
+            }
+        }
+
+        recorderSession = selectedMime
+            ? new MediaRecorder(recorderStream, { mimeType: selectedMime })
+            : new MediaRecorder(recorderStream);
+
+        recorderSession.ondataavailable = (event) => {
+            if(event.data && event.data.size > 0){
+                recorderChunks.push(event.data);
+            }
+        };
+
+        recorderSession.onstop = async () => {
+            try {
+                if(recorderStream){
+                    recorderStream.getTracks().forEach(track => track.stop());
+                    recorderStream = null;
+                }
+
+                const blobType = selectedMime || (recorderChunks[0] && recorderChunks[0].type) || 'audio/webm';
+                const blob = new Blob(recorderChunks, {type: blobType});
+                recorderChunks = [];
+
+                isVoiceCapturing = false;
+                updateVoiceButton();
+
+                if(!blob.size){
+                    showAlert('No audio captured. Please retry.', 'warning');
+                    return;
+                }
+
+                const extension = blobType.includes('mp4') ? 'mp4' : 'webm';
+                const form = new FormData();
+                form.append('audio', blob, `answer.${extension}`);
+
+                const res = await fetch('/interview-prep/live/transcribe', {
+                    method: 'POST',
+                    body: form
+                });
+
+                let result = null;
+                try {
+                    result = await res.json();
+                } catch (e) {
+                    showAlert('Transcription endpoint returned invalid response.', 'warning');
+                    return;
+                }
+
+                if(!res.ok || !result.success){
+                    showAlert(result.error || 'Transcription failed.', 'warning');
+                    return;
+                }
+
+                const transcript = (result.transcript || '').trim();
+                if(!transcript){
+                    showAlert('No speech detected. Try again.', 'warning');
+                    return;
+                }
+
+                const input = document.getElementById('answerInput');
+                input.value = (input.value ? input.value + ' ' : '') + transcript;
+                showAlert('Transcription added to answer box.', 'success');
+            } catch(e){
+                showAlert('Audio transcription failed. Ensure Deepgram key and mic permissions are valid.', 'warning');
+            } finally {
+                recorderSession = null;
+            }
+        };
+
+        recorderSession.start();
+        showAlert('Voice capture started. Click End Capture when you finish speaking.', 'info');
+    } catch(e){
+        isVoiceCapturing = false;
+        updateVoiceButton();
+        showAlert('Could not access microphone. Check browser microphone permissions.', 'warning');
+    }
+}
+
+async function generatePrep(){
+    const role = (document.getElementById('prepRole').value||'').trim();
+    const level = document.getElementById('prepLevel').value;
+    const focus = document.getElementById('prepFocus').value;
+    const btn = document.getElementById('prepBtn');
+    const results = document.getElementById('prepResults');
+
+    if(!role){showAlert('Role is required.','warning'); return;}
+
+    btn.disabled = true;
+    const original = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating...';
+
+    try {
+        const response = await fetch('/interview-prep/generate', {
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({role, level, focus})
+        });
+        const result = await response.json();
+        if(!result.success){showAlert(result.error || 'Failed to generate prep kit.','danger'); return;}
+
+        const d = result.data || {};
+        const qsets = Array.isArray(d.question_sets) ? d.question_sets : [];
+        const topics = Array.isArray(d.must_revise_topics) ? d.must_revise_topics : [];
+        const rounds = Array.isArray(d.mock_round_plan) ? d.mock_round_plan : [];
+        const checklist = Array.isArray(d.final_day_checklist) ? d.final_day_checklist : [];
+
+        let html = `
+        <div class="card mb-3"><div class="card-body">
+            <h4 class="mb-2">Prep Strategy Summary</h4>
+            <p class="mb-0">${esc(d.summary)}</p>
+        </div></div>`;
+
+        if(qsets.length){
+            html += '<div class="row g-3">';
+            qsets.forEach(s=>{
+                const questions = Array.isArray(s.questions)?s.questions:[];
+                let inner = '';
+                questions.forEach(q=>{
+                    inner += `<div class="mb-3"><div class="fw-semibold">${esc(q.question)}</div><div class="small text-muted">Checks: ${esc(q.what_interviewer_checks)}</div><div class="small">Outline: ${esc(q.sample_outline)}</div></div>`;
+                });
+                html += `<div class="col-lg-6"><div class="card h-100"><div class="card-body"><h5>${esc(s.category)}</h5>${inner}</div></div></div>`;
+            });
+            html += '</div>';
+        }
+
+        if(topics.length){
+            html += `<div class="card mt-3"><div class="card-body"><h5>Must-Revise Topics</h5><ul class="mb-0">${topics.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div></div>`;
+        }
+
+        if(rounds.length){
+            html += `<div class="card mt-3"><div class="card-body"><h5>Mock Round Plan</h5><ul class="mb-0">${rounds.map(r=>`<li><strong>${esc(r.round)}</strong> (${esc(r.duration_minutes)} min): ${esc(r.goal)}</li>`).join('')}</ul></div></div>`;
+        }
+
+        if(checklist.length){
+            html += `<div class="card mt-3"><div class="card-body"><h5>Final Day Checklist</h5><ul class="mb-0">${checklist.map(c=>`<li>${esc(c)}</li>`).join('')}</ul></div></div>`;
+        }
+
+        results.innerHTML = html;
+        results.scrollIntoView({behavior:'smooth', block:'start'});
+    } catch(e){
+        showAlert('Failed to generate prep kit.','danger');
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = original;
+    }
+}
+
+function showAlert(message, type){
+    const d = document.createElement('div');
+    d.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+    d.style.cssText = 'top:20px;right:20px;z-index:9999;min-width:300px;';
+    d.innerHTML = `${message}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+    document.body.appendChild(d);
+    setTimeout(()=>{if(d.parentNode)d.remove();},5000);
+}
+</script>
+{% endblock %}

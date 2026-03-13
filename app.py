@@ -18,7 +18,7 @@ from routes.cv_routes import cv_bp
 from routes.analysis_routes import analysis_bp
 from routes.dashboard_routes import dashboard_bp
 from routes.roadmap_routes import roadmap_bp
-from routes.company_match_routes import company_match_bp
+from routes.interview_prep_routes import interview_prep_bp
 
 # Import database initialization
 from data.database import init_db
@@ -68,7 +68,7 @@ def create_app():
     app.register_blueprint(cv_bp, url_prefix='/cv')
     app.register_blueprint(analysis_bp, url_prefix='/analysis')
     app.register_blueprint(dashboard_bp, url_prefix='/dashboard')
-    app.register_blueprint(company_match_bp, url_prefix='/company-match')
+    app.register_blueprint(interview_prep_bp, url_prefix='/interview-prep')
     app.register_blueprint(roadmap_bp, url_prefix='/roadmap')
     
     @app.route('/')

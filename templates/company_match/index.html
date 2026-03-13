@@ -1,1007 +1,17 @@
 {% extends "base.html" %}
 
-{% block title %}Company Match - SkillMatrix Platform{% endblock %}
-
-{% block extra_styles %}
-<style>
-    .company-match-container {
-        max-width: 1400px;
-        margin: 0 auto;
-        padding: 2rem;
-    }
-
-    /* Dashboard Header Style */
-    .dashboard-header {
-        margin-bottom: 2rem;
-    }
-
-    .welcome-section {
-        text-align: center;
-        padding: 2rem 0;
-    }
-
-    .welcome-title {
-        font-family: var(--font-family-display);
-        font-size: var(--font-size-5xl);
-        font-weight: 700;
-        background: var(--text-gradient);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
-        margin-bottom: 0.5rem;
-    }
-
-    .welcome-subtitle {
-        font-size: var(--font-size-lg);
-        color: var(--text-secondary);
-        margin-bottom: 1.5rem;
-    }
-
-    .hero-divider {
-        width: 80px;
-        height: 4px;
-        background: var(--primary-gradient);
-        margin: 0 auto;
-        border-radius: var(--radius-full);
-    }
-
-    /* Compliance Section - Dashboard Card Style */
-    .compliance-section {
-        margin-bottom: 2rem;
-    }
-
-    .card {
-        background: var(--surface-primary);
-        border-radius: var(--radius-xl);
-        box-shadow: var(--shadow-md);
-        border: 1px solid var(--border-light);
-        overflow: hidden;
-        transition: var(--transition-base);
-    }
-
-    .card:hover {
-        box-shadow: var(--shadow-lg);
-    }
-
-    .card-header {
-        padding: 2rem;
-        border-bottom: 1px solid var(--border-light);
-    }
-
-    .card-header-content {
-        display: flex;
-        align-items: flex-start;
-        gap: 1.5rem;
-    }
-
-    .card-icon {
-        width: 60px;
-        height: 60px;
-        border-radius: var(--radius-lg);
-        background: var(--primary-gradient);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: white;
-        font-size: 1.75rem;
-        flex-shrink: 0;
-        box-shadow: var(--shadow-colored);
-    }
-
-    .card-title {
-        font-family: var(--font-family-display);
-        font-size: var(--font-size-2xl);
-        font-weight: 700;
-        color: var(--text-primary);
-        margin: 0 0 0.5rem 0;
-    }
-
-    .card-subtitle {
-        font-size: var(--font-size-base);
-        color: var(--text-secondary);
-        margin: 0;
-        line-height: 1.5;
-    }
-
-    .card-body {
-        padding: 2rem;
-    }
-
-    /* Premium Button Styling - Matching Dropdown */
-    .compliance-cta {
-        display: flex;
-        justify-content: center;
-        margin-top: 1.5rem;
-    }
-
-    .btn {
-        height: 48px;
-        padding: 0 32px;
-        font-family: 'Inter', var(--font-family-sans);
-        font-size: 0.9375rem;
-        font-weight: 600;
-        letter-spacing: -0.01em;
-        border-radius: 14px;
-        border: none;
-        cursor: pointer;
-        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-    }
-
-    .btn-primary {
-        background: linear-gradient(135deg, #6C63FF 0%, #4F8CFF 100%);
-        color: #ffffff;
-        box-shadow: 0 6px 18px rgba(108, 99, 255, 0.25);
-    }
-
-    .btn-primary:hover:not(:disabled) {
-        background: linear-gradient(135deg, #5b52ee 0%, #3e7bee 100%);
-        box-shadow: 0 8px 24px rgba(108, 99, 255, 0.35);
-        transform: translateY(-2px);
-    }
-
-    .btn-primary:active:not(:disabled) {
-        transform: translateY(0);
-        box-shadow: 0 4px 12px rgba(108, 99, 255, 0.3);
-    }
-
-    .btn-primary:disabled {
-        background: linear-gradient(135deg, #cbd5e1 0%, #94a3b8 100%);
-        box-shadow: none;
-        cursor: not-allowed;
-        opacity: 0.6;
-    }
-
-    .btn-lg {
-        height: 48px;
-        padding: 0 40px;
-        font-size: 1rem;
-    }
-
-    .btn i {
-        font-size: 1rem;
-    }
-
-    /* Premium Custom Dropdown - AI SaaS Style */
-    .form-group {
-        position: relative;
-        margin-bottom: 1.5rem;
-    }
-
-    .form-group label {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        font-family: 'Inter', var(--font-family-sans);
-        font-weight: 600;
-        font-size: 0.875rem;
-        margin-bottom: 0.75rem;
-        color: #1e293b;
-        letter-spacing: -0.01em;
-    }
-
-    .form-group label::before {
-        content: '🎯';
-        font-size: 1.125rem;
-    }
-
-    /* Custom Select Container */
-    .role-select {
-        width: 100% !important;
-        height: 48px !important;
-        padding: 0 48px 0 16px !important;
-        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
-        font-size: 15px !important;
-        font-weight: 500 !important;
-        color: #1e293b !important;
-        background-color: #ffffff !important;
-        border: 1.5px solid #E2E8F0 !important;
-        border-radius: 14px !important;
-        cursor: pointer !important;
-        -webkit-appearance: none !important;
-        -moz-appearance: none !important;
-        appearance: none !important;
-        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
-        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06) !important;
-        position: relative !important;
-        background-image: url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M5 7.5L10 12.5L15 7.5' stroke='%236C63FF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
-        background-repeat: no-repeat !important;
-        background-position: right 16px center !important;
-        background-size: 20px 20px !important;
-    }
-
-    /* Hover State */
-    .role-select:hover {
-        border-color: #6C63FF !important;
-        box-shadow: 0 8px 24px rgba(108, 99, 255, 0.12) !important;
-        transform: translateY(-1px) !important;
-    }
-
-    /* Focus State */
-    .role-select:focus {
-        outline: none !important;
-        border-color: #6C63FF !important;
-        box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.2), 0 8px 24px rgba(108, 99, 255, 0.12) !important;
-        transform: translateY(-1px) !important;
-    }
-
-    /* Active/Open State */
-    .role-select:active {
-        transform: translateY(0) !important;
-    }
-
-    /* Placeholder/Default Option */
-    .role-select option:first-child {
-        color: #94a3b8 !important;
-    }
-
-    /* Dropdown Options */
-    .role-select option {
-        padding: 12px 16px !important;
-        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
-        font-size: 15px !important;
-        font-weight: 500 !important;
-        color: #1e293b !important;
-        background: #ffffff !important;
-    }
-
-    .role-select option:hover {
-        background: #EEF2FF !important;
-        color: #6C63FF !important;
-    }
-
-    .role-select option:checked {
-        background: linear-gradient(135deg, #6C63FF, #4F8CFF) !important;
-        color: #ffffff !important;
-        font-weight: 600 !important;
-    }
-
-    /* Disabled State */
-    .role-select:disabled {
-        background: #f8fafc !important;
-        border-color: #e2e8f0 !important;
-        color: #94a3b8 !important;
-        cursor: not-allowed !important;
-        box-shadow: none !important;
-    }
-
-    .role-select:disabled:hover {
-        transform: none !important;
-        border-color: #e2e8f0 !important;
-    }
-
-    /* Custom Dropdown Animation */
-    @keyframes dropdownFadeIn {
-        from {
-            opacity: 0;
-            transform: translateY(-8px);
-        }
-
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
-    }
-
-    .role-select:focus option {
-        animation: dropdownFadeIn 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    .loading-spinner {
-        display: none;
-        text-align: center;
-        padding: 3rem;
-    }
-
-    .spinner {
-        border: 4px solid var(--gray-200);
-        border-top: 4px solid var(--primary-color);
-        border-radius: 50%;
-        width: 60px;
-        height: 60px;
-        animation: spin 1s linear infinite;
-        margin: 0 auto 1rem;
-    }
-
-    @keyframes spin {
-        0% {
-            transform: rotate(0deg);
-        }
-
-        100% {
-            transform: rotate(360deg);
-        }
-    }
-
-    .results-container {
-        display: none;
-        margin-top: 2rem;
-    }
-
-    .results-header {
-        background: var(--primary-gradient);
-        color: white;
-        padding: 2rem;
-        border-radius: var(--radius-xl);
-        margin-bottom: 2rem;
-        box-shadow: var(--shadow-colored);
-    }
-
-    .results-header h2 {
-        margin: 0;
-        font-family: var(--font-family-display);
-        font-size: var(--font-size-3xl);
-        font-weight: 700;
-    }
-
-    .results-header p {
-        margin: 0.5rem 0 0 0;
-        opacity: 0.95;
-        font-size: var(--font-size-base);
-    }
-
-    /* Bootstrap-Based Company Match Cards - Modern Design */
-    body {
-        background: #F4F6FB;
-    }
-
-    .company-cards-grid {
-        margin-bottom: 2rem;
-        animation: fadeInUp 0.6s ease-out;
-    }
-
-    @keyframes fadeInUp {
-        from {
-            opacity: 0;
-            transform: translateY(20px);
-        }
-
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
-    }
-
-    .company-match-card {
-        border-radius: 20px;
-        border: 1px solid #e2e8f0;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        margin-bottom: 24px;
-        background: #ffffff;
-        position: relative;
-        overflow: hidden;
-    }
-
-    /* Gradient accent border on top */
-    .company-match-card::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: 4px;
-        background: linear-gradient(90deg, #6C63FF, #4F8CFF);
-        border-radius: 20px 20px 0 0;
-    }
-
-    .company-match-card:hover {
-        transform: translateY(-6px);
-        box-shadow: 0 12px 28px rgba(108, 99, 255, 0.15);
-        border-color: rgba(108, 99, 255, 0.2);
-    }
-
-    .company-match-card .card-body {
-        padding: 24px;
-        padding-top: 28px;
-    }
-
-    /* Header Section */
-    .card-header-section {
-        display: flex;
-        justify-content: space-between;
-        align-items: start;
-        margin-bottom: 16px;
-        padding-bottom: 16px;
-        border-bottom: 1px solid #f1f5f9;
-    }
-
-    .company-info-left {
-        flex: 1;
-    }
-
-    .company-info-left h5 {
-        font-size: 22px;
-        font-weight: 700;
-        color: #1e293b;
-        margin-bottom: 6px;
-        line-height: 1.2;
-    }
-
-    .company-role-text {
-        font-size: 14px;
-        color: #64748b;
-        margin: 0;
-        font-weight: 500;
-    }
-
-    .score-display-right {
-        text-align: right;
-        min-width: 120px;
-    }
-
-    .match-percentage-large {
-        font-size: 40px;
-        font-weight: 800;
-        background: linear-gradient(135deg, #6C63FF, #4F8CFF);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
-        line-height: 1;
-        margin-bottom: 8px;
-        display: block;
-    }
-
-    .match-score-label {
-        font-size: 11px;
-        color: #94a3b8;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        margin-bottom: 8px;
-        display: block;
-    }
-
-    .score-progress-bar {
-        width: 100%;
-        height: 4px;
-        background: #e2e8f0;
-        border-radius: 10px;
-        overflow: hidden;
-    }
-
-    .score-progress-fill {
-        height: 100%;
-        background: linear-gradient(90deg, #6C63FF, #4F8CFF);
-        border-radius: 10px;
-        transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    /* Skills Summary Row */
-    .skills-summary-row {
-        margin-bottom: 24px;
-    }
-
-    .skill-metric-col {
-        text-align: center;
-        padding: 12px 8px;
-    }
-
-    .skill-metric-label {
-        font-size: 11px;
-        font-weight: 700;
-        color: #64748b;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        margin-bottom: 8px;
-        display: block;
-    }
-
-    .skill-metric-value {
-        font-size: 20px;
-        font-weight: 800;
-        color: #1e293b;
-        margin-bottom: 8px;
-        display: block;
-    }
-
-    .progress {
-        height: 6px;
-        border-radius: 10px;
-        background-color: #e2e8f0;
-    }
-
-    .progress-bar {
-        border-radius: 10px;
-        transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    /* Matched Skills Section */
-    .matched-skills-section {
-        margin-bottom: 16px;
-    }
-
-    .skills-label-small {
-        font-size: 11px;
-        font-weight: 700;
-        color: #64748b;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        margin-bottom: 12px;
-        display: block;
-    }
-
-    .badge {
-        padding: 8px 14px;
-        font-size: 12px;
-        font-weight: 600;
-        margin-right: 8px;
-        margin-bottom: 8px;
-        transition: all 0.2s ease;
-        cursor: default;
-    }
-
-    .badge:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 8px rgba(108, 99, 255, 0.15);
-    }
-
-    /* Indigo tinted badges */
-    .badge.bg-danger-subtle {
-        background-color: #eef2ff !important;
-        color: #4f46e5 !important;
-        border: 1px solid #c7d2fe;
-    }
-
-    .badge.bg-primary-subtle {
-        background-color: #dbeafe !important;
-        color: #1e40af !important;
-        border: 1px solid #93c5fd;
-    }
-
-    .badge.bg-success-subtle {
-        background-color: #d1fae5 !important;
-        color: #065f46 !important;
-        border: 1px solid #6ee7b7;
-    }
-
-    .badge.bg-light {
-        background-color: #f8fafc !important;
-        color: #475569 !important;
-        border: 1px solid #e2e8f0;
-    }
-
-    /* Button Styling - Gradient Outline */
-    .btn-view-analysis {
-        border-radius: 12px;
-        font-weight: 600;
-        padding: 14px;
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        border: 2px solid transparent;
-        background: linear-gradient(#ffffff, #ffffff) padding-box,
-            linear-gradient(135deg, #6C63FF, #4F8CFF) border-box;
-        color: #6C63FF;
-        position: relative;
-        overflow: hidden;
-    }
-
-    .btn-view-analysis::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background: linear-gradient(135deg, #6C63FF, #4F8CFF);
-        opacity: 0;
-        transition: opacity 0.3s ease;
-        z-index: -1;
-    }
-
-    .btn-view-analysis:hover {
-        color: #ffffff;
-        transform: translateY(-2px);
-        box-shadow: 0 8px 20px rgba(108, 99, 255, 0.25);
-    }
-
-    .btn-view-analysis:hover::before {
-        opacity: 1;
-    }
-
-    .btn-view-analysis i {
-        transition: transform 0.3s ease;
-    }
-
-    .btn-view-analysis:hover i {
-        transform: translateX(4px);
-    }
-
-    /* Responsive adjustments */
-    @media (max-width: 768px) {
-        .company-match-card .card-body {
-            padding: 20px;
-        }
-
-        .card-header-section {
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .score-display-right {
-            text-align: left;
-        }
-    }
-
-
-
-    /* Premium Bootstrap Modal Styles */
-    .premium-modal {
-        border-radius: 20px;
-        box-shadow: 0 30px 60px rgba(0, 0, 0, 0.08);
-    }
-
-    .score-summary {
-        background: linear-gradient(135deg, #EEF2FF, #F5F3FF);
-        padding: 25px;
-        border-radius: 16px;
-    }
-
-    .metric-card {
-        background: #ffffff;
-        padding: 20px;
-        border-radius: 16px;
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.04);
-    }
-
-    .custom-progress {
-        height: 8px;
-        border-radius: 50px;
-        background-color: #E5E7EB;
-    }
-
-    .progress-bar {
-        border-radius: 50px;
-    }
-
-    .bg-gradient-primary {
-        background: linear-gradient(90deg, #6366F1, #8B5CF6);
-    }
-
-    .bg-gradient-success {
-        background: linear-gradient(90deg, #10B981, #34D399);
-    }
-
-    .bg-gradient-warning {
-        background: linear-gradient(90deg, #F59E0B, #FBBF24);
-    }
-
-    .bg-gradient-danger {
-        background: linear-gradient(90deg, #EF4444, #F87171);
-    }
-
-    .gradient-text {
-        background: linear-gradient(90deg, #6366F1, #8B5CF6);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-    }
-
-    .skill-badge {
-        background: rgba(99, 102, 241, 0.1);
-        color: #6366F1;
-        padding: 6px 14px;
-        border-radius: 50px;
-        font-size: 12px;
-        font-weight: 500;
-    }
-
-    .missing-badge {
-        background: rgba(239, 68, 68, 0.1);
-        color: #DC2626;
-        padding: 6px 14px;
-        border-radius: 50px;
-        font-size: 12px;
-        font-weight: 500;
-    }
-
-    /* Category badges */
-    .bg-success-subtle {
-        background-color: rgba(16, 185, 129, 0.1) !important;
-    }
-
-    .text-success {
-        color: #10b981 !important;
-    }
-
-    .bg-primary-subtle {
-        background-color: rgba(99, 102, 241, 0.1) !important;
-    }
-
-    .text-primary {
-        color: #6366F1 !important;
-    }
-
-    .bg-warning-subtle {
-        background-color: rgba(245, 158, 11, 0.1) !important;
-    }
-
-    .text-warning {
-        color: #f59e0b !important;
-    }
-
-    .bg-danger-subtle {
-        background-color: rgba(239, 68, 68, 0.1) !important;
-    }
-
-    .text-danger {
-        color: #DC2626 !important;
-    }
-
-    /* Requirement sections */
-    .requirement-section {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 16px;
-        padding: 20px;
-        margin-bottom: 16px;
-        transition: all 0.2s ease;
-    }
-
-    .requirement-section:hover {
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
-    }
-
-    .requirement-header {
-        margin-bottom: 16px;
-        padding-bottom: 12px;
-        border-bottom: 1px solid #f1f5f9;
-    }
-
-    .requirement-body {
-        padding-top: 8px;
-    }
-
-    .explanation-box {
-        background: #ffffff;
-        padding: 20px;
-        border-radius: 16px;
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.04);
-    }
-
-    /* Modal backdrop */
-    .modal.fade .modal-dialog {
-        transition: transform 0.3s ease-out;
-        transform: translate(0, -50px);
-    }
-
-    .modal.show .modal-dialog {
-        transform: none;
-    }
-
-    /* ============================================
-       DARK MODE STYLES FOR MODAL
-       ============================================ */
-
-    /* Modal background */
-    [data-theme="dark"] .premium-modal {
-        background: #1a1d2e;
-        box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
-    }
-
-    /* Score summary section */
-    [data-theme="dark"] .score-summary {
-        background: linear-gradient(135deg, #2d3250, #3a3f5c);
-    }
-
-    [data-theme="dark"] .score-summary p {
-        color: #d1d5db !important;
-    }
-
-    /* Metric cards */
-    [data-theme="dark"] .metric-card {
-        background: #22263a;
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    [data-theme="dark"] .metric-card h6 {
-        color: #e5e7eb;
-    }
-
-    [data-theme="dark"] .metric-card .fw-bold {
-        color: #f9fafb;
-    }
-
-    /* Progress bars */
-    [data-theme="dark"] .custom-progress {
-        background-color: #374151;
-    }
-
-    /* Gradient text */
-    [data-theme="dark"] .gradient-text {
-        background: linear-gradient(90deg, #8b9aee, #a78bfa);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-    }
-
-    /* Skill badges */
-    [data-theme="dark"] .skill-badge {
-        background: rgba(139, 154, 238, 0.2);
-        color: #a5b4fc;
-        border: 1px solid rgba(139, 154, 238, 0.3);
-    }
-
-    [data-theme="dark"] .missing-badge {
-        background: rgba(248, 113, 113, 0.2);
-        color: #fca5a5;
-        border: 1px solid rgba(248, 113, 113, 0.3);
-    }
-
-    /* Category badges */
-    [data-theme="dark"] .bg-success-subtle {
-        background-color: rgba(52, 211, 153, 0.2) !important;
-    }
-
-    [data-theme="dark"] .text-success {
-        color: #34d399 !important;
-    }
-
-    [data-theme="dark"] .bg-primary-subtle {
-        background-color: rgba(139, 154, 238, 0.2) !important;
-    }
-
-    [data-theme="dark"] .text-primary {
-        color: #8b9aee !important;
-    }
-
-    [data-theme="dark"] .bg-warning-subtle {
-        background-color: rgba(251, 191, 36, 0.2) !important;
-    }
-
-    [data-theme="dark"] .text-warning {
-        color: #fbbf24 !important;
-    }
-
-    [data-theme="dark"] .bg-danger-subtle {
-        background-color: rgba(248, 113, 113, 0.2) !important;
-    }
-
-    [data-theme="dark"] .text-danger {
-        color: #f87171 !important;
-    }
-
-    /* Requirement sections */
-    [data-theme="dark"] .requirement-section {
-        background: #22263a;
-        border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    [data-theme="dark"] .requirement-section:hover {
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-        border-color: rgba(255, 255, 255, 0.15);
-    }
-
-    [data-theme="dark"] .requirement-header {
-        border-bottom-color: rgba(255, 255, 255, 0.1);
-    }
-
-    [data-theme="dark"] .requirement-header h6 {
-        color: #e5e7eb;
-    }
-
-    [data-theme="dark"] .requirement-header .text-muted {
-        color: #9ca3af !important;
-    }
-
-    [data-theme="dark"] .requirement-header p {
-        color: #9ca3af !important;
-    }
-
-    [data-theme="dark"] .requirement-body small {
-        color: inherit;
-    }
-
-    /* Explanation box */
-    [data-theme="dark"] .explanation-box {
-        background: #22263a;
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    [data-theme="dark"] .explanation-box h6 {
-        color: #e5e7eb;
-    }
-
-    [data-theme="dark"] .explanation-box ul {
-        color: #d1d5db;
-    }
-
-    [data-theme="dark"] .explanation-box li {
-        color: #d1d5db;
-    }
-
-    /* Modal header */
-    [data-theme="dark"] .modal-header {
-        border-bottom-color: rgba(255, 255, 255, 0.1);
-    }
-
-    [data-theme="dark"] .modal-header h3 {
-        color: #f9fafb;
-    }
-
-    [data-theme="dark"] .modal-header small {
-        color: #9ca3af;
-    }
-
-    /* Modal body */
-    [data-theme="dark"] .modal-body {
-        color: #d1d5db;
-    }
-
-    /* Close button */
-    [data-theme="dark"] .btn-close {
-        filter: invert(1) grayscale(100%) brightness(200%);
-    }
-
-    /* Text colors */
-    [data-theme="dark"] .text-muted {
-        color: #9ca3af !important;
-    }
-
-    [data-theme="dark"] .fw-bold {
-        color: #f9fafb;
-    }
-
-    /* Badge adjustments for better visibility */
-    [data-theme="dark"] .badge {
-        font-weight: 600;
-    }
-
-    .no-matches-card {
-        background: var(--surface-primary);
-        border-radius: var(--radius-xl);
-        padding: 3rem;
-        text-align: center;
-        box-shadow: var(--shadow-lg);
-        margin-top: 2rem;
-        border: 1px solid var(--border-light);
-    }
-
-    .no-matches-card h3 {
-        font-family: var(--font-family-display);
-        font-size: var(--font-size-3xl);
-        font-weight: 700;
-        color: var(--danger-color);
-        margin-bottom: 1rem;
-    }
-
-    @media (max-width: 768px) {
-        .company-cards-grid {
-            grid-template-columns: 1fr;
-        }
-
-        .skills-grid {
-            grid-template-columns: 1fr;
-        }
-
-        .company-header-detailed {
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 1.5rem;
-        }
-
-        .modal-content {
-            width: 95%;
-            margin: 5% auto;
-        }
-    }
-</style>
-{% endblock %}
-
+{% block title %}Company Opportunity Match - SkillMatrix Platform{% endblock %}
 
 {% block content %}
-<div class="company-match-container">
-    <!-- Welcome Header - Dashboard Style -->
+<div class="dashboard-container">
     <div class="dashboard-header">
         <div class="welcome-section">
-            <h1 class="welcome-title">🎯 Company Match Engine</h1>
+            <h1 class="welcome-title">Company Opportunity Match</h1>
+            <p class="welcome-subtitle">Blend your CV skills with live hiring data to discover best-fit companies</p>
             <div class="hero-divider"></div>
         </div>
     </div>
 
-    <!-- Role Selection Card - Dashboard Card Style -->
     <div class="compliance-section">
         <div class="card compliance-card">
             <div class="card-header">
@@ -1010,509 +20,186 @@
                         <i class="fas fa-building"></i>
                     </div>
                     <div>
-                        <h3 class="card-title">Find Your Company Matches</h3>
-                        <p class="card-subtitle">Select your target role to discover companies where your skills align
-                        </p>
+                        <h3 class="card-title">Analyze Company Opportunities</h3>
+                        <p class="card-subtitle">Uses active jobs plus your CV skills to rank companies by fit and opportunity</p>
                     </div>
                 </div>
             </div>
             <div class="card-body">
-                <div class="form-group" style="margin-bottom: 1.5rem;">
-                    <label for="roleSelect">
-                        Target Job Role
-                    </label>
-                    <select id="roleSelect" class="role-select">
-                        <option value="">-- Choose a role --</option>
-                        {% for role in roles %}
-                        <option value="{{ role }}">{{ role }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <div class="compliance-cta">
-                    <button class="btn btn-primary btn-lg" id="analyzeBtn" disabled>
-                        <i class="fas fa-search"></i>
-                        Find My Matches
-                    </button>
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-5">
+                        <label class="form-label">Target Role</label>
+                        <input id="roleInput" class="form-control" list="roleSuggestions" placeholder="Software Engineer">
+                        <datalist id="roleSuggestions"></datalist>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Location</label>
+                        <input id="locationInput" class="form-control" value="United States" placeholder="Location">
+                    </div>
+                    <div class="col-md-1">
+                        <label class="form-label">Limit</label>
+                        <input id="limitInput" class="form-control" type="number" min="5" max="25" value="20">
+                    </div>
+                    <div class="col-md-2 d-grid">
+                        <button id="analyzeBtn" class="btn btn-primary" onclick="runOpportunityMatch()">
+                            <i class="fas fa-search"></i> Analyze
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="loading-spinner" id="loadingSpinner">
-        <div class="spinner"></div>
-        <p style="margin-top: 1rem; color: var(--text-secondary);">Analyzing your skills...</p>
+    <div id="summaryCard" class="card d-none mb-3">
+        <div class="card-body d-flex flex-wrap gap-4 align-items-center">
+            <div><strong id="sumRole">-</strong><div class="small text-muted">Target Role</div></div>
+            <div><strong id="sumSource">-</strong><div class="small text-muted">Data Source</div></div>
+            <div><strong id="sumCompanies">0</strong><div class="small text-muted">Companies Matched</div></div>
+            <div><strong id="sumJobs">0</strong><div class="small text-muted">Active Jobs Scanned</div></div>
+            <div><strong id="sumAvgFit">0%</strong><div class="small text-muted">Average Fit</div></div>
+        </div>
     </div>
 
-    <div class="results-container" id="resultsContainer">
-    </div>
+    <div id="matchesContainer"></div>
 </div>
+{% endblock %}
 
-<div id="analysisModal" class="modal fade" tabindex="-1">
-    <div id="modalBody">
-    </div>
-</div>
-
+{% block extra_scripts %}
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const roleSelect = document.getElementById('roleSelect');
-        const analyzeBtn = document.getElementById('analyzeBtn');
-        const loadingSpinner = document.getElementById('loadingSpinner');
-        const resultsContainer = document.getElementById('resultsContainer');
-        const analysisModal = document.getElementById('analysisModal');
-        const modalBody = document.getElementById('modalBody');
+function escapeHtml(value) {
+    if (value === null || value === undefined) return '';
+    return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+}
 
-        let allMatches = [];
+async function loadRoleSuggestions() {
+    try {
+        const response = await fetch('/company-match/roles');
+        const data = await response.json();
+        if (!data.success) return;
 
-        roleSelect.addEventListener('change', function () {
-            analyzeBtn.disabled = !this.value;
+        const list = document.getElementById('roleSuggestions');
+        list.innerHTML = '';
+        (data.roles || []).forEach(role => {
+            const opt = document.createElement('option');
+            opt.value = role;
+            list.appendChild(opt);
         });
 
-        analyzeBtn.addEventListener('click', async function () {
-            const selectedRole = roleSelect.value;
-            if (!selectedRole) return;
+        if (!document.getElementById('roleInput').value && data.roles && data.roles.length > 0) {
+            document.getElementById('roleInput').value = data.roles[0];
+        }
+    } catch (e) {
+        // Non-blocking
+    }
+}
 
-            loadingSpinner.style.display = 'block';
-            resultsContainer.style.display = 'none';
-            analyzeBtn.disabled = true;
+async function runOpportunityMatch() {
+    const btn = document.getElementById('analyzeBtn');
+    const role = (document.getElementById('roleInput').value || '').trim();
+    const location = (document.getElementById('locationInput').value || 'United States').trim();
+    const limit = parseInt(document.getElementById('limitInput').value || '20', 10);
+    const container = document.getElementById('matchesContainer');
 
-            try {
-                const response = await fetch('/company-match/analyze', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({ role: selectedRole })
-                });
+    if (!role) {
+        showAlert('Please enter a target role.', 'warning');
+        return;
+    }
 
-                const data = await response.json();
+    btn.disabled = true;
+    const original = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing...';
+    container.innerHTML = '';
 
-                if (data.success) {
-                    allMatches = data.matches;
-                    displayCompactResults(data);
-                } else {
-                    alert('Error: ' + data.error);
-                }
-            } catch (error) {
-                alert('Analysis failed: ' + error.message);
-            } finally {
-                loadingSpinner.style.display = 'none';
-                analyzeBtn.disabled = false;
-            }
+    try {
+        const response = await fetch('/company-match/analyze', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ role, location, limit })
         });
+        const data = await response.json();
 
-        function displayCompactResults(data) {
-            let html = `
-            <div class="results-header">
-                <h2>Match Results for ${data.selected_role}</h2>
-            </div>
-        `;
-
-            if (data.has_strong_matches && data.matches.length > 0) {
-                html += '<div class="container-fluid"><div class="row">';
-                data.matches.forEach((match, index) => {
-                    html += generateBootstrapCard(match, index);
-                });
-                html += '</div></div>';
-            } else {
-                html += `
-                <div class="no-matches-card">
-                    <h3>No Strong Match Found for ${data.selected_role}</h3>
-                    <p style="color: var(--text-secondary); margin-top: 1rem;">
-                        Based on our analysis, your current skill set doesn't strongly align with the ${data.selected_role} role requirements.
-                    </p>
-                </div>
-            `;
-            }
-
-            resultsContainer.innerHTML = html;
-            resultsContainer.style.display = 'block';
-            resultsContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (!data.success) {
+            showAlert(data.error || 'Company match analysis failed.', 'danger');
+            return;
         }
 
-        function generateBootstrapCard(match, index) {
-            const theme = match.theme;
+        renderSummary(data);
+        renderMatches(data.matches || []);
+    } catch (error) {
+        showAlert('Analysis failed. Please try again.', 'danger');
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = original;
+    }
+}
 
-            // Get top 6 matched skills for display
-            const topSkills = [
-                ...match.core_match.matched.slice(0, 3),
-                ...match.secondary_match.matched.slice(0, 2),
-                ...match.bonus_match.matched.slice(0, 1)
-            ].slice(0, 6);
+function renderSummary(data) {
+    const summary = data.summary || {};
+    document.getElementById('summaryCard').classList.remove('d-none');
+    document.getElementById('sumRole').textContent = data.selected_role || '-';
+    document.getElementById('sumSource').textContent = summary.source || '-';
+    document.getElementById('sumCompanies').textContent = summary.companies_matched || 0;
+    document.getElementById('sumJobs').textContent = summary.active_jobs_scanned || 0;
+    document.getElementById('sumAvgFit').textContent = `${summary.average_fit_score || 0}%`;
+}
 
-            // Determine skill colors
-            const coreColor = match.core_match.ratio >= 80 ? '#10b981' : match.core_match.ratio >= 50 ? '#f59e0b' : '#ef4444';
-            const secondaryColor = match.secondary_match.ratio >= 80 ? '#10b981' : match.secondary_match.ratio >= 50 ? '#f59e0b' : '#ef4444';
-            const bonusColor = match.bonus_match.ratio >= 80 ? '#10b981' : match.bonus_match.ratio >= 50 ? '#f59e0b' : '#ef4444';
+function renderMatches(matches) {
+    const container = document.getElementById('matchesContainer');
+    if (!matches.length) {
+        container.innerHTML = '<div class="alert alert-info">No company opportunities found.</div>';
+        return;
+    }
 
-            return `
-            <div class="col-lg-6 col-12">
-                <div class="card company-match-card">
-                    <div class="card-body">
-                        <!-- Card Header -->
-                        <div class="card-header-section">
-                            <div class="company-info-left">
-                                <h5 class="mb-0">${match.company_name}</h5>
-                                <p class="company-role-text">${match.role_name}</p>
-                            </div>
-                            <div class="score-display-right">
-                                <div class="match-percentage-large">${match.final_score}%</div>
-                                <div class="match-score-label">Match Score</div>
-                                <div class="score-progress-bar">
-                                    <div class="score-progress-fill" style="width: ${match.final_score}%;"></div>
-                                </div>
-                            </div>
-                        </div>
+    let html = '<div class="row g-3">';
+    matches.forEach(match => {
+        const fitClass = match.fit_score >= 75 ? 'success' : match.fit_score >= 50 ? 'warning' : 'danger';
+        const skills = (match.matched_skills || []).map(s => `<span class="badge bg-light text-dark border me-1 mb-1">${escapeHtml(s)}</span>`).join('');
+        const roles = (match.sample_roles || []).map(r => `<li>${escapeHtml(r)}</li>`).join('');
+        const locations = (match.locations || []).join(', ');
 
-                        <!-- Skills Summary Row -->
-                        <div class="row skills-summary-row">
-                            <div class="col-4 skill-metric-col">
-                                <div class="skill-metric-label">Core</div>
-                                <div class="skill-metric-value">${match.core_match.matched.length}/${match.core_match.total}</div>
-                                <div class="progress">
-                                    <div class="progress-bar" role="progressbar" style="width: ${match.core_match.ratio}%; background-color: ${coreColor};" 
-                                         aria-valuenow="${match.core_match.ratio}" aria-valuemin="0" aria-valuemax="100"></div>
-                                </div>
-                            </div>
-                            <div class="col-4 skill-metric-col">
-                                <div class="skill-metric-label">Secondary</div>
-                                <div class="skill-metric-value">${match.secondary_match.matched.length}/${match.secondary_match.total}</div>
-                                <div class="progress">
-                                    <div class="progress-bar" role="progressbar" style="width: ${match.secondary_match.ratio}%; background-color: ${secondaryColor};" 
-                                         aria-valuenow="${match.secondary_match.ratio}" aria-valuemin="0" aria-valuemax="100"></div>
-                                </div>
-                            </div>
-                            <div class="col-4 skill-metric-col">
-                                <div class="skill-metric-label">Bonus</div>
-                                <div class="skill-metric-value">${match.bonus_match.matched.length}/${match.bonus_match.total}</div>
-                                <div class="progress">
-                                    <div class="progress-bar" role="progressbar" style="width: ${match.bonus_match.ratio}%; background-color: ${bonusColor};" 
-                                         aria-valuenow="${match.bonus_match.ratio}" aria-valuemin="0" aria-valuemax="100"></div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- View Analysis Button -->
-                        <button class="btn btn-outline-primary w-100 btn-view-analysis" onclick="showAnalysis(${index})">
-                            View Detailed Analysis
-                            <i class="fas fa-arrow-right ms-2"></i>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        `;
-        }
-
-        window.showAnalysis = function (index) {
-            const match = allMatches[index];
-            const detailedHtml = generateDetailedCard(match);
-            modalBody.innerHTML = detailedHtml;
-
-            // Use Bootstrap modal
-            const modalElement = document.getElementById('analysisModal');
-            const bsModal = new bootstrap.Modal(modalElement);
-            bsModal.show();
-        };
-
-        window.closeModal = function () {
-            const modalElement = document.getElementById('analysisModal');
-            const bsModal = bootstrap.Modal.getInstance(modalElement);
-            if (bsModal) {
-                bsModal.hide();
-            }
-        };
-
-        function generateDetailedCard(match) {
-            // Determine match level and badge class
-            let matchLevel = 'High Match';
-            let badgeClass = 'bg-gradient-success';
-            if (match.final_score >= 80) {
-                matchLevel = 'Excellent Match';
-                badgeClass = 'bg-gradient-success';
-            } else if (match.final_score >= 60) {
-                matchLevel = 'Good Match';
-                badgeClass = 'bg-gradient-success';
-            } else if (match.final_score >= 40) {
-                matchLevel = 'Moderate Match';
-                badgeClass = 'bg-gradient-warning';
-            } else {
-                matchLevel = 'Low Match';
-                badgeClass = 'bg-gradient-danger';
-            }
-
-            // Determine skill colors
-            const coreColor = match.core_match.ratio >= 80 ? '#10b981' : match.core_match.ratio >= 50 ? '#f59e0b' : '#ef4444';
-            const secondaryColor = match.secondary_match.ratio >= 80 ? '#10b981' : match.secondary_match.ratio >= 50 ? '#f59e0b' : '#ef4444';
-            const bonusColor = match.bonus_match.ratio >= 80 ? '#10b981' : match.bonus_match.ratio >= 50 ? '#f59e0b' : '#ef4444';
-
-            // Combine all matched skills for display
-            const allMatchedSkills = [
-                ...match.core_match.matched,
-                ...match.secondary_match.matched,
-                ...match.bonus_match.matched
-            ];
-
-            // Combine all missing skills
-            const allMissingSkills = [
-                ...match.core_match.missing,
-                ...match.secondary_match.missing,
-                ...match.bonus_match.missing
-            ];
-
-            return `
-            <div class="modal-dialog modal-xl modal-dialog-centered">
-                <div class="modal-content premium-modal">
-                    <!-- Header -->
-                    <div class="modal-header border-0 pb-0">
+        html += `
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
                         <div>
-                            <h3 class="fw-bold mb-0">${match.company_name}</h3>
-                            <small class="text-muted">${match.role_name}</small>
+                            <h5 class="mb-1">${escapeHtml(match.company_name)}</h5>
+                            <div class="small text-muted">Openings: ${match.openings} • Locations: ${escapeHtml(locations || 'N/A')}</div>
                         </div>
-                        <button type="button" class="btn-close" onclick="closeModal()"></button>
+                        <span class="badge bg-${fitClass}">${match.fit_score}% Fit</span>
                     </div>
 
-                    <div class="modal-body">
-                        <!-- SCORE SUMMARY -->
-                        <div class="score-summary mb-4">
-                            <div class="row align-items-center">
-                                <div class="col-md-8">
-                                    <span class="badge ${badgeClass} px-3 py-2">${matchLevel}</span>
-                                    <p class="mt-3 text-muted mb-0">
-                                        ${match.final_score >= 80 ? 'Your profile shows excellent alignment with this role.' :
-                    match.final_score >= 60 ? 'Your profile shows strong alignment with this role.' :
-                        match.final_score >= 40 ? 'Your profile shows moderate alignment with this role.' :
-                            'Your profile needs development for this role.'}
-                                    </p>
-                                </div>
-                                <div class="col-md-4 text-md-end mt-3 mt-md-0">
-                                    <div class="display-4 fw-bold gradient-text">${match.final_score}%</div>
-                                    <small class="text-muted">Overall Match Score</small>
-                                    <div class="progress mt-2 custom-progress">
-                                        <div class="progress-bar bg-gradient-primary" style="width: ${match.final_score}%"></div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                    <div class="mb-3">
+                        <div class="small fw-semibold mb-1">Matched CV Skills</div>
+                        ${skills || '<span class="small text-muted">No direct skill overlap detected in sampled jobs.</span>'}
+                    </div>
 
-                        <!-- METRICS GRID -->
-                        <div class="row g-4 mb-4">
-                            <div class="col-md-4">
-                                <div class="metric-card">
-                                    <h6>Core Skills</h6>
-                                    <div class="fw-bold">${match.core_match.matched.length} / ${match.core_match.total}</div>
-                                    <div class="progress custom-progress mt-2">
-                                        <div class="progress-bar" style="width: ${match.core_match.ratio}%; background: ${coreColor};"></div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="metric-card">
-                                    <h6>Secondary Skills</h6>
-                                    <div class="fw-bold">${match.secondary_match.matched.length} / ${match.secondary_match.total}</div>
-                                    <div class="progress custom-progress mt-2">
-                                        <div class="progress-bar" style="width: ${match.secondary_match.ratio}%; background: ${secondaryColor};"></div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="metric-card">
-                                    <h6>Bonus Skills</h6>
-                                    <div class="fw-bold">${match.bonus_match.matched.length} / ${match.bonus_match.total}</div>
-                                    <div class="progress custom-progress mt-2">
-                                        <div class="progress-bar" style="width: ${match.bonus_match.ratio}%; background: ${bonusColor};"></div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- SKILLS REQUIREMENTS GRID -->
-                        <div class="row g-4">
-                            <!-- CORE SKILLS -->
-                            <div class="col-12">
-                                <div class="requirement-section">
-                                    <div class="requirement-header">
-                                        <div class="d-flex justify-content-between align-items-start flex-wrap">
-                                            <div>
-                                                <h6 class="fw-bold mb-1">
-                                                    <span class="badge bg-success-subtle text-success me-2">CORE SKILLS</span>
-                                                    <span class="text-muted" style="font-size: 14px; font-weight: normal;">
-                                                        ${match.core_match.matched.length} of ${match.core_match.total} required
-                                                    </span>
-                                                </h6>
-                                                <p class="text-muted mb-0" style="font-size: 12px; font-style: italic;">
-                                                    This is <strong>essential</strong> for the role and heavily weighted in scoring.
-                                                </p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="requirement-body">
-                                        ${match.core_match.matched.length > 0 ? `
-                                            <div class="mb-3">
-                                                <div class="d-flex align-items-start mb-2">
-                                                    <i class="fas fa-check-circle text-success me-2 mt-1"></i>
-                                                    <div>
-                                                        <small class="text-success fw-semibold d-block mb-2">
-                                                            You Have: ${match.core_match.matched.join(', ')}
-                                                        </small>
-                                                        <div class="d-flex flex-wrap gap-2">
-                                                            ${match.core_match.matched.map(skill =>
-                                `<span class="badge skill-badge">${skill}</span>`
-                            ).join('')}
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        ` : ''}
-                                        ${match.core_match.missing.length > 0 ? `
-                                            <div class="mb-2">
-                                                <div class="d-flex align-items-start mb-2">
-                                                    <i class="fas fa-times-circle text-danger me-2 mt-1"></i>
-                                                    <div>
-                                                        <small class="text-danger fw-semibold d-block mb-2">
-                                                            Missing: ${match.core_match.missing.join(', ')}
-                                                        </small>
-                                                        <div class="d-flex flex-wrap gap-2">
-                                                            ${match.core_match.missing.map(skill =>
-                                `<span class="badge missing-badge">${skill}</span>`
-                            ).join('')}
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        ` : ''}
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- SECONDARY SKILLS -->
-                            <div class="col-12">
-                                <div class="requirement-section">
-                                    <div class="requirement-header">
-                                        <div class="d-flex justify-content-between align-items-start flex-wrap">
-                                            <div>
-                                                <h6 class="fw-bold mb-1">
-                                                    <span class="badge bg-primary-subtle text-primary me-2">SECONDARY SKILLS</span>
-                                                    <span class="text-muted" style="font-size: 14px; font-weight: normal;">
-                                                        ${match.secondary_match.matched.length} of ${match.secondary_match.total} required
-                                                    </span>
-                                                </h6>
-                                                <p class="text-muted mb-0" style="font-size: 12px; font-style: italic;">
-                                                    Optional but <strong>valuable</strong> — increases hiring probability.
-                                                </p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="requirement-body">
-                                        ${match.secondary_match.matched.length > 0 ? `
-                                            <div class="mb-3">
-                                                <div class="d-flex align-items-start mb-2">
-                                                    <i class="fas fa-check-circle text-success me-2 mt-1"></i>
-                                                    <div>
-                                                        <small class="text-success fw-semibold d-block mb-2">
-                                                            You Have: ${match.secondary_match.matched.join(', ')}
-                                                        </small>
-                                                        <div class="d-flex flex-wrap gap-2">
-                                                            ${match.secondary_match.matched.map(skill =>
-                                `<span class="badge skill-badge">${skill}</span>`
-                            ).join('')}
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        ` : ''}
-                                        ${match.secondary_match.missing.length > 0 ? `
-                                            <div class="mb-2">
-                                                <div class="d-flex align-items-start mb-2">
-                                                    <i class="fas fa-times-circle text-danger me-2 mt-1"></i>
-                                                    <div>
-                                                        <small class="text-danger fw-semibold d-block mb-2">
-                                                            Missing: ${match.secondary_match.missing.join(', ')}
-                                                        </small>
-                                                        <div class="d-flex flex-wrap gap-2">
-                                                            ${match.secondary_match.missing.map(skill =>
-                                `<span class="badge missing-badge">${skill}</span>`
-                            ).join('')}
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        ` : ''}
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- BONUS SKILLS -->
-                            <div class="col-12">
-                                <div class="requirement-section">
-                                    <div class="requirement-header">
-                                        <div class="d-flex justify-content-between align-items-start flex-wrap">
-                                            <div>
-                                                <h6 class="fw-bold mb-1">
-                                                    <span class="badge bg-warning-subtle text-warning me-2">BONUS SKILLS</span>
-                                                    <span class="text-muted" style="font-size: 14px; font-weight: normal;">
-                                                        ${match.bonus_match.matched.length} of ${match.bonus_match.total} required
-                                                    </span>
-                                                </h6>
-                                                <p class="text-muted mb-0" style="font-size: 12px; font-style: italic;">
-                                                    Advanced <strong>differentiators</strong> that elevate your profile.
-                                                </p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="requirement-body">
-                                        ${match.bonus_match.matched.length > 0 ? `
-                                            <div class="mb-3">
-                                                <div class="d-flex align-items-start mb-2">
-                                                    <i class="fas fa-check-circle text-success me-2 mt-1"></i>
-                                                    <div>
-                                                        <small class="text-success fw-semibold d-block mb-2">
-                                                            You Have: ${match.bonus_match.matched.join(', ')}
-                                                        </small>
-                                                        <div class="d-flex flex-wrap gap-2">
-                                                            ${match.bonus_match.matched.map(skill =>
-                                `<span class="badge skill-badge">${skill}</span>`
-                            ).join('')}
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        ` : ''}
-                                        ${match.bonus_match.missing.length > 0 ? `
-                                            <div class="mb-2">
-                                                <div class="d-flex align-items-start mb-2">
-                                                    <i class="fas fa-times-circle text-danger me-2 mt-1"></i>
-                                                    <div>
-                                                        <small class="text-danger fw-semibold d-block mb-2">
-                                                            Missing: ${match.bonus_match.missing.join(', ')}
-                                                        </small>
-                                                        <div class="d-flex flex-wrap gap-2">
-                                                            ${match.bonus_match.missing.map(skill =>
-                                `<span class="badge missing-badge">${skill}</span>`
-                            ).join('')}
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        ` : ''}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Explanation -->
-                        <div class="explanation-box mt-4">
-                            <h6 class="fw-bold mb-2">Score Breakdown</h6>
-                            <ul class="mb-0">
-                                <li>Core (60%) → ${match.core_match.contribution} points</li>
-                                <li>Secondary (30%) → ${match.secondary_match.contribution} points</li>
-                                <li>Bonus (10%) → ${match.bonus_match.contribution} points</li>
-                                ${match.core_penalty_applied ? '<li class="text-danger">Core penalty applied (20% reduction)</li>' : ''}
-                            </ul>
-                        </div>
+                    <div class="mb-2">
+                        <div class="small fw-semibold mb-1">Top Hiring Roles</div>
+                        <ul class="small mb-0">${roles || '<li>No role title samples available.</li>'}</ul>
                     </div>
                 </div>
             </div>
-        `;
-        }
+        </div>`;
     });
+    html += '</div>';
+    container.innerHTML = html;
+}
+
+function showAlert(message, type) {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+    alertDiv.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+    alertDiv.innerHTML = `${message}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+    document.body.appendChild(alertDiv);
+    setTimeout(() => { if (alertDiv.parentNode) alertDiv.remove(); }, 5000);
+}
+
+document.addEventListener('DOMContentLoaded', loadRoleSuggestions);
 </script>
 {% endblock %}

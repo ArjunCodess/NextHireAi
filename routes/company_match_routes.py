@@ -6,8 +6,7 @@ Handles company match analysis with transparent scoring
 from flask import Blueprint, request, jsonify, session, render_template, redirect, url_for
 import json
 from data.database import get_db_connection
-from data.company_match_data import get_all_roles, get_companies_for_role
-from services.company_match_engine import CompanyMatchEngine
+from services.job_market_service import JobMarketService
 from routes.auth_routes import require_auth
 
 company_match_bp = Blueprint('company_match', __name__)
@@ -15,17 +14,18 @@ company_match_bp = Blueprint('company_match', __name__)
 @company_match_bp.route('/')
 @require_auth
 def index():
-    """Company Match main page - role selection"""
-    roles = get_all_roles()
-    return render_template('company_match/index.html', roles=roles)
+    """Company Opportunity Match page."""
+    return render_template('company_match/index.html')
 
 @company_match_bp.route('/analyze', methods=['POST'])
 @require_auth
 def analyze():
-    """Analyze user's CV against companies for selected role"""
+    """Analyze user's CV against live company hiring opportunities."""
     try:
         data = request.get_json()
-        selected_role = data.get('role')
+        selected_role = (data.get('role') or '').strip()
+        location = (data.get('location') or 'United States').strip()
+        limit = int(data.get('limit', 20))
         
         if not selected_role:
             return jsonify({
@@ -74,44 +74,98 @@ def analyze():
                 'success': False,
                 'error': 'No skills found in your CV. Please upload a CV with your skills.'
             }), 400
-        
-        # Get companies for selected role
-        companies_data = get_companies_for_role(selected_role)
-        
-        if not companies_data:
+
+        # Fetch live active jobs and build company-level match view
+        jobs_service = JobMarketService()
+        jobs_data = jobs_service.get_active_jobs(
+            title=selected_role,
+            location=location,
+            offset=0,
+            limit=max(5, min(25, limit))
+        )
+
+        if jobs_data.get('error'):
             return jsonify({
                 'success': False,
-                'error': f'No companies found for role: {selected_role}'
+                'error': jobs_data['error']
+            }), 400
+
+        jobs = jobs_data.get('jobs', [])
+        if not jobs:
+            return jsonify({
+                'success': False,
+                'error': 'No active jobs found for this role/location. Try a different search.'
             }), 404
-        
-        # Initialize match engine
-        match_engine = CompanyMatchEngine()
-        
-        # Calculate matches for all companies
+
+        user_skill_set = [s.strip() for s in user_skills if isinstance(s, str) and s.strip()]
+        company_map = {}
+
+        for job in jobs:
+            company = job.get('company') or 'Unknown Company'
+            title = job.get('title', '')
+            snippet = job.get('snippet', '')
+            location_name = job.get('location', '')
+            text_blob = f"{title} {snippet}".lower()
+
+            matched = []
+            for skill in user_skill_set:
+                if skill.lower() in text_blob:
+                    matched.append(skill)
+
+            if company not in company_map:
+                company_map[company] = {
+                    'company_name': company,
+                    'openings': 0,
+                    'matched_skills': set(),
+                    'locations': set(),
+                    'sample_roles': [],
+                    'sample_jobs': []
+                }
+
+            item = company_map[company]
+            item['openings'] += 1
+            item['matched_skills'].update(matched)
+            if location_name:
+                item['locations'].add(location_name)
+            if title and len(item['sample_roles']) < 5 and title not in item['sample_roles']:
+                item['sample_roles'].append(title)
+            if len(item['sample_jobs']) < 3:
+                item['sample_jobs'].append(job)
+
         matches = []
-        for company_data in companies_data:
-            match_result = match_engine.calculate_company_match(user_skills, company_data)
-            matches.append(match_result)
-        
-        # Sort by final score
-        matches.sort(key=lambda x: x['final_score'], reverse=True)
-        
-        # Filter matches with score >= 50
-        strong_matches = [m for m in matches if m['final_score'] >= 50]
-        
-        # If no strong matches, find alternative roles
-        alternative_roles = []
-        if not strong_matches:
-            alternative_roles = match_engine.find_alternative_roles(user_skills, companies_data)
+        total_skills = max(1, len(user_skill_set))
+        for company_name, item in company_map.items():
+            skill_coverage = len(item['matched_skills']) / total_skills
+            opening_bonus = min(15, item['openings'] * 3)
+            fit_score = round(min(95, skill_coverage * 80 + opening_bonus))
+
+            matches.append({
+                'company_name': company_name,
+                'fit_score': fit_score,
+                'openings': item['openings'],
+                'matched_skills': sorted(list(item['matched_skills']))[:12],
+                'locations': sorted(list(item['locations']))[:5],
+                'sample_roles': item['sample_roles'],
+                'sample_jobs': item['sample_jobs']
+            })
+
+        matches.sort(key=lambda x: (x['fit_score'], x['openings']), reverse=True)
+        top_matches = matches[:10]
+
+        avg_fit = round(sum(m['fit_score'] for m in top_matches) / max(1, len(top_matches)))
         
         return jsonify({
             'success': True,
             'selected_role': selected_role,
+            'location': location,
             'user_skills_count': len(user_skills),
-            'matches': strong_matches if strong_matches else matches[:3],  # Show top 3 even if weak
-            'has_strong_matches': len(strong_matches) > 0,
-            'alternative_roles': alternative_roles,
-            'total_companies_analyzed': len(companies_data)
+            'matches': top_matches,
+            'summary': {
+                'active_jobs_scanned': len(jobs),
+                'companies_matched': len(top_matches),
+                'average_fit_score': avg_fit,
+                'source': jobs_data.get('source', 'active_jobs_api')
+            }
         })
     
     except Exception as e:
@@ -123,9 +177,20 @@ def analyze():
 @company_match_bp.route('/roles')
 @require_auth
 def get_roles():
-    """Get all available roles"""
+    """Get popular role suggestions for company opportunity match."""
     try:
-        roles = get_all_roles()
+        roles = [
+            'Software Engineer',
+            'Data Engineer',
+            'Data Scientist',
+            'Product Manager',
+            'Frontend Developer',
+            'Backend Developer',
+            'DevOps Engineer',
+            'Cloud Architect',
+            'Machine Learning Engineer',
+            'Cyber Security Analyst'
+        ]
         return jsonify({
             'success': True,
             'roles': roles

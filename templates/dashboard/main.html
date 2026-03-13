@@ -37,44 +37,6 @@
         </div>
     </div>
 
-    <div class="compliance-section" id="activeJobsSection">
-        <div class="card compliance-card">
-            <div class="card-header">
-                <div class="card-header-content">
-                    <div class="card-icon">
-                        <i class="fas fa-briefcase"></i>
-                    </div>
-                    <div>
-                        <h3 class="card-title">Active Jobs Finder</h3>
-                        <p class="card-subtitle">Find live active jobs by role and location</p>
-                    </div>
-                </div>
-            </div>
-            <div class="card-body">
-                <div class="row g-3 align-items-end">
-                    <div class="col-md-4">
-                        <label class="form-label">Role</label>
-                        <input id="activeJobsTitle" class="form-control" placeholder="Data Engineer" value="Data Engineer">
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label">Location</label>
-                        <input id="activeJobsLocation" class="form-control" placeholder="United States" value="United States">
-                    </div>
-                    <div class="col-md-2">
-                        <label class="form-label">Limit</label>
-                        <input id="activeJobsLimit" class="form-control" type="number" min="1" max="25" value="10">
-                    </div>
-                    <div class="col-md-2 d-grid">
-                        <button id="activeJobsBtn" class="btn btn-primary" onclick="searchActiveJobs()">
-                            <i class="fas fa-search"></i> Find Jobs
-                        </button>
-                    </div>
-                </div>
-                <div id="activeJobsMeta" class="mt-3 text-muted small d-none"></div>
-                <div id="activeJobsResults" class="mt-3"></div>
-            </div>
-        </div>
-    </div>
 
     <div id="complianceResults" class="compliance-results d-none">
         <div class="results-grid">
@@ -351,80 +313,6 @@
         });
         html += '</div>';
         content.innerHTML = html;
-    }
-
-    async function searchActiveJobs() {
-        const btn = document.getElementById('activeJobsBtn');
-        const title = (document.getElementById('activeJobsTitle').value || '').trim();
-        const location = (document.getElementById('activeJobsLocation').value || 'United States').trim();
-        const limit = parseInt(document.getElementById('activeJobsLimit').value || '10', 10);
-        const resultsEl = document.getElementById('activeJobsResults');
-        const metaEl = document.getElementById('activeJobsMeta');
-
-        if (!title) {
-            showAlert('Please enter a job role/title.', 'warning');
-            return;
-        }
-
-        btn.disabled = true;
-        const original = btn.innerHTML;
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Searching...';
-        resultsEl.innerHTML = '';
-        metaEl.classList.add('d-none');
-
-        try {
-            const url = `/analysis/api/active-jobs?title=${encodeURIComponent(title)}&location=${encodeURIComponent(location)}&limit=${encodeURIComponent(limit)}`;
-            const response = await fetch(url);
-            const result = await response.json();
-
-            if (!result.success) {
-                showAlert(result.error || 'Failed to fetch active jobs.', 'danger');
-                return;
-            }
-
-            const data = result.data || {};
-            const jobs = Array.isArray(data.jobs) ? data.jobs : [];
-
-            metaEl.textContent = `Found ${jobs.length} active jobs${data.query ? ` for "${data.query.title}" in ${data.query.location}` : ''}.`;
-            metaEl.classList.remove('d-none');
-
-            if (jobs.length === 0) {
-                resultsEl.innerHTML = '<div class="alert alert-info mb-0">No active jobs found for this search.</div>';
-                return;
-            }
-
-            let html = '<div class="list-group">';
-            jobs.forEach(job => {
-                const safeTitle = escapeHtml(job.title || 'Untitled Role');
-                const safeCompany = escapeHtml(job.company || 'Unknown Company');
-                const safeLocation = escapeHtml(job.location || 'Location not specified');
-                const safePosted = escapeHtml(job.posted || 'Recently');
-                const safeSource = escapeHtml(job.source || 'RapidAPI');
-                const safeSnippet = escapeHtml(job.snippet || '');
-                const apply = job.apply_url ? `<a href="${escapeHtml(job.apply_url)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary">Apply</a>` : '';
-
-                html += `
-                <div class="list-group-item py-3">
-                    <div class="d-flex w-100 justify-content-between align-items-start">
-                        <div class="pe-3">
-                            <h6 class="mb-1">${safeTitle}</h6>
-                            <div class="small text-muted mb-1">${safeCompany} • ${safeLocation}</div>
-                            <div class="small text-muted mb-2">Posted: ${safePosted} • Source: ${safeSource}</div>
-                            ${safeSnippet ? `<div class="small">${safeSnippet}</div>` : ''}
-                        </div>
-                        <div>${apply}</div>
-                    </div>
-                </div>`;
-            });
-            html += '</div>';
-            resultsEl.innerHTML = html;
-
-        } catch (error) {
-            showAlert('Failed to load active jobs. Please try again.', 'danger');
-        } finally {
-            btn.disabled = false;
-            btn.innerHTML = original;
-        }
     }
 
     function uploadNewCV() {
