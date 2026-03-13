@@ -7,6 +7,7 @@ No inference, guessing, or assumptions allowed
 import re
 import json
 from data.database import get_db_connection
+from services.openrouter_cv_service import OpenRouterCVService
 
 class CVEssentialsComplianceService:
     """
@@ -87,8 +88,7 @@ class CVEssentialsComplianceService:
     
     def evaluate_cv_compliance(self, cv_upload_id):
         """
-        Evaluate CV compliance with minimum professional standards
-        Returns strict compliance score based only on detected content
+        Evaluate CV compliance using AI-first analysis.
         """
         try:
             # Get CV data
@@ -112,64 +112,34 @@ class CVEssentialsComplianceService:
                     'success': False,
                     'error': 'CV analysis failed - insufficient or unreadable text content (less than 50 characters)'
                 }
-            
-            # Evaluate each section
-            contact_score, contact_details = self._evaluate_contact_info(cv_text, cv_data)
-            education_score, education_details = self._evaluate_education_section(cv_text)
-            skills_score, skills_details = self._evaluate_skills_section(cv_text, cv_data)
-            experience_score, experience_details = self._evaluate_experience_projects(cv_text)
-            ats_score, ats_details = self._evaluate_ats_structure(cv_text)
-            certification_score, certification_details = self._evaluate_certifications(cv_text, cv_data)
-            
-            # Calculate final score (max 100)
-            raw_score = contact_score + education_score + skills_score + experience_score + ats_score + certification_score
-            final_score = min(100, round(raw_score))  # Cap at 100%
-            
-            # Determine compliance status
+
+            # AI-based deep compliance analysis
+            ai_service = OpenRouterCVService()
+            ai_analysis = ai_service.analyze_cv_compliance(
+                cv_text,
+                {
+                    'cv_filename': cv_data.get('original_filename', 'Unknown')
+                }
+            )
+
+            final_score = ai_analysis.get('ats_readiness_score')
+            if final_score is None:
+                final_score = 0
+            final_score = int(max(0, min(100, round(final_score))))
+
             if final_score < 50:
-                status = "Does not meet minimum CV requirements"
+                status = "Needs major improvement"
             elif final_score < 75:
-                status = "Partially meets CV requirements"
+                status = "Moderate readiness"
             else:
-                status = "Meets minimum professional standards"
-            
-            # Generate section checklist
-            section_checklist = self._generate_section_checklist(
-                contact_details, education_details, skills_details, experience_details, ats_details, certification_details
-            )
-            
-            # Generate missing essentials
-            missing_essentials = self._generate_missing_essentials(
-                contact_details, education_details, skills_details, experience_details, certification_details
-            )
-            
-            # Generate improvement tips
-            improvement_tips = self._generate_improvement_tips(missing_essentials)
+                status = "High ATS readiness"
             
             return {
                 'success': True,
                 'compliance': {
                     'final_score': final_score,
                     'status': status,
-                    'section_scores': {
-                        'contact_info': contact_score,
-                        'education': education_score,
-                        'skills': skills_score,
-                        'experience_projects': experience_score,
-                        'ats_structure': ats_score,
-                        'certifications': certification_score
-                    },
-                    'section_details': {
-                        'contact_info': contact_details,
-                        'education': education_details,
-                        'skills': skills_details,
-                        'experience_projects': experience_details,
-                        'ats_structure': ats_details,
-                        'certifications': certification_details
-                    },
-                    'section_checklist': section_checklist,
-                    'missing_essentials': missing_essentials,
-                    'improvement_tips': improvement_tips,
+                    'ai_analysis': ai_analysis,
                     'analysis_timestamp': cv_data.get('upload_date'),
                     'cv_filename': cv_data.get('original_filename', 'Unknown')
                 }

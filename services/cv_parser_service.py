@@ -46,10 +46,64 @@ class CVParserService:
         
         if file_extension == 'pdf':
             return self.extract_text_from_pdf(file_path)
-        elif file_extension in ['docx', 'doc']:
+        elif file_extension == 'docx':
             return self.extract_text_from_docx(file_path)
+        elif file_extension == 'doc':
+            raise Exception("Legacy .doc files are not supported. Please convert to .docx or PDF.")
         else:
             raise Exception(f"Unsupported file format: {file_extension}")
+
+    def _fallback_parse_from_text(self, raw_text):
+        """Fallback parser when AI extraction is unavailable."""
+        lower_text = raw_text.lower()
+
+        skill_keywords = [
+            'python', 'java', 'javascript', 'typescript', 'c++', 'c#', 'go', 'sql',
+            'html', 'css', 'react', 'angular', 'vue', 'node.js', 'nodejs', 'flask',
+            'django', 'fastapi', 'spring', 'mongodb', 'postgresql', 'mysql', 'redis',
+            'aws', 'azure', 'gcp', 'docker', 'kubernetes', 'git', 'linux', 'tensorflow',
+            'pytorch', 'pandas', 'numpy', 'scikit-learn', 'spark', 'tableau', 'power bi'
+        ]
+
+        found_skills = []
+        seen = set()
+        for skill in skill_keywords:
+            if skill in lower_text and skill not in seen:
+                seen.add(skill)
+                found_skills.append({
+                    'skill_name': skill.replace('nodejs', 'Node.js').upper() if len(skill) <= 3 else skill.title(),
+                    'category': 'Technical Skills',
+                    'subcategory': 'Technical',
+                    'confidence_score': 0.6,
+                    'match_count': 1,
+                    'weight': 0.6
+                })
+
+        years_match = re.search(r'(\d{1,2})\+?\s*(?:years|yrs)', lower_text)
+        experience_years = float(years_match.group(1)) if years_match else 0
+
+        if re.search(r'\b(ph\.?d|doctorate)\b', lower_text):
+            education_level = 'PhD'
+        elif re.search(r'\b(m\.?tech|m\.?s\.?|master|mba)\b', lower_text):
+            education_level = 'Masters'
+        elif re.search(r'\b(b\.?tech|b\.?e\.?|bachelor)\b', lower_text):
+            education_level = 'Bachelors'
+        elif re.search(r'\b(diploma)\b', lower_text):
+            education_level = 'Diploma'
+        else:
+            education_level = 'Not Specified'
+
+        return {
+            'success': True,
+            'extracted_skills': found_skills,
+            'experience_years': experience_years,
+            'education_level': education_level,
+            'certifications': [],
+            'projects': [],
+            'tools_technologies': [s['skill_name'] for s in found_skills[:15]],
+            'skill_count': len(found_skills),
+            'text_length': len(raw_text)
+        }
     
     def parse_cv(self, file_path, cv_upload_id):
         """Main method to parse CV using OpenRouter AI"""
@@ -62,9 +116,9 @@ class CVParserService:
             
             # Use OpenRouter AI to extract all structured data
             ai_result = self.ai_service.parse_cv_with_ai(raw_text)
-            
             if not ai_result['success']:
-                raise Exception(f"AI parsing failed: {ai_result.get('error', 'Unknown error')}")
+                print(f"⚠ AI parsing failed, using fallback parser: {ai_result.get('error', 'Unknown error')}")
+                ai_result = self._fallback_parse_from_text(raw_text)
             
             extracted_skills = ai_result['extracted_skills']
             experience_years = ai_result['experience_years']

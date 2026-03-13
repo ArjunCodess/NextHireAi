@@ -3241,18 +3241,19 @@
         // KPI Cards
         document.getElementById('liveJobCount').textContent = data.job_count.toLocaleString('en-IN');
         
+        const rupeeSymbol = '\u20B9';
         const avgLakhs = (data.salary.average / 100000).toFixed(1);
-        document.getElementById('liveAvgSalary').textContent = 'â‚¹' + avgLakhs + ' L';
+        document.getElementById('liveAvgSalary').textContent = rupeeSymbol + avgLakhs + ' L';
         document.getElementById('liveDemandLevel').textContent = data.demand_level;
 
-        const trendArrow = data.demand_trend.direction === 'up' ? 'â†‘' : 'â†’';
+        const trendArrow = data.demand_trend.direction === 'up' ? '\u2191' : '\u2192';
         document.getElementById('liveGrowthRate').textContent = trendArrow + ' ' + data.growth_rate + '%';
 
         // Salary Range Bar
         const minLakhs = (data.salary.min / 100000).toFixed(1);
         const maxLakhs = (data.salary.max / 100000).toFixed(1);
-        document.getElementById('liveMinSalary').textContent = 'â‚¹' + minLakhs + ' L';
-        document.getElementById('liveMaxSalary').textContent = 'â‚¹' + maxLakhs + ' L';
+        document.getElementById('liveMinSalary').textContent = rupeeSymbol + minLakhs + ' L';
+        document.getElementById('liveMaxSalary').textContent = rupeeSymbol + maxLakhs + ' L';
 
         // Position the average marker
         const range = data.salary.max - data.salary.min;

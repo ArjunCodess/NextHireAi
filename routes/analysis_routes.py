@@ -629,6 +629,43 @@ def get_live_market_data():
             'error': str(e)
         }), 500
 
+
+@analysis_bp.route('/api/active-jobs')
+@require_auth
+def get_active_jobs():
+    """Search active jobs using RapidAPI Active Jobs DB."""
+    try:
+        title = request.args.get('title', '').strip()
+        location = request.args.get('location', 'United States').strip()
+        offset = request.args.get('offset', 0, type=int)
+        limit = request.args.get('limit', 10, type=int)
+
+        if not title:
+            return jsonify({
+                'success': False,
+                'error': 'Job title is required'
+            }), 400
+
+        from services.job_market_service import JobMarketService
+        service = JobMarketService()
+        data = service.get_active_jobs(title=title, location=location, offset=offset, limit=limit)
+
+        if data.get('error'):
+            return jsonify({
+                'success': False,
+                'error': data['error']
+            }), 500
+
+        return jsonify({
+            'success': True,
+            'data': data
+        })
+    except Exception as e:
+        return jsonify({
+            'success': False,
+            'error': str(e)
+        }), 500
+
         
 @analysis_bp.route('/api/skill-details')
 @require_auth

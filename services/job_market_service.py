@@ -8,6 +8,10 @@ import time
 import requests
 import random
 from datetime import datetime
+from dotenv import load_dotenv
+
+
+load_dotenv()
 
 
 class JobMarketService:
@@ -502,3 +506,203 @@ class JobMarketService:
             }
             for i, w in enumerate(weights)
         ]
+
+    def get_active_jobs(self, title, location='United States', offset=0, limit=10):
+        """Fetch active job listings from RapidAPI Active Jobs DB endpoint."""
+        title = (title or '').strip()
+        location = (location or 'United States').strip()
+        offset = max(0, int(offset or 0))
+        limit = max(1, min(25, int(limit or 10)))
+
+        cache_key = f"active_jobs_{title}_{location}_{offset}_{limit}"
+        cached = self._get_cache(cache_key)
+        if cached:
+            return cached
+
+        rapidapi_key = os.environ.get('RAPIDAPI_KEY', '')
+        rapidapi_key_backup = os.environ.get('RAPIDAPI_KEY_BACKUP', '')
+        rapidapi_host = os.environ.get('RAPIDAPI_HOST', 'active-jobs-db.p.rapidapi.com')
+        base_url = os.environ.get(
+            'RAPIDAPI_ACTIVE_JOBS_URL',
+            f"https://{rapidapi_host}/active-ats-1h"
+        )
+
+        if not rapidapi_key and not rapidapi_key_backup:
+            return {
+                'source': 'rapidapi_active_jobs',
+                'query': {'title': title, 'location': location, 'offset': offset, 'limit': limit},
+                'total_results': 0,
+                'jobs': [],
+                'error': 'RapidAPI key is not configured'
+            }
+
+        keys_to_try = []
+        for candidate in [rapidapi_key, rapidapi_key_backup]:
+            if not candidate:
+                continue
+            keys_to_try.append(candidate)
+            # Some copied keys accidentally include one extra leading character.
+            if candidate.startswith('cc'):
+                keys_to_try.append(candidate[1:])
+
+        # Deduplicate while preserving order
+        deduped = []
+        seen = set()
+        for k in keys_to_try:
+            if k in seen:
+                continue
+            deduped.append(k)
+            seen.add(k)
+
+        params = {
+            'offset': offset,
+            'title_filter': f'"{title}"' if title else '',
+            'location_filter': f'"{location}"',
+            'description_type': 'text'
+        }
+
+        payload = None
+        last_error = None
+        for key in deduped:
+            headers = {
+                'x-rapidapi-key': key,
+                'x-rapidapi-host': rapidapi_host,
+                'Content-Type': 'application/json'
+            }
+            try:
+                response = requests.get(base_url, headers=headers, params=params, timeout=20)
+                response.raise_for_status()
+                payload = response.json()
+                break
+            except requests.exceptions.HTTPError as e:
+                last_error = str(e)
+                if response.status_code in (401, 403):
+                    continue
+                return {
+                    'source': 'rapidapi_active_jobs',
+                    'query': {'title': title, 'location': location, 'offset': offset, 'limit': limit},
+                    'total_results': 0,
+                    'jobs': [],
+                    'error': f'RapidAPI request failed: {str(e)}'
+                }
+            except Exception as e:
+                return {
+                    'source': 'rapidapi_active_jobs',
+                    'query': {'title': title, 'location': location, 'offset': offset, 'limit': limit},
+                    'total_results': 0,
+                    'jobs': [],
+                    'error': f'RapidAPI request failed: {str(e)}'
+                }
+
+        if payload is None:
+            fallback_data = self._fetch_active_jobs_from_adzuna(title=title, location=location, offset=offset, limit=limit)
+            if fallback_data:
+                return fallback_data
+            return {
+                'source': 'rapidapi_active_jobs',
+                'query': {'title': title, 'location': location, 'offset': offset, 'limit': limit},
+                'total_results': 0,
+                'jobs': [],
+                'error': f'RapidAPI authorization failed. Please verify RAPIDAPI_KEY. Last error: {last_error}'
+            }
+
+        raw_items = []
+        if isinstance(payload, list):
+            raw_items = payload
+        elif isinstance(payload, dict):
+            for key in ('jobs', 'data', 'results', 'items'):
+                if isinstance(payload.get(key), list):
+                    raw_items = payload.get(key)
+                    break
+
+        jobs = []
+        for item in raw_items[:limit]:
+            if not isinstance(item, dict):
+                continue
+
+            title_val = item.get('title') or item.get('job_title') or item.get('name') or 'Untitled Role'
+            company_val = item.get('company') or item.get('company_name') or item.get('organization') or 'Unknown Company'
+            location_val = item.get('location') or item.get('city') or item.get('country') or 'Location not specified'
+            posted_val = item.get('date_posted') or item.get('posted_at') or item.get('created_at') or ''
+            source_val = item.get('source') or item.get('site') or 'RapidAPI'
+
+            apply_url = ''
+            for key in ('url', 'job_url', 'job_link', 'apply_url', 'link'):
+                if item.get(key):
+                    apply_url = item.get(key)
+                    break
+
+            snippet = item.get('description') or item.get('snippet') or item.get('job_description') or ''
+            if snippet and len(snippet) > 260:
+                snippet = snippet[:257] + '...'
+
+            jobs.append({
+                'title': str(title_val),
+                'company': str(company_val),
+                'location': str(location_val),
+                'posted': str(posted_val),
+                'source': str(source_val),
+                'apply_url': str(apply_url),
+                'snippet': str(snippet)
+            })
+
+        result = {
+            'source': 'rapidapi_active_jobs',
+            'query': {'title': title, 'location': location, 'offset': offset, 'limit': limit},
+            'total_results': len(raw_items),
+            'jobs': jobs
+        }
+        self._set_cache(cache_key, result)
+        return result
+
+    def _fetch_active_jobs_from_adzuna(self, title, location, offset, limit):
+        """Fallback active jobs source from Adzuna when RapidAPI is unavailable."""
+        if not self.adzuna_app_id or not self.adzuna_app_key:
+            return None
+
+        try:
+            country = 'in'
+            loc_lower = (location or '').lower()
+            if 'united states' in loc_lower or loc_lower in ('us', 'usa'):
+                country = 'us'
+            elif 'united kingdom' in loc_lower or loc_lower in ('uk', 'gb'):
+                country = 'gb'
+
+            page = max(1, (offset // max(1, limit)) + 1)
+            url = f"{self.ADZUNA_BASE_URL}/{country}/search/{page}"
+            params = {
+                'app_id': self.adzuna_app_id,
+                'app_key': self.adzuna_app_key,
+                'what': title,
+                'where': location,
+                'results_per_page': limit,
+                'content-type': 'application/json'
+            }
+            response = requests.get(url, params=params, timeout=15)
+            response.raise_for_status()
+            payload = response.json()
+
+            results = payload.get('results', [])
+            jobs = []
+            for item in results:
+                company = item.get('company', {}).get('display_name', 'Unknown Company')
+                location_obj = item.get('location', {})
+                location_name = location_obj.get('display_name', location or 'Location not specified')
+                jobs.append({
+                    'title': str(item.get('title', 'Untitled Role')),
+                    'company': str(company),
+                    'location': str(location_name),
+                    'posted': str(item.get('created', 'Recently')),
+                    'source': 'Adzuna',
+                    'apply_url': str(item.get('redirect_url', '')),
+                    'snippet': str(item.get('description', '')[:260] + '...' if item.get('description') and len(item.get('description')) > 260 else item.get('description', ''))
+                })
+
+            return {
+                'source': 'adzuna_active_jobs_fallback',
+                'query': {'title': title, 'location': location, 'offset': offset, 'limit': limit},
+                'total_results': int(payload.get('count', len(jobs))),
+                'jobs': jobs
+            }
+        except Exception:
+            return None

@@ -15,7 +15,7 @@ from routes.auth_routes import require_auth
 cv_bp = Blueprint('cv', __name__)
 
 # Allowed file extensions
-ALLOWED_EXTENSIONS = {'pdf', 'doc', 'docx'}
+ALLOWED_EXTENSIONS = {'pdf', 'docx'}
 MAX_FILE_SIZE = 16 * 1024 * 1024  # 16MB
 
 def allowed_file(filename):
@@ -57,7 +57,7 @@ def upload_cv():
         if not allowed_file(file.filename):
             return jsonify({
                 'success': False,
-                'error': 'Invalid file type. Please upload PDF, DOC, or DOCX files only.'
+                'error': 'Invalid file type. Please upload PDF or DOCX files only.'
             }), 400
         
         # Check file size
