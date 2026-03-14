@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Database initialization script for SkillMatrix Platform
+Database initialization script for NextHire AI
 Run this script to set up the database with initial data
 """
 
@@ -357,7 +357,7 @@ def seed_company_preferences():
 
 def main():
     """Main initialization function"""
-    print("Initializing SkillMatrix Platform Database...")
+    print("Initializing NextHire AI Database...")
     print("=" * 50)
     
     # Initialize database schema

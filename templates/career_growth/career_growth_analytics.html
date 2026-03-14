@@ -1,6 +1,6 @@
-﻿{% extends "base.html" %}
+{% extends "base.html" %}
 
-{% block title %}Career Growth Analytics - SkillMatrix{% endblock %}
+{% block title %}Career Growth Analytics - NextHire AI{% endblock %}
 
 {% block content %}
 <div class="career-growth-container fade-in">
@@ -1383,7 +1383,7 @@
     }
 
     .modal-section ul li::before {
-        content: 'â–¸';
+        content: '▸';
         position: static;
         color: #667eea;
         font-size: 14px;
@@ -2073,9 +2073,9 @@
 
     // Debug function - call from console: window.debugHiringReadiness()
     window.debugHiringReadiness = function() {
-        console.log('\nðŸ› ========================================');
-        console.log('ðŸ› DEBUG: HIRING READINESS STATE');
-        console.log('ðŸ› ========================================');
+        console.log('\n🐛 ========================================');
+        console.log('🐛 DEBUG: HIRING READINESS STATE');
+        console.log('🐛 ========================================');
         console.log('Current Role:', document.getElementById('marketRole')?.value);
         console.log('Current Hiring Readiness Data:', currentHiringReadinessData);
         console.log('Data Available:', !!currentHiringReadinessData);
@@ -2086,7 +2086,7 @@
             console.log('  - Breakdown:', currentHiringReadinessData.breakdown);
         }
         console.log('Modal Display:', document.getElementById('hiringReadinessModal')?.style.display);
-        console.log('ðŸ› ========================================\n');
+        console.log('🐛 ========================================\n');
         return currentHiringReadinessData;
     };
 
@@ -2161,15 +2161,15 @@
     async function updateMarketData() {
         const role = document.getElementById('marketRole').value;
         
-        console.log('\nðŸ”„ ========================================');
-        console.log('ðŸ”„ UPDATE MARKET DATA TRIGGERED');
-        console.log('ðŸ”„ ========================================');
-        console.log('ðŸ“‹ Selected Role:', role);
-        console.log('â° Timestamp:', new Date().toISOString());
+        console.log('\n🔄 ========================================');
+        console.log('🔄 UPDATE MARKET DATA TRIGGERED');
+        console.log('🔄 ========================================');
+        console.log('📋 Selected Role:', role);
+        console.log('⏰ Timestamp:', new Date().toISOString());
         
         // If no role selected, don't proceed
         if (!role) {
-            console.warn('âš ï¸ No role selected, aborting');
+            console.warn('⚠️ No role selected, aborting');
             return;
         }
 
@@ -2404,7 +2404,7 @@
                         callbacks: {
                             afterLabel: function (context) {
                                 const skill = data.trending_skills[context.dataIndex];
-                                return skill.present_in_cv ? 'âœ… Present in your CV' : 'âš ï¸ Missing from your CV';
+                                return skill.present_in_cv ? '✅ Present in your CV' : '⚠️ Missing from your CV';
                             }
                         }
                     }
@@ -2449,9 +2449,9 @@
     }
 
     async function updateHiringReadiness(role) {
-        console.log(`\nðŸ”„ === UPDATING HIRING READINESS ===`);
-        console.log(`ðŸ“‹ Target Role: ${role}`);
-        console.log(`â° Timestamp: ${new Date().toISOString()}`);
+        console.log(`\n🔄 === UPDATING HIRING READINESS ===`);
+        console.log(`📋 Target Role: ${role}`);
+        console.log(`⏰ Timestamp: ${new Date().toISOString()}`);
         
         // Set loading state
         const currentReadinessEl = document.getElementById('currentReadiness');
@@ -2557,7 +2557,7 @@
             console.log('Target Role:', role);
             console.log('Current Readiness:', data.current_readiness + '%');
             console.log('Projected Readiness:', data.projected_readiness + '%');
-            console.log('Competitiveness:', data.competitiveness, 'â†’', data.projected_competitiveness);
+            console.log('Competitiveness:', data.competitiveness, '→', data.projected_competitiveness);
             console.log('Breakdown:', data.breakdown);
             console.log('Improvements:', data.improvements);
             console.log('Has CV:', data.has_cv);
@@ -2576,19 +2576,19 @@
                 timestamp: new Date().toISOString()
             };
             
-            console.log('ðŸ’¾ ========================================');
-            console.log('ðŸ’¾ STORED HIRING READINESS DATA');
-            console.log('ðŸ’¾ ========================================');
+            console.log('💾 ========================================');
+            console.log('💾 STORED HIRING READINESS DATA');
+            console.log('💾 ========================================');
             console.log('Role:', currentHiringReadinessData.role);
             console.log('Current Score:', currentHiringReadinessData.current_readiness);
             console.log('Breakdown:', currentHiringReadinessData.breakdown);
             console.log('Timestamp:', currentHiringReadinessData.timestamp);
-            console.log('ðŸ’¾ ========================================\n');
-            console.log('ðŸ’¡ TIP: Call window.debugHiringReadiness() to check current state');
+            console.log('💾 ========================================\n');
+            console.log('💡 TIP: Call window.debugHiringReadiness() to check current state');
 
             // Update modal calculation if it's open
             if (document.getElementById('hiringReadinessModal').style.display === 'block') {
-                console.log('ðŸ”„ Modal is open, updating it now...');
+                console.log('🔄 Modal is open, updating it now...');
                 updateModalCalculationExample();
             }
 
@@ -2787,12 +2787,12 @@
 
     // Hiring Readiness Modal Functions
     function openHiringReadinessModal() {
-        console.log('ðŸ”“ Opening Hiring Readiness Modal');
-        console.log('ðŸ“Š Current Data:', currentHiringReadinessData);
+        console.log('🔓 Opening Hiring Readiness Modal');
+        console.log('📊 Current Data:', currentHiringReadinessData);
         
         // Check if we have data
         if (!currentHiringReadinessData) {
-            console.warn('âš ï¸ No hiring readiness data available yet. Fetching...');
+            console.warn('⚠️ No hiring readiness data available yet. Fetching...');
             const role = document.getElementById('marketRole').value;
             if (role) {
                 // Fetch data first, then open modal
@@ -2822,8 +2822,8 @@
     }
 
     function updateModalWithRoleData(role) {
-        console.log('ðŸ”„ Updating modal with role data:', role);
-        console.log('ðŸ“Š Current stored data:', currentHiringReadinessData);
+        console.log('🔄 Updating modal with role data:', role);
+        console.log('📊 Current stored data:', currentHiringReadinessData);
         
         // Update role indicator in modal header
         const roleIndicator = document.getElementById('modalRoleIndicator');
@@ -2838,13 +2838,13 @@
         if (modalTargetRole) {
             modalTargetRole.textContent = role;
         } else {
-            console.warn('âš ï¸ modalTargetRole element not found');
+            console.warn('⚠️ modalTargetRole element not found');
         }
         
         if (modalExampleRole) {
             modalExampleRole.textContent = role;
         } else {
-            console.warn('âš ï¸ modalExampleRole element not found');
+            console.warn('⚠️ modalExampleRole element not found');
         }
         
         // Update core skills based on role
@@ -2907,7 +2907,7 @@
     }
 
     function updateModalCalculationExample() {
-        console.log('ðŸ“Š === UPDATING MODAL CALCULATION ===');
+        console.log('📊 === UPDATING MODAL CALCULATION ===');
         console.log('Current Hiring Readiness Data:', currentHiringReadinessData);
         
         // Use stored hiring readiness data if available
@@ -2915,7 +2915,7 @@
             const data = currentHiringReadinessData;
             const breakdown = data.breakdown;
             
-            console.log('âœ… Using actual breakdown data:');
+            console.log('✅ Using actual breakdown data:');
             console.log('  - Skill Match:', breakdown.skill_match);
             console.log('  - ATS Compatibility:', breakdown.ats_compatibility);
             console.log('  - Experience Alignment:', breakdown.experience_alignment);
@@ -2933,7 +2933,7 @@
             const modalCompletenessScore = document.getElementById('modalCompletenessScore');
             const modalCompletenessScore2 = document.getElementById('modalCompletenessScore2');
             
-            console.log('ðŸ” Checking if modal elements exist:');
+            console.log('🔍 Checking if modal elements exist:');
             console.log('  - modalCurrentScore:', !!modalCurrentScore);
             console.log('  - modalSkillScore:', !!modalSkillScore);
             console.log('  - modalAtsScore:', !!modalAtsScore);
@@ -2942,7 +2942,7 @@
             
             if (modalCurrentScore) {
                 modalCurrentScore.textContent = data.current_readiness;
-                console.log('âœï¸ Set modalCurrentScore to:', data.current_readiness);
+                console.log('✏️ Set modalCurrentScore to:', data.current_readiness);
             }
             if (modalCurrentScore2) modalCurrentScore2.textContent = data.current_readiness;
             
@@ -2958,7 +2958,7 @@
             const experienceScore = breakdown.experience_alignment || 0;
             const completenessScore = breakdown.resume_completeness || 0;
             
-            console.log('ðŸ“ Setting component scores:');
+            console.log('📝 Setting component scores:');
             console.log('  - Skill Score:', skillScore);
             console.log('  - ATS Score:', atsScore);
             console.log('  - Experience Score:', experienceScore);
@@ -2967,22 +2967,22 @@
             // Update component scores with actual values
             if (modalSkillScore) {
                 modalSkillScore.textContent = skillScore;
-                console.log('âœï¸ Set modalSkillScore to:', skillScore);
+                console.log('✏️ Set modalSkillScore to:', skillScore);
             }
             if (modalSkillScore2) modalSkillScore2.textContent = skillScore;
             if (modalAtsScore) {
                 modalAtsScore.textContent = atsScore;
-                console.log('âœï¸ Set modalAtsScore to:', atsScore);
+                console.log('✏️ Set modalAtsScore to:', atsScore);
             }
             if (modalAtsScore2) modalAtsScore2.textContent = atsScore;
             if (modalCompletenessScore) {
                 modalCompletenessScore.textContent = completenessScore;
-                console.log('âœï¸ Set modalCompletenessScore to:', completenessScore);
+                console.log('✏️ Set modalCompletenessScore to:', completenessScore);
             }
             if (modalCompletenessScore2) modalCompletenessScore2.textContent = completenessScore;
             if (modalExperienceScore) {
                 modalExperienceScore.textContent = experienceScore;
-                console.log('âœï¸ Set modalExperienceScore to:', experienceScore);
+                console.log('✏️ Set modalExperienceScore to:', experienceScore);
             }
             if (modalExperienceScore2) modalExperienceScore2.textContent = experienceScore;
             
@@ -2999,7 +2999,7 @@
             document.getElementById('skillsTotalCalc').textContent = `${coreSkillsScore} + ${Math.round(secondarySkillsScore)} = ${skillScore}%`;
             
             const skillsContribution = (skillScore * 0.4).toFixed(1);
-            document.getElementById('skillsContribution').textContent = `${skillScore}% Ã— 40% = ${skillsContribution} points`;
+            document.getElementById('skillsContribution').textContent = `${skillScore}% × 40% = ${skillsContribution} points`;
             document.getElementById('skillsCalcFinal').textContent = skillsContribution;
             
             // Update breakdown details for ATS
@@ -3022,7 +3022,7 @@
             document.getElementById('atsTotalCalc').textContent = `${keywordsPoints} + ${sectionsPoints} + ${achievementsPoints} + ${verbsPoints} + ${formatPoints} = ${atsScore}%`;
             
             const atsContribution = (atsScore * 0.25).toFixed(1);
-            document.getElementById('atsContribution').textContent = `${atsScore}% Ã— 25% = ${atsContribution} points`;
+            document.getElementById('atsContribution').textContent = `${atsScore}% × 25% = ${atsContribution} points`;
             document.getElementById('atsCalcFinal').textContent = atsContribution;
             
             // Update breakdown details for Experience
@@ -3039,7 +3039,7 @@
             document.getElementById('experienceTotalCalc').textContent = `${yearsPoints} + ${positionsPoints} + ${relevancePoints} = ${experienceScore}%`;
             
             const experienceContribution = (experienceScore * 0.2).toFixed(1);
-            document.getElementById('experienceContribution').textContent = `${experienceScore}% Ã— 20% = ${experienceContribution} points`;
+            document.getElementById('experienceContribution').textContent = `${experienceScore}% × 20% = ${experienceContribution} points`;
             document.getElementById('experienceCalcFinal').textContent = experienceContribution;
             
             // Update breakdown details for Completeness
@@ -3059,7 +3059,7 @@
             document.getElementById('completenessTotalCalc').textContent = `${projectsPoints} + ${achievementsListPoints} + ${bulletsPoints} + ${criticalSectionsPoints} = ${completenessScore}%`;
             
             const completenessContribution = (completenessScore * 0.15).toFixed(2);
-            document.getElementById('completenessContribution').textContent = `${completenessScore}% Ã— 15% = ${completenessContribution} points`;
+            document.getElementById('completenessContribution').textContent = `${completenessScore}% × 15% = ${completenessContribution} points`;
             document.getElementById('completenessCalcFinal').textContent = completenessContribution;
             
             // Update final total
@@ -3181,9 +3181,9 @@
             document.getElementById('modalCurrentCompetitiveness').textContent = currentComp;
             document.getElementById('modalProjectedCompetitiveness').textContent = projectedComp;
             
-            console.log('âœ… Modal updated with actual data');
+            console.log('✅ Modal updated with actual data');
         } else {
-            console.warn('âš ï¸ No hiring readiness data available - showing loading state');
+            console.warn('⚠️ No hiring readiness data available - showing loading state');
             // Show loading or placeholder state
             document.getElementById('modalCurrentScore').textContent = '...';
             document.getElementById('modalCurrentScore2').textContent = '...';
@@ -3529,7 +3529,7 @@
                                     <strong>Total Skills Score:</strong> <span id="skillsTotalCalc">42 + 0 = 42%</span>
                                 </div>
                                 <div class="breakdown-contribution">
-                                    <strong>Contribution to Overall:</strong> <span id="skillsContribution">42% Ã— 40% = 16.8 points</span>
+                                    <strong>Contribution to Overall:</strong> <span id="skillsContribution">42% × 40% = 16.8 points</span>
                                 </div>
                             </div>
                         </div>
@@ -3576,7 +3576,7 @@
                                     <strong>Total ATS Score:</strong> <span id="atsTotalCalc">18 + 19 + 10 + 9 + 4 = 60%</span>
                                 </div>
                                 <div class="breakdown-contribution">
-                                    <strong>Contribution to Overall:</strong> <span id="atsContribution">60% Ã— 25% = 15 points</span>
+                                    <strong>Contribution to Overall:</strong> <span id="atsContribution">60% × 25% = 15 points</span>
                                 </div>
                             </div>
                         </div>
@@ -3609,7 +3609,7 @@
                                     <strong>Total Experience Score:</strong> <span id="experienceTotalCalc">20 + 10 + 15 = 45%</span>
                                 </div>
                                 <div class="breakdown-contribution">
-                                    <strong>Contribution to Overall:</strong> <span id="experienceContribution">45% Ã— 20% = 9 points</span>
+                                    <strong>Contribution to Overall:</strong> <span id="experienceContribution">45% × 20% = 9 points</span>
                                 </div>
                             </div>
                         </div>
@@ -3649,13 +3649,13 @@
                                     <strong>Total Completeness Score:</strong> <span id="completenessTotalCalc">10 + 20 + 10 + 15 = 55%</span>
                                 </div>
                                 <div class="breakdown-contribution">
-                                    <strong>Contribution to Overall:</strong> <span id="completenessContribution">55% Ã— 15% = 8.25 points</span>
+                                    <strong>Contribution to Overall:</strong> <span id="completenessContribution">55% × 15% = 8.25 points</span>
                                 </div>
                             </div>
                         </div>
 
                         <div class="formula-simple">
-                            <strong>Your Score = </strong> (Skills Ã— 40%) + (ATS Ã— 25%) + (Experience Ã— 20%) + (Completeness Ã— 15%)
+                            <strong>Your Score = </strong> (Skills × 40%) + (ATS × 25%) + (Experience × 20%) + (Completeness × 15%)
                             <div class="final-calculation">
                                 = (<span id="skillsCalcFinal">16.8</span> + <span id="atsCalcFinal">15</span> + <span id="experienceCalcFinal">9</span> + <span id="completenessCalcFinal">8.25</span>) = <strong><span id="totalScoreFinal">49</span>%</strong>
                             </div>
@@ -3725,7 +3725,7 @@
                                         <span class="logic-then">THEN +8 points available</span>
                                     </div>
                                     <div class="improvement-result">
-                                        <span class="result-badge success">âœ“ Can Improve: +8 points</span>
+                                        <span class="result-badge success">✓ Can Improve: +8 points</span>
                                     </div>
                                 </div>
 
@@ -3739,7 +3739,7 @@
                                         <span class="logic-then">THEN +6 points available</span>
                                     </div>
                                     <div class="improvement-result">
-                                        <span class="result-badge success">âœ“ Can Improve: +6 points</span>
+                                        <span class="result-badge success">✓ Can Improve: +6 points</span>
                                     </div>
                                 </div>
 
@@ -3753,7 +3753,7 @@
                                         <span class="logic-then">THEN +5 points available</span>
                                     </div>
                                     <div class="improvement-result">
-                                        <span class="result-badge success">âœ“ Can Improve: +5 points</span>
+                                        <span class="result-badge success">✓ Can Improve: +5 points</span>
                                     </div>
                                 </div>
 
@@ -3767,7 +3767,7 @@
                                         <span class="logic-then">THEN +4 points available</span>
                                     </div>
                                     <div class="improvement-result">
-                                        <span class="result-badge success">âœ“ Can Improve: +4 points</span>
+                                        <span class="result-badge success">✓ Can Improve: +4 points</span>
                                     </div>
                                 </div>
 
@@ -3791,7 +3791,7 @@
                                     </ul>
                                     <div class="safety-calc">
                                         <strong>Realistic Improvement:</strong>
-                                        <span><span id="maxAllowedImprovement2">23</span> Ã— ~85% â‰ˆ <span id="modalImprovementGain4">14</span> points</span>
+                                        <span><span id="maxAllowedImprovement2">23</span> × ~85% ≈ <span id="modalImprovementGain4">14</span> points</span>
                                     </div>
                                 </div>
 
@@ -3885,7 +3885,7 @@
                         </div>
                         <div class="your-position">
                             <strong>Your Position:</strong> 
-                            <span id="modalCurrentCompetitiveness">Medium</span> â†’ 
+                            <span id="modalCurrentCompetitiveness">Medium</span> → 
                             <span id="modalProjectedCompetitiveness">High</span> (after improvements)
                         </div>
                     </div>
@@ -3933,7 +3933,7 @@
                         </div>
                         <div class="calculation-example">
                             <strong>Example:</strong> If you have 3/5 core skills and 2/7 secondary skills:
-                            <br>Score = (3/5 Ã— 70) + (2/7 Ã— 30) = 42 + 8.6 = 50.6/100
+                            <br>Score = (3/5 × 70) + (2/7 × 30) = 42 + 8.6 = 50.6/100
                         </div>
                     </div>
 
@@ -4032,11 +4032,11 @@
                             <div class="action-steps">
                                 <h5>Quick Fixes:</h5>
                                 <ul>
-                                    <li>âœ… Add role-specific keywords throughout your CV</li>
-                                    <li>âœ… Quantify achievements with numbers (e.g., "Improved performance by 40%")</li>
-                                    <li>âœ… Use action verbs (developed, implemented, optimized, led)</li>
-                                    <li>âœ… Ensure clear section headings (Experience, Skills, Education)</li>
-                                    <li>âœ… Add 5-10 bullet points describing your work</li>
+                                    <li>✅ Add role-specific keywords throughout your CV</li>
+                                    <li>✅ Quantify achievements with numbers (e.g., "Improved performance by 40%")</li>
+                                    <li>✅ Use action verbs (developed, implemented, optimized, led)</li>
+                                    <li>✅ Ensure clear section headings (Experience, Skills, Education)</li>
+                                    <li>✅ Add 5-10 bullet points describing your work</li>
                                 </ul>
                             </div>
                         </div>
@@ -4053,11 +4053,11 @@
                             <div class="action-steps">
                                 <h5>Project Strategy:</h5>
                                 <ul>
-                                    <li>ðŸš€ Build 2-3 projects using your target role skills</li>
-                                    <li>ðŸ“Š Include quantified results (users, performance, scale)</li>
-                                    <li>ðŸ”— Host projects on GitHub with good documentation</li>
-                                    <li>ðŸ’¼ Add projects to your CV with technical details</li>
-                                    <li>ðŸ† Highlight achievements and problem-solving</li>
+                                    <li>🚀 Build 2-3 projects using your target role skills</li>
+                                    <li>📊 Include quantified results (users, performance, scale)</li>
+                                    <li>🔗 Host projects on GitHub with good documentation</li>
+                                    <li>💼 Add projects to your CV with technical details</li>
+                                    <li>🏆 Highlight achievements and problem-solving</li>
                                 </ul>
                             </div>
                         </div>
@@ -4074,10 +4074,10 @@
                             <div class="action-steps">
                                 <h5>Experience Optimization:</h5>
                                 <ul>
-                                    <li>ðŸ“ Rewrite job descriptions to highlight relevant skills</li>
-                                    <li>ðŸŽ¯ Use role-specific keywords in experience descriptions</li>
-                                    <li>ðŸ“ˆ Quantify your impact and achievements</li>
-                                    <li>ðŸ”„ Reframe responsibilities to match target role</li>
+                                    <li>📝 Rewrite job descriptions to highlight relevant skills</li>
+                                    <li>🎯 Use role-specific keywords in experience descriptions</li>
+                                    <li>📈 Quantify your impact and achievements</li>
+                                    <li>🔄 Reframe responsibilities to match target role</li>
                                 </ul>
                             </div>
                         </div>
@@ -4087,10 +4087,10 @@
                         <h4><i class="fas fa-exclamation-triangle"></i> What You Cannot Improve Quickly</h4>
                         <div class="warning-box">
                             <ul>
-                                <li>âŒ <strong>Years of Experience</strong>: Takes time, cannot be faked</li>
-                                <li>âŒ <strong>Deep Expertise</strong>: Requires months/years of practice</li>
-                                <li>âŒ <strong>Industry Knowledge</strong>: Comes with real-world experience</li>
-                                <li>âŒ <strong>Leadership Experience</strong>: Needs actual management roles</li>
+                                <li>❌ <strong>Years of Experience</strong>: Takes time, cannot be faked</li>
+                                <li>❌ <strong>Deep Expertise</strong>: Requires months/years of practice</li>
+                                <li>❌ <strong>Industry Knowledge</strong>: Comes with real-world experience</li>
+                                <li>❌ <strong>Leadership Experience</strong>: Needs actual management roles</li>
                             </ul>
                             <p class="warning-note">
                                 <i class="fas fa-lightbulb"></i> 
@@ -4119,13 +4119,13 @@
                                 <h4><i class="fas fa-tachometer-alt"></i> Quick Wins (ATS Optimization)</h4>
                                 <div class="timeline-impact">Expected Gain: +6-8 points</div>
                                 <ul>
-                                    <li>âœ… Add role-specific keywords to your CV</li>
-                                    <li>âœ… Quantify existing achievements with numbers</li>
-                                    <li>âœ… Improve CV formatting and structure</li>
-                                    <li>âœ… Add action verbs to job descriptions</li>
+                                    <li>✅ Add role-specific keywords to your CV</li>
+                                    <li>✅ Quantify existing achievements with numbers</li>
+                                    <li>✅ Improve CV formatting and structure</li>
+                                    <li>✅ Add action verbs to job descriptions</li>
                                 </ul>
                                 <div class="timeline-result">
-                                    <strong>Result:</strong> 58% â†’ 64-66% (Medium to Medium+)
+                                    <strong>Result:</strong> 58% → 64-66% (Medium to Medium+)
                                 </div>
                             </div>
                         </div>
@@ -4136,13 +4136,13 @@
                                 <h4><i class="fas fa-code"></i> Core Skill Development</h4>
                                 <div class="timeline-impact">Expected Gain: +8-14 points</div>
                                 <ul>
-                                    <li>ðŸŽ¯ Focus on 1-2 missing core skills</li>
-                                    <li>ðŸ“š Take online courses (Coursera, Udemy)</li>
-                                    <li>ðŸ’» Practice with coding challenges</li>
-                                    <li>ðŸ”¨ Build 1-2 small projects</li>
+                                    <li>🎯 Focus on 1-2 missing core skills</li>
+                                    <li>📚 Take online courses (Coursera, Udemy)</li>
+                                    <li>💻 Practice with coding challenges</li>
+                                    <li>🔨 Build 1-2 small projects</li>
                                 </ul>
                                 <div class="timeline-result">
-                                    <strong>Result:</strong> 66% â†’ 72-80% (Medium+ to High)
+                                    <strong>Result:</strong> 66% → 72-80% (Medium+ to High)
                                 </div>
                             </div>
                         </div>
@@ -4153,13 +4153,13 @@
                                 <h4><i class="fas fa-project-diagram"></i> Portfolio Development</h4>
                                 <div class="timeline-impact">Expected Gain: +4-6 points</div>
                                 <ul>
-                                    <li>ðŸš€ Build 2-3 comprehensive projects</li>
-                                    <li>ðŸ“Š Include quantified results and metrics</li>
-                                    <li>ðŸ”— Host projects on GitHub with documentation</li>
-                                    <li>ðŸ’¼ Add projects to CV with technical details</li>
+                                    <li>🚀 Build 2-3 comprehensive projects</li>
+                                    <li>📊 Include quantified results and metrics</li>
+                                    <li>🔗 Host projects on GitHub with documentation</li>
+                                    <li>💼 Add projects to CV with technical details</li>
                                 </ul>
                                 <div class="timeline-result">
-                                    <strong>Result:</strong> 80% â†’ 84-86% (High to Very High)
+                                    <strong>Result:</strong> 80% → 84-86% (High to Very High)
                                 </div>
                             </div>
                         </div>
@@ -4170,10 +4170,10 @@
                                 <h4><i class="fas fa-polish"></i> Polish & Optimization</h4>
                                 <div class="timeline-impact">Expected Gain: +2-4 points</div>
                                 <ul>
-                                    <li>ðŸŽ¨ Refine project presentations</li>
-                                    <li>ðŸ“ Optimize CV based on job applications</li>
-                                    <li>ðŸ”„ Get feedback and iterate</li>
-                                    <li>ðŸŽ¯ Apply to target roles</li>
+                                    <li>🎨 Refine project presentations</li>
+                                    <li>📝 Optimize CV based on job applications</li>
+                                    <li>🔄 Get feedback and iterate</li>
+                                    <li>🎯 Apply to target roles</li>
                                 </ul>
                                 <div class="timeline-result">
                                     <strong>Final Result:</strong> 86-90% (Very High - Ready for top companies!)

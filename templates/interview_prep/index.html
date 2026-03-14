@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Interview Prep - SkillMatrix Platform{% endblock %}
+{% block title %}Interview Prep - NextHire AI{% endblock %}
 
 {% block extra_head %}
 <style>
@@ -67,6 +67,8 @@
     height: 10px;
     border-radius: 8px;
     background: rgba(224, 242, 254, 0.95);
+    transform-origin: 50% 50%;
+    animation: aiMouthIdle 3.2s ease-in-out infinite;
 }
 
 #aiAvatar.speaking .ai-avatar-shell {
@@ -76,6 +78,10 @@
 
 #aiAvatar.speaking .ai-avatar-core {
     filter: saturate(120%);
+}
+
+#aiAvatar.speaking .ai-avatar-core::after {
+    animation: aiMouthTalk 0.24s ease-in-out infinite;
 }
 
 @keyframes aiOrbitSpin {
@@ -92,6 +98,21 @@
     0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.3); }
     50% { transform: scale(1.05); box-shadow: 0 0 0 14px rgba(56, 189, 248, 0.06); }
     100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+}
+
+@keyframes aiMouthIdle {
+    0%, 88%, 100% { transform: scaleY(0.95) scaleX(1); }
+    92% { transform: scaleY(0.78) scaleX(1.04); }
+    96% { transform: scaleY(1.02) scaleX(0.98); }
+}
+
+@keyframes aiMouthTalk {
+    0% { transform: scaleY(0.62) scaleX(1.16); border-radius: 9px; }
+    20% { transform: scaleY(1.48) scaleX(0.86); border-radius: 10px; }
+    40% { transform: scaleY(0.74) scaleX(1.08); border-radius: 8px; }
+    60% { transform: scaleY(1.26) scaleX(0.9); border-radius: 11px; }
+    80% { transform: scaleY(0.68) scaleX(1.13); border-radius: 8px; }
+    100% { transform: scaleY(1.38) scaleX(0.88); border-radius: 10px; }
 }
 </style>
 {% endblock %}

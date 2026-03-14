@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}CV Maker - SkillMatrix Platform{% endblock %}
+{% block title %}CV Maker - NextHire AI{% endblock %}
 
 {% block content %}
 <div class="cvm-app">
@@ -344,13 +344,23 @@
             <!-- RIGHT PREVIEW -->
             <main class="cvm-preview-panel">
                 <div class="cvm-score-bar" id="scoreBar">
-                    <div class="cvm-score-badge" id="scoreBadge">0%</div>
-                    <span>Your resume score</span>
-                    <span class="cvm-score-fire">&#x1F525;</span>
+                    <div class="cvm-score-meta">
+                        <div class="cvm-score-badge" id="scoreBadge">0%</div>
+                        <span>Your resume score</span>
+                        <span class="cvm-score-fire">&#x1F525;</span>
+                    </div>
+                    <div class="cvm-zoom-tools">
+                        <button type="button" class="cvm-zoom-btn" onclick="previewZoomOut()" title="Zoom out"><i class="fas fa-minus"></i></button>
+                        <span id="zoomLabel">75%</span>
+                        <button type="button" class="cvm-zoom-btn" onclick="previewZoomIn()" title="Zoom in"><i class="fas fa-plus"></i></button>
+                        <button type="button" class="cvm-zoom-btn" onclick="previewZoomReset()" title="Reset zoom"><i class="fas fa-rotate-right"></i></button>
+                    </div>
                 </div>
                 <div class="cvm-preview-scroll">
-                    <div class="cvm-cv-page" id="cvDocument">
-                        <div class="cv-tpl celestial" id="cvInner"></div>
+                    <div class="cvm-cv-zoom-wrap" id="cvZoomWrap">
+                        <div class="cvm-cv-page" id="cvDocument">
+                            <div class="cv-tpl celestial" id="cvInner"></div>
+                        </div>
                     </div>
                 </div>
             </main>
@@ -369,6 +379,14 @@
 let currentTemplate = 'celestial';
 const wizSteps = ['contacts','experience','education','skills','summary','finalize'];
 let wizIdx = 0;
+let previewZoom = 0.75;
+let draggingSectionEl = null;
+let dragPlaceholderEl = null;
+const sectionOrderState = {
+    celestial: { main: [] },
+    galaxy: { left: [], right: [] },
+    astral: { main: [], sidebar: [] }
+};
 
 /* ========== STEP NAV ========== */
 window.goToStep = function(n) {
@@ -434,6 +452,8 @@ function getFullName() {
 }
 
 function refreshPreview() {
+    captureSectionOrder();
+
     const name = getFullName();
     const title = document.getElementById('jobTitle').value || 'Job Title';
     const email = document.getElementById('email').value;
@@ -476,8 +496,330 @@ function refreshPreview() {
     const inner = document.getElementById('cvInner');
     inner.className = 'cv-tpl '+t;
     inner.innerHTML = html;
+    enableInlineEditing();
+    enableSectionDragDrop();
+    applySavedSectionOrder();
+    applyPreviewZoom();
     updateScore();
 }
+
+function templateMode(){
+    if(currentTemplate==='celestial' || currentTemplate==='comet' || currentTemplate==='astralis') return 'celestial';
+    if(currentTemplate==='galaxy' || currentTemplate==='solstice' || currentTemplate==='orbit') return 'galaxy';
+    return 'astral';
+}
+
+function getSectionKey(section){
+    const heading = section.querySelector('h2, h3');
+    const txt = heading ? heading.textContent : '';
+    return txt.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
+
+function getSectionZones(){
+    const mode = templateMode();
+    const inner = document.getElementById('cvInner');
+    if(!inner) return [];
+
+    if(mode==='celestial'){
+        return [{ zone: 'main', container: inner, selector: '.cel-section' }];
+    }
+    if(mode==='galaxy'){
+        return [
+            { zone: 'left', container: inner.querySelector('.gal-left'), selector: '.gal-section' },
+            { zone: 'right', container: inner.querySelector('.gal-right'), selector: '.gal-section' }
+        ].filter(z => z.container);
+    }
+    return [
+        { zone: 'main', container: inner.querySelector('.ast-main'), selector: '.ast-sec' },
+        { zone: 'sidebar', container: inner.querySelector('.ast-sidebar'), selector: '.ast-sec' }
+    ].filter(z => z.container);
+}
+
+function captureSectionOrder(){
+    const mode = templateMode();
+    const zones = getSectionZones();
+    zones.forEach(({ zone, container, selector }) => {
+        const keys = Array.from(container.querySelectorAll(selector)).map(getSectionKey).filter(Boolean);
+        if(keys.length){
+            sectionOrderState[mode][zone] = keys;
+        }
+    });
+}
+
+function applySavedSectionOrder(){
+    const mode = templateMode();
+    const zones = getSectionZones();
+    const allSections = new Map();
+
+    zones.forEach(({ container, selector }) => {
+        container.querySelectorAll(selector).forEach(sec => {
+            const key = getSectionKey(sec);
+            if(key) allSections.set(key, sec);
+        });
+    });
+
+    zones.forEach(({ zone, container, selector }) => {
+        const saved = sectionOrderState[mode][zone] || [];
+        if(!saved.length) return;
+
+        saved.forEach(key => {
+            const sec = allSections.get(key);
+            if(sec) container.appendChild(sec);
+        });
+    });
+}
+
+function enableSectionDragDrop(){
+    const zones = getSectionZones();
+
+    const cleanupExistingPointerDrag = () => {
+        if(!draggingSectionEl) return;
+        draggingSectionEl.classList.remove('is-dragging', 'is-pointer-dragging');
+        draggingSectionEl.style.position = '';
+        draggingSectionEl.style.left = '';
+        draggingSectionEl.style.top = '';
+        draggingSectionEl.style.width = '';
+        draggingSectionEl.style.zIndex = '';
+        draggingSectionEl.style.pointerEvents = '';
+        if(dragPlaceholderEl && dragPlaceholderEl.parentNode){
+            dragPlaceholderEl.parentNode.insertBefore(draggingSectionEl, dragPlaceholderEl);
+            dragPlaceholderEl.parentNode.removeChild(dragPlaceholderEl);
+        }
+        draggingSectionEl = null;
+    };
+
+    zones.forEach(({ zone, container, selector }) => {
+        container.dataset.dragZone = zone;
+        container.dataset.sectionSelector = selector;
+        container.classList.add('cvm-drop-zone');
+
+        container.querySelectorAll(selector).forEach(section => {
+            const key = getSectionKey(section);
+            if(!key) return;
+
+            section.dataset.sectionKey = key;
+            section.dataset.dragZone = zone;
+            section.classList.add('cvm-draggable-section');
+            section.setAttribute('draggable', 'false');
+
+            const heading = section.querySelector('h2, h3');
+            if(heading && !heading.querySelector('.cvm-drag-handle')){
+                const handle = document.createElement('span');
+                handle.className = 'cvm-drag-handle';
+                handle.title = 'Drag section';
+                handle.innerHTML = '<i class="fas fa-grip-vertical"></i>';
+                heading.prepend(handle);
+            }
+
+            const handleEl = heading ? heading.querySelector('.cvm-drag-handle') : null;
+            if(!handleEl) return;
+
+            handleEl.onpointerdown = (ev) => {
+                ev.preventDefault();
+                ev.stopPropagation();
+
+                cleanupExistingPointerDrag();
+
+                draggingSectionEl = section;
+                section.classList.add('is-dragging', 'is-pointer-dragging');
+
+                if(!dragPlaceholderEl){
+                    dragPlaceholderEl = document.createElement('div');
+                    dragPlaceholderEl.className = 'cvm-drop-placeholder';
+                }
+                dragPlaceholderEl.style.height = `${Math.max(26, section.offsetHeight)}px`;
+
+                const rect = section.getBoundingClientRect();
+                const offsetX = ev.clientX - rect.left;
+                const offsetY = ev.clientY - rect.top;
+
+                section.parentNode.insertBefore(dragPlaceholderEl, section.nextSibling);
+                section.style.width = `${rect.width}px`;
+                section.style.position = 'fixed';
+                section.style.left = `${rect.left}px`;
+                section.style.top = `${rect.top}px`;
+                section.style.zIndex = '9999';
+                section.style.pointerEvents = 'none';
+
+                const moveAt = (x, y) => {
+                    section.style.left = `${x - offsetX}px`;
+                    section.style.top = `${y - offsetY}px`;
+
+                    const elAtPoint = document.elementFromPoint(x, y);
+                    const zoneEl = elAtPoint ? elAtPoint.closest('.cvm-drop-zone') : null;
+                    if(!zoneEl) return;
+
+                    document.querySelectorAll('.cvm-drop-zone').forEach(z => z.classList.remove('cvm-drop-active'));
+                    zoneEl.classList.add('cvm-drop-active');
+
+                    const secSelector = zoneEl.dataset.sectionSelector || '.cvm-draggable-section';
+                    const siblings = Array.from(zoneEl.querySelectorAll(secSelector))
+                        .filter(el => el !== section);
+
+                    let inserted = false;
+                    for(let i = 0; i < siblings.length; i++){
+                        const sRect = siblings[i].getBoundingClientRect();
+                        if(y < sRect.top + sRect.height / 2){
+                            zoneEl.insertBefore(dragPlaceholderEl, siblings[i]);
+                            inserted = true;
+                            break;
+                        }
+                    }
+                    if(!inserted){
+                        zoneEl.appendChild(dragPlaceholderEl);
+                    }
+                };
+
+                moveAt(ev.clientX, ev.clientY);
+
+                const onPointerMove = (e) => {
+                    moveAt(e.clientX, e.clientY);
+                };
+
+                const onPointerUp = () => {
+                    document.removeEventListener('pointermove', onPointerMove);
+                    document.removeEventListener('pointerup', onPointerUp);
+
+                    document.querySelectorAll('.cvm-drop-zone').forEach(z => z.classList.remove('cvm-drop-active'));
+
+                    section.classList.remove('is-dragging', 'is-pointer-dragging');
+                    section.style.position = '';
+                    section.style.left = '';
+                    section.style.top = '';
+                    section.style.width = '';
+                    section.style.zIndex = '';
+                    section.style.pointerEvents = '';
+
+                    if(dragPlaceholderEl && dragPlaceholderEl.parentNode){
+                        dragPlaceholderEl.parentNode.insertBefore(section, dragPlaceholderEl);
+                        dragPlaceholderEl.parentNode.removeChild(dragPlaceholderEl);
+                    }
+
+                    draggingSectionEl = null;
+                    captureSectionOrder();
+                };
+
+                document.addEventListener('pointermove', onPointerMove);
+                document.addEventListener('pointerup', onPointerUp);
+            };
+        });
+    });
+}
+
+function markEditable(selector, key){
+    document.querySelectorAll(selector).forEach(el => {
+        el.classList.add('cvm-inline-editable');
+        el.setAttribute('contenteditable', 'true');
+        el.dataset.editKey = key;
+    });
+}
+
+function syncInlineEdit(el){
+    const key = el.dataset.editKey;
+    if(!key) return;
+    const value = (el.textContent || '').trim();
+
+    if(key === 'full-name'){
+        const parts = value.split(/\s+/).filter(Boolean);
+        document.getElementById('firstName').value = parts.shift() || '';
+        document.getElementById('lastName').value = parts.join(' ');
+        return;
+    }
+    if(key === 'job-title'){
+        document.getElementById('jobTitle').value = value;
+        return;
+    }
+    if(key === 'summary'){
+        document.getElementById('summary').value = value;
+        return;
+    }
+}
+
+function enableInlineEditing(){
+    markEditable('.cel-header h1, .gal-header h1, .ast-name', 'full-name');
+    markEditable('.cel-role, .gal-role, .ast-role', 'job-title');
+
+    // Enable broad single-click editing directly on preview text.
+    const freeEditableSelector = [
+        '#cvInner .cel-contact',
+        '#cvInner .cel-company',
+        '#cvInner .cel-date',
+        '#cvInner .gal-company',
+        '#cvInner .gal-det',
+        '#cvInner .ast-det',
+        '#cvInner .ast-sk',
+        '#cvInner .ast-item-head span',
+        '#cvInner .cel-section p',
+        '#cvInner .gal-section p',
+        '#cvInner .ast-sec p',
+        '#cvInner li'
+    ].join(',');
+
+    document.querySelectorAll(freeEditableSelector).forEach(el => {
+        el.classList.add('cvm-inline-editable');
+        el.setAttribute('contenteditable', 'true');
+        if(!el.dataset.editKey) el.dataset.editKey = 'free-text';
+    });
+
+    const summaryNodes = [];
+    document.querySelectorAll('.cel-section').forEach(s => {
+        const h = (s.querySelector('h2') || {}).textContent || '';
+        if(h.trim().toUpperCase() === 'SUMMARY'){
+            const p = s.querySelector('p');
+            if(p) summaryNodes.push(p);
+        }
+    });
+    document.querySelectorAll('.gal-left .gal-section, .ast-main .ast-sec').forEach(s => {
+        const h = (s.querySelector('h2, h3') || {}).textContent || '';
+        if(h.trim().toLowerCase() === 'summary'){
+            const p = s.querySelector('p');
+            if(p) summaryNodes.push(p);
+        }
+    });
+    summaryNodes.forEach(el => {
+        el.classList.add('cvm-inline-editable');
+        el.setAttribute('contenteditable', 'true');
+        el.dataset.editKey = 'summary';
+    });
+
+    document.querySelectorAll('#cvInner .cvm-inline-editable').forEach(el => {
+        el.onblur = () => {
+            syncInlineEdit(el);
+            updateScore();
+        };
+    });
+}
+
+function clampZoom(v){
+    return Math.max(0.45, Math.min(1.25, v));
+}
+
+function applyPreviewZoom(){
+    const zoomWrap = document.getElementById('cvZoomWrap');
+    const doc = document.getElementById('cvDocument');
+    const label = document.getElementById('zoomLabel');
+    if(!zoomWrap || !doc || !label) return;
+
+    const baseW = 794;
+    const baseH = 1123;
+    zoomWrap.style.width = `${Math.round(baseW * previewZoom)}px`;
+    zoomWrap.style.minHeight = `${Math.round(baseH * previewZoom)}px`;
+    doc.style.transform = `scale(${previewZoom})`;
+    label.textContent = `${Math.round(previewZoom * 100)}%`;
+}
+
+window.previewZoomIn = function(){
+    previewZoom = clampZoom(previewZoom + 0.1);
+    applyPreviewZoom();
+};
+window.previewZoomOut = function(){
+    previewZoom = clampZoom(previewZoom - 0.1);
+    applyPreviewZoom();
+};
+window.previewZoomReset = function(){
+    previewZoom = 0.75;
+    applyPreviewZoom();
+};
 
 /* Template builders */
 function buildCelestial(name,title,contact,summary,exps,edus,skills,bul){
@@ -585,6 +927,8 @@ document.getElementById('downloadDocxBtn').addEventListener('click',function(){
 
 /* Init */
 updateScore();
+refreshPreview();
+applyPreviewZoom();
 })();
 </script>
 
@@ -744,11 +1088,33 @@ updateScore();
 
 /* ===== PREVIEW PANEL ===== */
 .cvm-preview-panel{background:#e2e8f0;display:flex;flex-direction:column;overflow:hidden;}
-.cvm-score-bar{display:flex;align-items:center;gap:.5rem;padding:.6rem 1.2rem;background:#fff;border-bottom:1px solid #e2e8f0;font-size:.88rem;font-weight:600;color:#334155;}
+.cvm-score-bar{display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:.6rem 1.2rem;background:#fff;border-bottom:1px solid #e2e8f0;font-size:.88rem;font-weight:600;color:#334155;}
+.cvm-score-meta{display:flex;align-items:center;gap:.5rem;}
 .cvm-score-badge{background:#ef4444;color:#fff;font-size:.75rem;font-weight:800;padding:.2rem .55rem;border-radius:6px;min-width:38px;text-align:center;}
 .cvm-score-fire{font-size:1.1rem;}
+.cvm-zoom-tools{display:flex;align-items:center;gap:.35rem;}
+.cvm-zoom-tools #zoomLabel{font-size:.78rem;min-width:44px;text-align:center;color:#475569;}
+.cvm-zoom-btn{width:28px;height:28px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#334155;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;}
+.cvm-zoom-btn:hover{border-color:#38bdf8;color:#0284c7;background:#f0f9ff;}
 .cvm-preview-scroll{flex:1;overflow-y:auto;padding:1.5rem 1rem;display:flex;justify-content:center;}
-.cvm-cv-page{width:210mm;min-height:297mm;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.12);border-radius:3px;overflow:hidden;flex-shrink:0;}
+.cvm-cv-zoom-wrap{position:relative;}
+.cvm-cv-page{width:210mm;min-height:297mm;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.12);border-radius:3px;overflow:hidden;flex-shrink:0;transform-origin:top left;}
+
+.cvm-inline-editable{outline:none;cursor:text;transition:box-shadow .2s,background .2s;}
+.cvm-inline-editable:hover{box-shadow:inset 0 0 0 1px rgba(56,189,248,.35);background:rgba(56,189,248,.07);}
+.cvm-inline-editable:focus{box-shadow:inset 0 0 0 2px rgba(56,189,248,.6);background:rgba(56,189,248,.12);}
+
+.cvm-draggable-section{cursor:grab;position:relative;}
+.cvm-draggable-section::before{content:'⋮⋮';position:absolute;left:-14px;top:2px;font-size:10px;color:#94a3b8;opacity:0;transition:opacity .2s;}
+.cvm-draggable-section:hover::before{opacity:1;}
+.cvm-draggable-section.is-dragging{opacity:.45;cursor:grabbing;}
+.cvm-draggable-section.is-pointer-dragging{box-shadow:0 8px 28px rgba(15,23,42,.18);opacity:.9;}
+.cvm-drag-handle{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin-right:6px;border-radius:4px;color:#64748b;cursor:grab;vertical-align:middle;}
+.cvm-drag-handle:hover{background:#e2e8f0;color:#0f172a;}
+.cvm-drag-handle:active{cursor:grabbing;}
+.cvm-drop-zone{min-height:30px;transition:background .15s, box-shadow .15s;}
+.cvm-drop-zone.cvm-drop-active{background:rgba(56,189,248,.06);box-shadow:inset 0 0 0 1px rgba(56,189,248,.25);}
+.cvm-drop-placeholder{border:2px dashed #38bdf8;border-radius:8px;background:rgba(56,189,248,.12);margin:4px 0;min-height:26px;}
 
 /* ===== CV TEMPLATE STYLES ===== */
 .cv-tpl{font-family:'Inter',sans-serif;font-size:10pt;line-height:1.55;color:#1e293b;min-height:297mm;}

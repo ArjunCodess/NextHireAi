@@ -13,7 +13,7 @@ from dotenv import load_dotenv
 
 OPENROUTER_API_URL = "https://openrouter.ai/api/v1/chat/completions"
 OPENROUTER_APP_REFERER = "http://localhost:5000"
-OPENROUTER_APP_TITLE = "SkillMatrix"
+OPENROUTER_APP_TITLE = "NextHire AI"
 
 load_dotenv()
 
@@ -62,7 +62,8 @@ class OpenRouterCVService:
         self.github_models_model = os.environ.get('GITHUB_MODELS_MODEL', 'deepseek-r1')
         self.api_url = os.environ.get('OPENROUTER_API_URL', OPENROUTER_API_URL)
         self.model = os.environ.get('OPENROUTER_MODEL', 'deepseek/deepseek-r1:free')
-        self.fallback_model = os.environ.get('OPENROUTER_FALLBACK_MODEL', 'mistralai/mistral-7b-instruct:free')
+        self.fallback_model = os.environ.get('OPENROUTER_FALLBACK_MODEL', 'meta-llama/llama-3-8b-instruct')
+        self.backup_model = os.environ.get('OPENROUTER_BACKUP_MODEL', 'meta-llama/llama-3-8b-instruct')
         self.referer = os.environ.get('OPENROUTER_APP_REFERER', OPENROUTER_APP_REFERER)
         self.app_title = os.environ.get('OPENROUTER_APP_TITLE', OPENROUTER_APP_TITLE)
 
@@ -212,9 +213,40 @@ class OpenRouterCVService:
         return parts[0]['text'].strip()
 
     def _call_openrouter(self, prompt, max_tokens=4000):
-        """Make AI request with GitHub Models, OpenRouter, and Gemini failover."""
+        """Make AI request with OpenRouter-first sequence, then GitHub Models and Gemini."""
         errors = []
 
+        # 1) OpenRouter primary key (best/fastest configured path)
+        if self.api_key:
+            primary_candidates = []
+            primary_candidates.extend(self._expand_model_candidates(self.model))
+            if self.fallback_model and self.fallback_model != self.model:
+                primary_candidates.extend(self._expand_model_candidates(self.fallback_model))
+
+            for model_candidate in list(dict.fromkeys(primary_candidates)):
+                try:
+                    print(f"OpenRouter attempt strategy=primary, model={model_candidate}")
+                    return self._request_with_credentials(self.api_key, model_candidate, prompt, max_tokens=max_tokens)
+                except Exception as e:
+                    errors.append(f"primary:{str(e)}")
+                    print(f"OpenRouter failover step failed (primary): {str(e)}")
+
+        # 2) OpenRouter backup key (prefer meta-llama model for reliability)
+        if self.backup_api_key:
+            backup_candidates = []
+            backup_candidates.extend(self._expand_model_candidates(self.backup_model))
+            if self.model and self.model != self.backup_model:
+                backup_candidates.extend(self._expand_model_candidates(self.model))
+
+            for model_candidate in list(dict.fromkeys(backup_candidates)):
+                try:
+                    print(f"OpenRouter attempt strategy=backup, model={model_candidate}")
+                    return self._request_with_credentials(self.backup_api_key, model_candidate, prompt, max_tokens=max_tokens)
+                except Exception as e:
+                    errors.append(f"backup:{str(e)}")
+                    print(f"OpenRouter failover step failed (backup): {str(e)}")
+
+        # 3) GitHub Models
         if self.github_models_token:
             try:
                 print(f"Trying GitHub Models provider, model={self.github_models_model}")
@@ -223,38 +255,7 @@ class OpenRouterCVService:
                 errors.append(f"github-models:{str(github_error)}")
                 print(f"GitHub Models step failed: {str(github_error)}")
 
-        if not self.api_key and not self.backup_api_key:
-            if self.gemini_api_key:
-                try:
-                    print(f"Trying Gemini fallback model={self.gemini_model}")
-                    return self._request_with_gemini(prompt)
-                except Exception as gemini_error:
-                    errors.append(f"gemini-fallback:{str(gemini_error)}")
-            raise Exception("No OpenRouter key available and previous provider attempts failed: " + " | ".join(errors))
-
-        attempt_matrix = []
-        if self.api_key:
-            for model_candidate in self._expand_model_candidates(self.model):
-                attempt_matrix.append((self.api_key, model_candidate, 'primary'))
-            if self.fallback_model and self.fallback_model != self.model:
-                for model_candidate in self._expand_model_candidates(self.fallback_model):
-                    attempt_matrix.append((self.api_key, model_candidate, 'primary-fallback-model'))
-        if self.backup_api_key:
-            for model_candidate in self._expand_model_candidates(self.fallback_model or self.model):
-                attempt_matrix.append((self.backup_api_key, model_candidate, 'backup'))
-            if self.model and (self.fallback_model or self.model) != self.model:
-                for model_candidate in self._expand_model_candidates(self.model):
-                    attempt_matrix.append((self.backup_api_key, model_candidate, 'backup-primary-model'))
-
-        for api_key, model, strategy in attempt_matrix:
-            try:
-                print(f"OpenRouter attempt strategy={strategy}, model={model}")
-                return self._request_with_credentials(api_key, model, prompt, max_tokens=max_tokens)
-            except Exception as e:
-                errors.append(f"{strategy}:{str(e)}")
-                print(f"OpenRouter failover step failed ({strategy}): {str(e)}")
-                continue
-
+        # 4) Gemini
         if self.gemini_api_key:
             try:
                 print(f"Trying Gemini fallback model={self.gemini_model}")
@@ -262,6 +263,7 @@ class OpenRouterCVService:
             except Exception as gemini_error:
                 errors.append(f"gemini-fallback:{str(gemini_error)}")
 
+        # 5) Local fallback is handled by calling methods (e.g. analyze_cv -> _fallback_analysis).
         raise Exception("All AI provider strategies failed: " + " | ".join(errors))
 
     def _parse_json_response(self, response_text):

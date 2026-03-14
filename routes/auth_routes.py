@@ -111,7 +111,7 @@ def register():
                 'redirect_url': url_for('dashboard.main')
             })
         else:
-            flash('Registration successful! Welcome to SkillMatrix Platform.', 'success')
+            flash('Registration successful! Welcome to NextHire AI.', 'success')
             return redirect(url_for('dashboard.main'))
     
     except Exception as e:
@@ -584,7 +584,7 @@ def google_callback():
             session['email'] = email
             session['provider'] = 'google'
             
-            flash(f'Welcome to SkillMatrix, {username}!', 'success')
+            flash(f'Welcome to NextHire AI, {username}!', 'success')
             return redirect(url_for('dashboard.main'))
         
         except Exception as db_error:

@@ -31,7 +31,7 @@ def send_email(to_email, subject, body_html, body_text=None):
         
         # Create message
         msg = MIMEMultipart('alternative')
-        msg['From'] = f"SkillMatrix <{from_email}>"
+        msg['From'] = f"NextHire AI <{from_email}>"
         msg['To'] = to_email
         msg['Subject'] = subject
         
@@ -79,7 +79,7 @@ def send_otp_email(to_email, otp):
     # Debug: Print OTP to console (remove in production)
     print(f"[DEBUG] OTP for {to_email}: {otp}")
     
-    subject = "SkillMatrix Password Reset OTP"
+    subject = "NextHire AI Password Reset OTP"
     
     # HTML email body
     body_html = f"""
@@ -144,7 +144,7 @@ def send_otp_email(to_email, otp):
             </div>
             <div class="content">
                 <p>Hello,</p>
-                <p>You have requested to reset your SkillMatrix password. Use the OTP code below to proceed:</p>
+                <p>You have requested to reset your NextHire AI password. Use the OTP code below to proceed:</p>
                 
                 <div class="otp-box">
                     <div class="otp-code">{otp}</div>
@@ -157,7 +157,7 @@ def send_otp_email(to_email, otp):
                     <p>For security reasons, never share this OTP with anyone.</p>
                 </div>
                 
-                <p>Best regards,<br>SkillMatrix Security Team</p>
+                <p>Best regards,<br>NextHire AI Security Team</p>
             </div>
             <div class="footer">
                 <p>This is an automated email. Please do not reply.</p>
@@ -171,7 +171,7 @@ def send_otp_email(to_email, otp):
     body_text = f"""
 Hello,
 
-Your OTP for resetting your SkillMatrix password is:
+Your OTP for resetting your NextHire AI password is:
 
 {otp}
 
@@ -179,7 +179,7 @@ This OTP is valid for 10 minutes.
 
 If you did not request this, please ignore this email.
 
-– SkillMatrix Security Team
+– NextHire AI Security Team
     """
     
     return send_email(to_email, subject, body_html, body_text)
@@ -196,7 +196,7 @@ def send_password_reset_confirmation(to_email, username):
     Returns:
         tuple: (success: bool, error_message: str or None)
     """
-    subject = "Your SkillMatrix password has been updated"
+    subject = "Your NextHire AI password has been updated"
     
     # HTML email body
     body_html = f"""
@@ -249,7 +249,7 @@ def send_password_reset_confirmation(to_email, username):
             </div>
             <div class="content">
                 <p>Hello {username},</p>
-                <p>Your SkillMatrix password was successfully updated on {datetime.now().strftime('%B %d, %Y at %I:%M %p')}.</p>
+                <p>Your NextHire AI password was successfully updated on {datetime.now().strftime('%B %d, %Y at %I:%M %p')}.</p>
                 
                 <div class="alert">
                     <strong>⚠️ If this was not you:</strong>
@@ -263,7 +263,7 @@ def send_password_reset_confirmation(to_email, username):
                     <li>Enable two-factor authentication if available</li>
                 </ul>
                 
-                <p>Best regards,<br>SkillMatrix Security Team</p>
+                <p>Best regards,<br>NextHire AI Security Team</p>
             </div>
             <div class="footer">
                 <p>This is an automated email. Please do not reply.</p>
@@ -281,7 +281,7 @@ Your password was successfully updated.
 
 If this was not you, please reset your password immediately or contact support.
 
-– SkillMatrix Security Team
+– NextHire AI Security Team
     """
     
     return send_email(to_email, subject, body_html, body_text)

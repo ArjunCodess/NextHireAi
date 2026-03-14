@@ -1,5 +1,5 @@
 """
-SkillMatrix Platform - Main Application Entry Point
+NextHire AI - Main Application Entry Point
 Production-grade Flask application with proper architecture
 """
 

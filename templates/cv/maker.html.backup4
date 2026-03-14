@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}CV Maker - SkillMatrix Platform{% endblock %}
+{% block title %}CV Maker - NextHire AI{% endblock %}
 
 {% block content %}
 <div class="cvm-app">
