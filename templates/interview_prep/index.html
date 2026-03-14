@@ -2,7 +2,7 @@
 
 {% block title %}Interview Prep - SkillMatrix Platform{% endblock %}
 
-{% block extra_styles %}
+{% block extra_head %}
 <style>
 .ai-avatar-shell {
     position: relative;
@@ -208,7 +208,11 @@
                 <button id="toggleCamBtn" class="btn btn-outline-secondary btn-sm" type="button" onclick="toggleCamera()" disabled>
                     <i class="fas fa-camera"></i> Camera On
                 </button>
+                <button id="toggleVoiceConversationBtn" class="btn btn-outline-info btn-sm" type="button" onclick="toggleLiveVoiceConversation()" disabled>
+                    <i class="fas fa-headset"></i> Start AI Voice Chat
+                </button>
                 <span id="callStatus" class="badge bg-secondary align-self-center">Call Offline</span>
+                <span id="liveConversationStatus" class="badge bg-secondary align-self-center">Voice Chat Off</span>
             </div>
 
             <div id="livePanel" class="mt-4" style="display:none;">
@@ -237,6 +241,38 @@
                                 </div>
                             </div>
                         </div>
+
+                        <div class="mt-3">
+                            <div class="small text-muted mb-2">Vision and Body Language Insights (Estimated)</div>
+                            <div class="row g-2">
+                                <div class="col-6 col-md-3">
+                                    <div class="border rounded p-2 h-100" style="background:#f8fafc;">
+                                        <div class="small text-muted">Eye Contact</div>
+                                        <div id="eyeContactMetric" class="fw-semibold">Not Started</div>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="border rounded p-2 h-100" style="background:#f8fafc;">
+                                        <div class="small text-muted">Head Alignment</div>
+                                        <div id="headPoseMetric" class="fw-semibold">Not Started</div>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="border rounded p-2 h-100" style="background:#f8fafc;">
+                                        <div class="small text-muted">Posture</div>
+                                        <div id="postureMetric" class="fw-semibold">Not Started</div>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="border rounded p-2 h-100" style="background:#f8fafc;">
+                                        <div class="small text-muted">Engagement</div>
+                                        <div id="engagementMetric" class="fw-semibold">Not Started</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="visionHints" class="small text-muted mt-2">Enable Live Call Mode to start visual feedback.</div>
+                            <div class="small text-muted mt-2">This is an estimated client-side coaching signal, not clinical-grade measurement. Treat it as directional interview feedback.</div>
+                        </div>
                     </div>
                 </div>
 
@@ -264,6 +300,16 @@
                         </button>
                         <button id="finishBtn" class="btn btn-warning btn-sm" type="button" onclick="finishInterview()">
                             <i class="fas fa-flag-checkered"></i> Finish Interview
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Ask Interviewer (Live Interaction)</label>
+                    <div class="input-group">
+                        <input id="interviewerQuestionInput" class="form-control" placeholder="Ask for clarification, hint, or interview logistics">
+                        <button id="askInterviewerBtn" class="btn btn-outline-primary" type="button" onclick="askInterviewer()">
+                            <i class="fas fa-comments"></i> Ask
                         </button>
                     </div>
                 </div>
@@ -305,8 +351,16 @@
 {% endblock %}
 
 {% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tracking.js/1.1.3/tracking-min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tracking.js/1.1.3/data/face-min.js"></script>
 <script>
 function esc(v){return String(v||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+const FORCE_STABLE_BASIC_VISION = false;
 let liveSessionId = null;
 let latestEvaluation = null;
 let isVoiceCapturing = false;
@@ -318,6 +372,24 @@ let recorderChunks = [];
 let callModeActive = false;
 let callCameraStream = null;
 let callCameraEnabled = true;
+let faceMeshTracker = null;
+let poseTracker = null;
+let visionInterval = null;
+let visionBusy = false;
+let latestFaceStatus = { eye: 'Searching face', head: 'Searching face', eyeConfidence: null, headConfidence: null };
+let latestPoseStatus = { posture: 'Waiting for posture', engagement: 'Waiting for posture', postureConfidence: null, engagementConfidence: null };
+let webglChecked = false;
+let webglAvailable = false;
+let faceTrackingEnabled = true;
+let poseTrackingEnabled = true;
+let basicFaceDetector = null;
+let basicVisionInterval = null;
+let basicVisionEnabled = false;
+let trackingJsTask = null;
+let liveConversationActive = false;
+let liveConversationBusy = false;
+let liveConversationRecognition = null;
+let liveConversationShouldResume = false;
 
 function setCallStatus(text, badgeClass){
     const status = document.getElementById('callStatus');
@@ -346,6 +418,739 @@ function setInterviewerSpeaking(isSpeaking){
     }
 }
 
+function updateVisionMetric(id, value){
+    const el = document.getElementById(id);
+    if(el){
+        el.textContent = value;
+    }
+}
+
+function clampPct(v){
+    return Math.max(0, Math.min(100, Math.round(v)));
+}
+
+function withConfidence(label, confidence){
+    if(typeof confidence !== 'number') return label;
+    return `${label} (${clampPct(confidence)}%)`;
+}
+
+function setLiveConversationStatus(text, badgeClass){
+    const el = document.getElementById('liveConversationStatus');
+    if(!el) return;
+    el.className = `badge ${badgeClass || 'bg-secondary'} align-self-center`;
+    el.textContent = text;
+}
+
+function updateLiveVoiceConversationButton(){
+    const btn = document.getElementById('toggleVoiceConversationBtn');
+    if(!btn) return;
+    if(liveConversationActive){
+        btn.classList.remove('btn-outline-info');
+        btn.classList.add('btn-outline-danger');
+        btn.innerHTML = '<i class="fas fa-stop"></i> Stop AI Voice Chat';
+    } else {
+        btn.classList.remove('btn-outline-danger');
+        btn.classList.add('btn-outline-info');
+        btn.innerHTML = '<i class="fas fa-headset"></i> Start AI Voice Chat';
+    }
+}
+
+function autoStartLiveVoiceConversationWhenReady(){
+    const tryStart = () => {
+        if(!callModeActive || !liveSessionId || liveConversationActive) return;
+        if(window.speechSynthesis && window.speechSynthesis.speaking){
+            setTimeout(tryStart, 220);
+            return;
+        }
+        startLiveVoiceConversation();
+    };
+    tryStart();
+}
+
+function appendInterviewerInteraction(message, reply, sourceLabel){
+    const panel = document.getElementById('transcriptPanel');
+    if(panel.querySelector('.text-muted')) panel.innerHTML = '';
+    const block = document.createElement('div');
+    block.className = 'mb-3 pb-3 border-bottom';
+    block.innerHTML = `
+        <div><strong>${esc(sourceLabel || 'You asked')}:</strong> ${esc(message)}</div>
+        <div class="mt-1"><strong>Interviewer:</strong> ${esc(reply || '')}</div>
+    `;
+    panel.prepend(block);
+}
+
+async function interactWithInterviewer(message, options){
+    const opts = options || {};
+    const safeMessage = (message || '').trim();
+    if(!liveSessionId){
+        if(!opts.silentErrors) showAlert('Start an interview session first.', 'warning');
+        return { success: false, error: 'Session not started' };
+    }
+    if(!safeMessage){
+        if(!opts.silentErrors) showAlert('Type a question for the interviewer.', 'warning');
+        return { success: false, error: 'Message is empty' };
+    }
+
+    const res = await fetch('/interview-prep/live/interact', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({session_id: liveSessionId, message: safeMessage})
+    });
+
+    let result = null;
+    try {
+        result = await res.json();
+    } catch (e) {
+        return { success: false, error: 'Invalid interaction response' };
+    }
+
+    if(!res.ok || !result.success){
+        return { success: false, error: result.error || 'Failed to interact with interviewer.' };
+    }
+
+    appendInterviewerInteraction(safeMessage, result.reply || '', opts.sourceLabel || 'You asked');
+    return result;
+}
+
+async function askInterviewer(){
+    const input = document.getElementById('interviewerQuestionInput');
+    const message = (input.value || '').trim();
+    if(!message){ showAlert('Type a question for the interviewer.', 'warning'); return; }
+
+    const btn = document.getElementById('askInterviewerBtn');
+    const original = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Asking...';
+
+    try {
+        const result = await interactWithInterviewer(message, { sourceLabel: 'You asked' });
+        if(!result.success){
+            showAlert(result.error || 'Failed to interact with interviewer.', 'danger');
+            return;
+        }
+
+        input.value = '';
+        if(callModeActive && result.reply){
+            speakText(result.reply);
+        }
+    } catch (e) {
+        showAlert('Could not reach interviewer interaction service.', 'danger');
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = original;
+    }
+}
+
+function stopLiveConversationListening(){
+    if(liveConversationRecognition){
+        try { liveConversationRecognition.stop(); } catch (e) {}
+    }
+}
+
+function startLiveConversationListening(){
+    if(!liveConversationActive || liveConversationBusy || !liveConversationRecognition) return;
+    try { liveConversationRecognition.start(); } catch (e) {}
+}
+
+function createLiveConversationRecognition(){
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if(!SpeechRecognition) return null;
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = 'en-US';
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.maxAlternatives = 1;
+
+    recognition.onresult = async function(event){
+        if(!liveConversationActive || liveConversationBusy) return;
+
+        let finalText = '';
+        for(let i = event.resultIndex; i < event.results.length; i++){
+            const result = event.results[i];
+            if(result.isFinal){
+                finalText += (result[0] && result[0].transcript) ? result[0].transcript + ' ' : '';
+            }
+        }
+
+        const userText = finalText.trim();
+        if(!userText) return;
+
+        liveConversationBusy = true;
+        liveConversationShouldResume = true;
+        setLiveConversationStatus('Processing', 'bg-warning text-dark');
+        stopLiveConversationListening();
+
+        try {
+            const result = await interactWithInterviewer(userText, { sourceLabel: 'You said', silentErrors: true });
+            if(!result.success){
+                setLiveConversationStatus('Error', 'bg-danger');
+                showAlert(result.error || 'Voice interaction failed.', 'warning');
+                liveConversationBusy = false;
+                if(liveConversationActive) {
+                    setLiveConversationStatus('Listening', 'bg-success');
+                    startLiveConversationListening();
+                }
+                return;
+            }
+
+            if(result.reply){
+                setLiveConversationStatus('AI Speaking', 'bg-info text-dark');
+                speakText(result.reply, {
+                    onend: () => {
+                        liveConversationBusy = false;
+                        if(liveConversationActive && liveConversationShouldResume){
+                            setLiveConversationStatus('Listening', 'bg-success');
+                            startLiveConversationListening();
+                        }
+                    },
+                    onerror: () => {
+                        liveConversationBusy = false;
+                        if(liveConversationActive && liveConversationShouldResume){
+                            setLiveConversationStatus('Listening', 'bg-success');
+                            startLiveConversationListening();
+                        }
+                    }
+                });
+            } else {
+                liveConversationBusy = false;
+                if(liveConversationActive){
+                    setLiveConversationStatus('Listening', 'bg-success');
+                    startLiveConversationListening();
+                }
+            }
+        } catch (e) {
+            liveConversationBusy = false;
+            setLiveConversationStatus('Error', 'bg-danger');
+            showAlert('Live voice interaction failed.', 'warning');
+            if(liveConversationActive){
+                setLiveConversationStatus('Listening', 'bg-success');
+                startLiveConversationListening();
+            }
+        }
+    };
+
+    recognition.onerror = function(event){
+        const code = event && event.error ? String(event.error) : '';
+        if(!liveConversationActive || code === 'aborted') return;
+
+        if(code === 'not-allowed' || code === 'service-not-allowed'){
+            showAlert('Microphone permission denied for live voice chat.', 'warning');
+            stopLiveVoiceConversation(true);
+            return;
+        }
+    };
+
+    recognition.onend = function(){
+        if(!liveConversationActive) return;
+        if(liveConversationBusy) return;
+        setTimeout(() => {
+            if(liveConversationActive && !liveConversationBusy){
+                startLiveConversationListening();
+            }
+        }, 180);
+    };
+
+    return recognition;
+}
+
+function startLiveVoiceConversation(){
+    if(!callModeActive){
+        showAlert('Start Live Call Mode first.', 'warning');
+        return;
+    }
+    if(!liveSessionId){
+        showAlert('Start interview session first.', 'warning');
+        return;
+    }
+    if(isVoiceCapturing){
+        showAlert('Stop answer voice capture before starting live voice chat.', 'warning');
+        return;
+    }
+
+    const recognition = createLiveConversationRecognition();
+    if(!recognition){
+        showAlert('Live voice chat requires SpeechRecognition support in this browser.', 'warning');
+        return;
+    }
+
+    liveConversationRecognition = recognition;
+    liveConversationActive = true;
+    liveConversationBusy = false;
+    liveConversationShouldResume = true;
+    updateLiveVoiceConversationButton();
+    setLiveConversationStatus('Listening', 'bg-success');
+    startLiveConversationListening();
+    showAlert('AI voice chat started. Speak naturally and the interviewer will respond in real time.', 'success');
+}
+
+function stopLiveVoiceConversation(silent){
+    liveConversationActive = false;
+    liveConversationBusy = false;
+    liveConversationShouldResume = false;
+    stopLiveConversationListening();
+    liveConversationRecognition = null;
+    updateLiveVoiceConversationButton();
+    setLiveConversationStatus('Voice Chat Off', 'bg-secondary');
+    if(!silent){
+        showAlert('AI voice chat stopped.', 'info');
+    }
+}
+
+function toggleLiveVoiceConversation(){
+    if(liveConversationActive){
+        stopLiveVoiceConversation(false);
+    } else {
+        startLiveVoiceConversation();
+    }
+}
+
+function updateVisionHint(text){
+    const hints = document.getElementById('visionHints');
+    if(hints){
+        hints.textContent = text;
+    }
+}
+
+function hasWebGLSupport(){
+    if(webglChecked) return webglAvailable;
+    webglChecked = true;
+    try {
+        const canvas = document.createElement('canvas');
+        webglAvailable = !!(
+            canvas.getContext('webgl2') ||
+            canvas.getContext('webgl') ||
+            canvas.getContext('experimental-webgl')
+        );
+    } catch (e) {
+        webglAvailable = false;
+    }
+    return webglAvailable;
+}
+
+async function waitForMediaPipeLibraries(timeoutMs){
+    const timeout = typeof timeoutMs === 'number' ? timeoutMs : 3500;
+    const startedAt = Date.now();
+    while((Date.now() - startedAt) < timeout){
+        if(typeof FaceMesh !== 'undefined' && typeof Pose !== 'undefined'){
+            return true;
+        }
+        await new Promise(resolve => setTimeout(resolve, 120));
+    }
+    return typeof FaceMesh !== 'undefined' && typeof Pose !== 'undefined';
+}
+
+function stopBasicVisionFallback(){
+    if(basicVisionInterval){
+        clearInterval(basicVisionInterval);
+        basicVisionInterval = null;
+    }
+    if(trackingJsTask && typeof trackingJsTask.stop === 'function'){
+        try { trackingJsTask.stop(); } catch (e) {}
+    }
+    trackingJsTask = null;
+    basicVisionEnabled = false;
+}
+
+function updateBasicVisionFromFace(video, face){
+    const box = (() => {
+        if(!face) return null;
+        if(face.boundingBox){
+            return face.boundingBox;
+        }
+        if(typeof face.x === 'number' && typeof face.y === 'number'){
+            return {
+                x: face.x,
+                y: face.y,
+                width: face.width || 0,
+                height: face.height || 0
+            };
+        }
+        return null;
+    })();
+    if(!box || !video.videoWidth || !video.videoHeight){
+        updateVisionMetric('eyeContactMetric', 'Face not detected');
+        updateVisionMetric('headPoseMetric', 'Face not detected');
+        updateVisionMetric('postureMetric', 'Not detected');
+        updateVisionMetric('engagementMetric', 'Low');
+        updateVisionHint('Keep your face visible in the frame for camera feedback.');
+        return;
+    }
+
+    const centerX = box.x + (box.width / 2);
+    const centerY = box.y + (box.height / 2);
+    const offsetX = (centerX - (video.videoWidth / 2)) / (video.videoWidth / 2);
+    const offsetY = (centerY - (video.videoHeight / 2)) / (video.videoHeight / 2);
+    const faceScale = box.height / video.videoHeight;
+    const eyeConfidence = clampPct((1 - Math.min(Math.abs(offsetX) / 0.42, 1)) * 100);
+    const headConfidence = clampPct((1 - Math.min(Math.max(Math.abs(offsetX) / 0.35, Math.abs(offsetY) / 0.4), 1)) * 100);
+    const postureConfidence = clampPct((1 - Math.min(Math.max(Math.abs(offsetY) / 0.34, Math.abs(0.28 - faceScale) / 0.28), 1)) * 100);
+
+    let eye = 'Good';
+    if(Math.abs(offsetX) > 0.34) eye = 'Looking away';
+    else if(Math.abs(offsetX) > 0.2) eye = 'Mostly focused';
+
+    let head = 'Aligned';
+    if(Math.abs(offsetX) > 0.3) head = 'Turned';
+    else if(Math.abs(offsetX) > 0.16) head = 'Slightly off-center';
+
+    let posture = 'Strong';
+    if(faceScale < 0.22 || Math.abs(offsetY) > 0.28) posture = 'Needs correction';
+    else if(faceScale < 0.28 || Math.abs(offsetY) > 0.18) posture = 'Fair';
+
+    let engagement = 'High';
+    if(eye === 'Looking away' || posture === 'Needs correction') engagement = 'Medium';
+    if(Math.abs(offsetX) > 0.42 || faceScale < 0.18) engagement = 'Low';
+
+    let engagementConfidence = clampPct((eyeConfidence * 0.45) + (headConfidence * 0.2) + (postureConfidence * 0.35));
+    if(engagement === 'Medium') engagementConfidence = Math.min(engagementConfidence, 74);
+    if(engagement === 'Low') engagementConfidence = Math.min(engagementConfidence, 49);
+
+    updateVisionMetric('eyeContactMetric', withConfidence(eye, eyeConfidence));
+    updateVisionMetric('headPoseMetric', withConfidence(head, headConfidence));
+    updateVisionMetric('postureMetric', withConfidence(posture, postureConfidence));
+    updateVisionMetric('engagementMetric', withConfidence(engagement, engagementConfidence));
+
+    const hints = [];
+    if(eye === 'Looking away') hints.push('Bring your gaze back toward the camera.');
+    if(head !== 'Aligned') hints.push('Center your face in the frame.');
+    if(posture !== 'Strong') hints.push('Sit straighter and keep shoulders level.');
+    if(!hints.length) hints.push('Great presence. Keep this steady posture.');
+    updateVisionHint(`Basic mode: ${hints.join(' ')}`);
+}
+
+function startBasicVisionFallback(video){
+    stopBasicVisionFallback();
+
+    // Primary basic fallback: built-in FaceDetector API (CPU path)
+    if(typeof window.FaceDetector !== 'undefined'){
+        try {
+            if(!basicFaceDetector){
+                basicFaceDetector = new window.FaceDetector({ fastMode: true, maxDetectedFaces: 1 });
+            }
+
+            basicVisionEnabled = true;
+            basicVisionInterval = setInterval(async () => {
+                if(!callModeActive || !video || !video.srcObject || video.readyState < 2) return;
+                try {
+                    const faces = await basicFaceDetector.detect(video);
+                    updateBasicVisionFromFace(video, (faces && faces.length) ? faces[0] : null);
+                } catch (e) {
+                    stopBasicVisionFallback();
+                    // Try secondary fallback before giving up.
+                    const startedTrackingJs = startTrackingJsVisionFallback(video);
+                    if(!startedTrackingJs){
+                        updateVisionMetric('eyeContactMetric', 'Unavailable');
+                        updateVisionMetric('headPoseMetric', 'Unavailable');
+                        updateVisionMetric('postureMetric', 'Unavailable');
+                        updateVisionMetric('engagementMetric', 'Unavailable');
+                        updateVisionHint('Vision tracking unavailable in this browser. Interview is still fully functional.');
+                    }
+                }
+            }, 700);
+
+            return true;
+        } catch (e) {
+            // Fall through to tracking.js fallback.
+        }
+    }
+
+    // Secondary fallback: tracking.js face detector (CPU, older browser support)
+    return startTrackingJsVisionFallback(video);
+}
+
+function startTrackingJsVisionFallback(video){
+    if(typeof tracking === 'undefined' || typeof tracking.ObjectTracker === 'undefined'){
+        return false;
+    }
+
+    try {
+        const tracker = new tracking.ObjectTracker('face');
+        tracker.setInitialScale(4);
+        tracker.setStepSize(2);
+        tracker.setEdgesDensity(0.1);
+
+        tracker.on('track', function(event){
+            if(!callModeActive || !video || !video.srcObject) return;
+
+            const faces = event && event.data ? event.data : [];
+            if(!faces.length){
+                updateBasicVisionFromFace(video, null);
+                return;
+            }
+
+            // Use the largest detected face for stability.
+            let best = faces[0];
+            let bestArea = (best.width || 0) * (best.height || 0);
+            for(let i = 1; i < faces.length; i++){
+                const area = (faces[i].width || 0) * (faces[i].height || 0);
+                if(area > bestArea){
+                    best = faces[i];
+                    bestArea = area;
+                }
+            }
+            updateBasicVisionFromFace(video, best);
+        });
+
+        trackingJsTask = tracking.track(video, tracker, { camera: false });
+        basicVisionEnabled = true;
+        updateVisionHint('Stable tracking.js mode is active for vision feedback.');
+        return true;
+    } catch (e) {
+        trackingJsTask = null;
+        return false;
+    }
+}
+
+async function ensureVisionTrackers(){
+    if(FORCE_STABLE_BASIC_VISION){
+        return false;
+    }
+
+    if((!faceTrackingEnabled || faceMeshTracker) && (!poseTrackingEnabled || poseTracker)) return true;
+
+    const libsReady = await waitForMediaPipeLibraries(4000);
+    if(!libsReady){
+        updateVisionHint('Vision SDK failed to load. Check internet connection and refresh.');
+        return false;
+    }
+
+    const webglDetected = hasWebGLSupport();
+    if(!webglDetected){
+        // Some browsers report WebGL unreliably for video pipelines. Attempt anyway,
+        // then gracefully fall back if MediaPipe throws at runtime.
+        updateVisionHint('WebGL support appears limited. Attempting advanced tracking with auto-fallback.');
+    }
+
+    try {
+        if(faceTrackingEnabled && !faceMeshTracker){
+            faceMeshTracker = new FaceMesh({
+                locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/${file}`
+            });
+            faceMeshTracker.setOptions({
+                maxNumFaces: 1,
+                refineLandmarks: false,
+                minDetectionConfidence: 0.55,
+                minTrackingConfidence: 0.5
+            });
+            faceMeshTracker.onResults(onFaceResults);
+        }
+
+        if(poseTrackingEnabled && !poseTracker){
+            poseTracker = new Pose({
+                locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/pose/${file}`
+            });
+            poseTracker.setOptions({
+                modelComplexity: 0,
+                smoothLandmarks: true,
+                minDetectionConfidence: 0.55,
+                minTrackingConfidence: 0.5
+            });
+            poseTracker.onResults(onPoseResults);
+        }
+        return true;
+    } catch (e) {
+        faceTrackingEnabled = false;
+        poseTrackingEnabled = false;
+        return false;
+    }
+}
+
+function onFaceResults(results){
+    if(!results || !results.multiFaceLandmarks || !results.multiFaceLandmarks.length){
+        latestFaceStatus = { eye: 'Face not detected', head: 'Face not detected', eyeConfidence: null, headConfidence: null };
+        mergeVisionStatus();
+        return;
+    }
+
+    const lm = results.multiFaceLandmarks[0];
+    const leftEyeOuter = lm[33];
+    const rightEyeOuter = lm[263];
+    const noseTip = lm[1];
+
+    const eyeCenterX = (leftEyeOuter.x + rightEyeOuter.x) / 2;
+    const yaw = noseTip.x - eyeCenterX;
+    const tilt = leftEyeOuter.y - rightEyeOuter.y;
+    const eyeConfidence = clampPct((1 - Math.min(Math.abs(yaw) / 0.08, 1)) * 100);
+    const headConfidence = clampPct((1 - Math.min(Math.max(Math.abs(yaw) / 0.08, Math.abs(tilt) / 0.05), 1)) * 100);
+
+    let eyeStatus = 'Good';
+    if(Math.abs(yaw) > 0.06) eyeStatus = 'Looking away';
+    else if(Math.abs(yaw) > 0.035) eyeStatus = 'Mostly focused';
+
+    let headStatus = 'Aligned';
+    if(Math.abs(tilt) > 0.03) headStatus = 'Tilted';
+    else if(Math.abs(yaw) > 0.055) headStatus = 'Turned';
+
+    latestFaceStatus = { eye: eyeStatus, head: headStatus, eyeConfidence, headConfidence };
+    mergeVisionStatus();
+}
+
+function onPoseResults(results){
+    if(!results || !results.poseLandmarks || !results.poseLandmarks.length){
+        latestPoseStatus = { posture: 'Pose not detected', engagement: 'Low', postureConfidence: null, engagementConfidence: null };
+        mergeVisionStatus();
+        return;
+    }
+
+    const p = results.poseLandmarks;
+    const ls = p[11];
+    const rs = p[12];
+    const nose = p[0];
+    const centerX = (ls.x + rs.x) / 2;
+    const shoulderSlope = Math.abs(ls.y - rs.y);
+    const lean = Math.abs(nose.x - centerX);
+    const postureConfidence = clampPct((1 - Math.min(Math.max(shoulderSlope / 0.08, lean / 0.14), 1)) * 100);
+
+    let posture = 'Strong';
+    if(shoulderSlope > 0.05 || lean > 0.08) posture = 'Needs correction';
+    else if(shoulderSlope > 0.028 || lean > 0.05) posture = 'Fair';
+
+    let engagement = 'High';
+    if(lean > 0.1) engagement = 'Distracted';
+    else if(lean > 0.06) engagement = 'Medium';
+
+    let engagementConfidence = clampPct((postureConfidence * 0.7) + ((1 - Math.min(lean / 0.14, 1)) * 30));
+    if(engagement === 'Medium') engagementConfidence = Math.min(engagementConfidence, 74);
+    if(engagement === 'Distracted') engagementConfidence = Math.min(engagementConfidence, 49);
+
+    latestPoseStatus = { posture, engagement, postureConfidence, engagementConfidence };
+    mergeVisionStatus();
+}
+
+function mergeVisionStatus(){
+    updateVisionMetric('eyeContactMetric', withConfidence(latestFaceStatus.eye, latestFaceStatus.eyeConfidence));
+    updateVisionMetric('headPoseMetric', withConfidence(latestFaceStatus.head, latestFaceStatus.headConfidence));
+    updateVisionMetric('postureMetric', withConfidence(latestPoseStatus.posture, latestPoseStatus.postureConfidence));
+    updateVisionMetric('engagementMetric', withConfidence(latestPoseStatus.engagement, latestPoseStatus.engagementConfidence));
+
+    const hints = [];
+    if(latestFaceStatus.eye === 'Looking away') hints.push('Maintain eye contact with the camera.');
+    if(latestFaceStatus.head === 'Tilted') hints.push('Keep your head straight to appear confident.');
+    if(latestPoseStatus.posture === 'Needs correction') hints.push('Sit upright and level your shoulders.');
+    if(latestPoseStatus.engagement === 'Distracted') hints.push('Try to stay centered and attentive.');
+    if(!hints.length) hints.push('Great presence. Keep this energy and posture.');
+
+    updateVisionHint(hints.join(' '));
+}
+
+async function startVisionTrackingLoop(){
+    const video = document.getElementById('candidateVideo');
+    if(!video) return;
+
+    if(FORCE_STABLE_BASIC_VISION){
+        stopBasicVisionFallback();
+        const started = startBasicVisionFallback(video);
+        if(started){
+            updateVisionHint('Stable basic vision mode is active for reliability on this device.');
+        } else {
+            updateVisionMetric('eyeContactMetric', 'Unavailable');
+            updateVisionMetric('headPoseMetric', 'Unavailable');
+            updateVisionMetric('postureMetric', 'Unavailable');
+            updateVisionMetric('engagementMetric', 'Unavailable');
+            updateVisionHint('Vision tracking unavailable in this browser/device. Interview is still fully functional.');
+        }
+        return;
+    }
+
+    faceTrackingEnabled = true;
+    poseTrackingEnabled = true;
+    stopBasicVisionFallback();
+
+    const ok = await ensureVisionTrackers();
+    if(!ok){
+        const started = startBasicVisionFallback(video);
+        if(started){
+            updateVisionHint('Advanced vision is unavailable. Running in basic camera feedback mode.');
+        } else {
+            updateVisionMetric('eyeContactMetric', 'Unavailable');
+            updateVisionMetric('headPoseMetric', 'Unavailable');
+            updateVisionMetric('postureMetric', 'Unavailable');
+            updateVisionMetric('engagementMetric', 'Unavailable');
+            updateVisionHint('Vision tracking unavailable in this browser/device. Interview is still fully functional.');
+        }
+        return;
+    }
+
+    updateVisionHint('Advanced MediaPipe mode active. Move naturally to update eye contact, posture, and engagement.');
+
+    if(visionInterval){
+        clearInterval(visionInterval);
+    }
+
+    visionInterval = setInterval(async () => {
+        if(visionBusy || !callModeActive || !video.srcObject || video.readyState < 2) return;
+        visionBusy = true;
+        try {
+            if(faceTrackingEnabled && faceMeshTracker){
+                try {
+                    await faceMeshTracker.send({ image: video });
+                } catch (e) {
+                    faceTrackingEnabled = false;
+                    faceMeshTracker = null;
+                    latestFaceStatus = { eye: 'Unavailable', head: 'Unavailable' };
+                }
+            }
+
+            if(poseTrackingEnabled && poseTracker){
+                try {
+                    await poseTracker.send({ image: video });
+                } catch (e) {
+                    poseTrackingEnabled = false;
+                    poseTracker = null;
+                    latestPoseStatus = { posture: 'Unavailable', engagement: 'Unavailable' };
+                }
+            }
+
+            if(!faceTrackingEnabled && !poseTrackingEnabled){
+                clearInterval(visionInterval);
+                visionInterval = null;
+                const started = startBasicVisionFallback(video);
+                if(started){
+                    updateVisionHint('Switched to basic camera feedback mode for stability.');
+                } else {
+                    updateVisionMetric('eyeContactMetric', 'Unavailable');
+                    updateVisionMetric('headPoseMetric', 'Unavailable');
+                    updateVisionMetric('postureMetric', 'Unavailable');
+                    updateVisionMetric('engagementMetric', 'Unavailable');
+                    updateVisionHint('Vision tracking unavailable in this browser/device. Interview is still fully functional.');
+                }
+            }
+        } catch (e) {
+            clearInterval(visionInterval);
+            visionInterval = null;
+            const started = startBasicVisionFallback(video);
+            if(started){
+                updateVisionHint('Switched to basic camera feedback mode after a graphics error.');
+            } else {
+                updateVisionMetric('eyeContactMetric', 'Unavailable');
+                updateVisionMetric('headPoseMetric', 'Unavailable');
+                updateVisionMetric('postureMetric', 'Unavailable');
+                updateVisionMetric('engagementMetric', 'Unavailable');
+                updateVisionHint('Vision tracking unavailable in this browser/device. Interview is still fully functional.');
+            }
+        } finally {
+            visionBusy = false;
+        }
+    }, 520);
+}
+
+function stopVisionTrackingLoop(){
+    if(visionInterval){
+        clearInterval(visionInterval);
+        visionInterval = null;
+    }
+    stopBasicVisionFallback();
+    visionBusy = false;
+    latestFaceStatus = { eye: 'Not Started', head: 'Not Started', eyeConfidence: null, headConfidence: null };
+    latestPoseStatus = { posture: 'Not Started', engagement: 'Not Started', postureConfidence: null, engagementConfidence: null };
+    updateVisionMetric('eyeContactMetric', 'Not Started');
+    updateVisionMetric('headPoseMetric', 'Not Started');
+    updateVisionMetric('postureMetric', 'Not Started');
+    updateVisionMetric('engagementMetric', 'Not Started');
+    updateVisionHint('Enable Live Call Mode to start visual feedback.');
+}
+
 async function startLiveCallMode(){
     if(callModeActive) return;
 
@@ -358,6 +1163,19 @@ async function startLiveCallMode(){
         callCameraStream = await navigator.mediaDevices.getUserMedia({video: true, audio: false});
         const video = document.getElementById('candidateVideo');
         video.srcObject = callCameraStream;
+        await new Promise(resolve => {
+            if(video.readyState >= 1 && video.videoWidth > 0){
+                resolve();
+                return;
+            }
+            const onLoaded = () => {
+                video.removeEventListener('loadedmetadata', onLoaded);
+                resolve();
+            };
+            video.addEventListener('loadedmetadata', onLoaded, { once: true });
+            setTimeout(resolve, 1000);
+        });
+        try { await video.play(); } catch (e) {}
 
         callModeActive = true;
         callCameraEnabled = true;
@@ -365,16 +1183,28 @@ async function startLiveCallMode(){
         document.getElementById('startCallBtn').disabled = true;
         document.getElementById('endCallBtn').disabled = false;
         document.getElementById('toggleCamBtn').disabled = false;
+        document.getElementById('toggleVoiceConversationBtn').disabled = false;
         document.getElementById('toggleCamBtn').innerHTML = '<i class="fas fa-camera"></i> Camera On';
         setCallStatus('Call Live', 'bg-success');
+        setLiveConversationStatus('Voice Chat Off', 'bg-secondary');
+        updateLiveVoiceConversationButton();
         setInterviewerSpeaking(false);
+        await startVisionTrackingLoop();
+
+        const autoStartVoiceChat = () => autoStartLiveVoiceConversationWhenReady();
 
         // If a question is already present, ask it out loud like a live interviewer.
         const q = (document.getElementById('currentQuestion').textContent || '').trim();
         if(q){
-            speakText(`Welcome to your live interview. ${q}`);
+            speakText(`Welcome to your live interview. ${q}`, {
+                onend: autoStartVoiceChat,
+                onerror: autoStartVoiceChat
+            });
         } else {
-            speakText('Live interview call is connected. Start interview to begin questions.');
+            speakText('Live interview call is connected. Start interview to begin questions.', {
+                onend: autoStartVoiceChat,
+                onerror: autoStartVoiceChat
+            });
         }
     } catch (e) {
         showAlert('Could not start camera. Please allow camera permission.', 'warning');
@@ -395,13 +1225,17 @@ function endLiveCallMode(){
 
     callModeActive = false;
     callCameraEnabled = true;
+    stopLiveVoiceConversation(true);
     document.getElementById('callPanel').style.display = 'none';
     document.getElementById('startCallBtn').disabled = false;
     document.getElementById('endCallBtn').disabled = true;
     document.getElementById('toggleCamBtn').disabled = true;
+    document.getElementById('toggleVoiceConversationBtn').disabled = true;
     document.getElementById('toggleCamBtn').innerHTML = '<i class="fas fa-camera"></i> Camera On';
     setCallStatus('Call Offline', 'bg-secondary');
+    setLiveConversationStatus('Voice Chat Off', 'bg-secondary');
     setInterviewerSpeaking(false);
+    stopVisionTrackingLoop();
     stopSpeaking();
 }
 
@@ -427,26 +1261,35 @@ function stopSpeaking(){
     }
 }
 
-function speakText(text){
+function speakText(text, options){
     if(!window.speechSynthesis){
         showAlert('Text-to-speech is not supported in this browser.', 'info');
+        if(options && typeof options.onerror === 'function') options.onerror();
         return;
     }
 
     const safeText = (text || '').trim();
     if(!safeText){
         showAlert('Nothing available to read yet.', 'warning');
+        if(options && typeof options.onerror === 'function') options.onerror();
         return;
     }
 
+    const opts = options || {};
     stopSpeaking();
     const utter = new SpeechSynthesisUtterance(safeText);
     utter.rate = 0.95;
     utter.pitch = 1;
     utter.volume = 1;
     utter.onstart = () => setInterviewerSpeaking(true);
-    utter.onend = () => setInterviewerSpeaking(false);
-    utter.onerror = () => setInterviewerSpeaking(false);
+    utter.onend = () => {
+        setInterviewerSpeaking(false);
+        if(typeof opts.onend === 'function') opts.onend();
+    };
+    utter.onerror = () => {
+        setInterviewerSpeaking(false);
+        if(typeof opts.onerror === 'function') opts.onerror();
+    };
     window.speechSynthesis.speak(utter);
 }
 
@@ -557,6 +1400,9 @@ async function startLiveInterview(){
         document.getElementById('reportPanel').innerHTML = '<div class="text-muted">Interview in progress. Report will appear after completion.</div>';
         renderEvaluation(null);
         showAlert(result.opening || 'Interview started.', 'success');
+        if(callModeActive){
+            autoStartLiveVoiceConversationWhenReady();
+        }
     } catch(e){
         showAlert('Unable to start interview.', 'danger');
     } finally {
@@ -674,6 +1520,10 @@ function updateVoiceButton(){
 }
 
 async function toggleVoiceCapture(){
+    if(liveConversationActive){
+        showAlert('Stop AI voice chat before using manual answer voice capture.', 'warning');
+        return;
+    }
     if(isVoiceCapturing){
         await endVoiceCapture(true);
         return;
@@ -949,5 +1799,23 @@ function showAlert(message, type){
     document.body.appendChild(d);
     setTimeout(()=>{if(d.parentNode)d.remove();},5000);
 }
+
+// Prevent blocking browser popup from third-party WebGL errors while preserving app flow.
+window.addEventListener('error', function(event){
+    const msg = String((event && event.message) || '');
+    if(/Failed to create WebGL canvas context when passing video frame/i.test(msg)){
+        if(event && event.preventDefault) event.preventDefault();
+        updateVisionHint('Advanced vision pipeline is unavailable on this device. Using stable fallback mode.');
+        return false;
+    }
+}, true);
+
+window.addEventListener('unhandledrejection', function(event){
+    const reason = String((event && event.reason && event.reason.message) || event.reason || '');
+    if(/Failed to create WebGL canvas context when passing video frame/i.test(reason)){
+        if(event && event.preventDefault) event.preventDefault();
+        updateVisionHint('Advanced vision pipeline is unavailable on this device. Using stable fallback mode.');
+    }
+});
 </script>
 {% endblock %}

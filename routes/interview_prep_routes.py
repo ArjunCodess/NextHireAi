@@ -117,6 +117,21 @@ def submit_live_answer():
         return jsonify({'success': False, 'error': str(e)}), 500
 
 
+@interview_prep_bp.route('/live/interact', methods=['POST'])
+@require_auth
+def interact_live_interviewer():
+    """Allow candidate to ask interviewer and get conversational response."""
+    try:
+        data = request.get_json() or {}
+        session_id = (data.get('session_id') or '').strip()
+        message = (data.get('message') or '').strip()
+        result = interview_agent.interact(session_id=session_id, message=message)
+        status = 200 if result.get('success') else 400
+        return jsonify(result), status
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+
 @interview_prep_bp.route('/live/finish', methods=['POST'])
 @require_auth
 def finish_live_interview():

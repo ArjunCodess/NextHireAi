@@ -143,6 +143,86 @@ class InterviewAgentService:
             'turns': session_data['turns']
         }
 
+    def interact(self, session_id, message):
+        """Respond conversationally as the interviewer during live session."""
+        message = (message or '').strip()
+        if not message:
+            return {'success': False, 'error': 'Message is required'}
+
+        session_data = self._sessions.get(session_id)
+        if not session_data:
+            return {'success': False, 'error': 'Session not found'}
+
+        transcript = self._build_transcript(session_data)
+        current_question = session_data.get('current_question') or ''
+
+        prompt = f"""You are a professional interviewer in a live interview simulation.
+
+Role: {session_data.get('role', '')}
+Level: {session_data.get('level', '')}
+Candidate Name: {session_data.get('candidate_name', 'Candidate')}
+Current Interview Question: {current_question}
+Interview Transcript So Far:
+{transcript[-3500:]}
+
+Candidate Message:
+{message}
+
+Behavior rules:
+- Sound like a real interviewer: concise, warm, and professional.
+- If candidate asks for clarification, rephrase current question simply.
+- If candidate asks for a hint, provide one high-level hint without giving full answer.
+- If candidate asks non-interview logistics (time, format), answer briefly and bring focus back.
+- Encourage candidate to continue answering the current question.
+- Keep response under 90 words.
+
+Return ONLY valid JSON with this exact structure:
+{{
+  "reply": "<interviewer response>",
+  "intent": "<clarify|hint|logistics|motivate|other>",
+  "should_continue_current_question": <true|false>
+}}
+"""
+
+        try:
+            raw = self.ai._call_openrouter(prompt, max_tokens=500)
+            parsed = self.ai._parse_json_response(raw)
+            if isinstance(parsed, dict):
+                reply = str(parsed.get('reply', '')).strip()
+                intent = str(parsed.get('intent', 'other')).strip() or 'other'
+                should_continue = bool(parsed.get('should_continue_current_question', True))
+                if reply:
+                    session_data.setdefault('interactions', []).append({
+                        'candidate_message': message,
+                        'interviewer_reply': reply,
+                        'intent': intent,
+                        'timestamp': datetime.utcnow().isoformat()
+                    })
+                    return {
+                        'success': True,
+                        'reply': reply,
+                        'intent': intent,
+                        'should_continue_current_question': should_continue,
+                        'current_question': current_question
+                    }
+        except Exception:
+            pass
+
+        fallback_reply = 'Good question. Focus on a clear structure: situation, action, and result. Please continue your answer to the current question.'
+        session_data.setdefault('interactions', []).append({
+            'candidate_message': message,
+            'interviewer_reply': fallback_reply,
+            'intent': 'other',
+            'timestamp': datetime.utcnow().isoformat()
+        })
+        return {
+            'success': True,
+            'reply': fallback_reply,
+            'intent': 'other',
+            'should_continue_current_question': True,
+            'current_question': current_question
+        }
+
     def transcribe_audio(self, audio_bytes, mime_type='audio/webm'):
         """Transcribe interview audio with Deepgram."""
         if not self.deepgram_api_key:
