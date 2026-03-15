@@ -13,8 +13,23 @@ import secrets
 import requests
 from datetime import datetime, timedelta
 from services.email_service import send_otp_email, send_password_reset_confirmation
+from urllib.parse import urlencode
 
 auth_bp = Blueprint('auth', __name__)
+
+
+def resolve_google_redirect_uri():
+    """Resolve the OAuth callback URL with config primary/fallback support."""
+    configured_uri = current_app.config.get('GOOGLE_REDIRECT_URI', '').strip()
+    fallback_uri = current_app.config.get('GOOGLE_REDIRECT_URI_FALLBACK', '').strip()
+    dynamic_uri = url_for('auth.google_callback', _external=True)
+
+    for candidate in (configured_uri, dynamic_uri, fallback_uri):
+        if candidate:
+            return candidate
+
+    # Final safety fallback for local development.
+    return 'http://localhost:5000/auth/google/callback'
 
 def is_valid_email(email):
     """Validate email format"""
@@ -339,20 +354,20 @@ def google_login():
     print(f"[DEBUG] Session keys after setting: {list(session.keys())}")
     print(f"[DEBUG] Session modified: {session.modified}")
     
-    # Build authorization URL
-    # Use hardcoded redirect URI to match Google Cloud Console configuration
-    redirect_uri = 'http://localhost:5000/auth/google/callback'
-    
-    auth_url = (
-        'https://accounts.google.com/o/oauth2/v2/auth?'
-        f'client_id={google_client_id}&'
-        f'redirect_uri={redirect_uri}&'
-        'response_type=code&'
-        'scope=openid email profile&'
-        'access_type=offline&'
-        'prompt=select_account&'  # Force account selection to prevent caching issues
-        f'state={state}'
-    )
+    # Build authorization URL using configured redirect URI.
+    redirect_uri = resolve_google_redirect_uri()
+    session['oauth_redirect_uri'] = redirect_uri
+
+    auth_params = {
+        'client_id': google_client_id,
+        'redirect_uri': redirect_uri,
+        'response_type': 'code',
+        'scope': 'openid email profile',
+        'access_type': 'offline',
+        'prompt': 'select_account',  # Force account selection to prevent caching issues
+        'state': state
+    }
+    auth_url = f"https://accounts.google.com/o/oauth2/v2/auth?{urlencode(auth_params)}"
     
     # Create response object to ensure session is saved
     response = redirect(auth_url)
@@ -420,8 +435,8 @@ def google_callback():
         # Exchange code for tokens
         google_client_id = current_app.config.get('GOOGLE_CLIENT_ID')
         google_client_secret = current_app.config.get('GOOGLE_CLIENT_SECRET')
-        # Use hardcoded redirect URI to match Google Cloud Console configuration
-        redirect_uri = 'http://localhost:5000/auth/google/callback'
+        # Reuse the exact redirect URI from login to avoid mismatch errors.
+        redirect_uri = session.pop('oauth_redirect_uri', None) or resolve_google_redirect_uri()
         
         token_url = 'https://oauth2.googleapis.com/token'
         token_data = {
