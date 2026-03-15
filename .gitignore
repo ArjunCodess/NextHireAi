@@ -1,66 +1,16 @@
-# ==============================
 # Python
-# ==============================
-routes/__pycache__/
 __pycache__/
+*.pyc
 
-**/__pycache__/
-*.py[cod]
-*$py.class
-
-# Virtual Environment
-venv/
-env/
-.venv/
-
-# ==============================
-# Flask
-# ==============================
-
-flask_session/
-instance/
-*.log
-
-# ==============================
-# Environment Variables
-# ==============================
-
+# Environment
 .env
-*.env
-!.env.example
 
-# ==============================
-# SQLite
-# ==============================
+# Database
+ *.db
 
-*.sqlite3
-*.sqlite
-*.db
-*.db.backup
-*.db.backup_otp
-
-# ==============================
-# Uploads Folder
-# ==============================
-
-uploads/
-
-# ==============================
-# VS Code
-# ==============================
-
+# Editor
 .vscode/
 
-# ==============================
-# OS Files
-# ==============================
-
+# OS
 .DS_Store
-Thumbs.db
-
-# ==============================
-# Documentation
-# ==============================
-
-*.md
-!README.md
+.md
