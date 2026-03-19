@@ -184,6 +184,7 @@ Return ONLY valid JSON with this exact structure:
 }}
 """
 
+        ai_error = None
         try:
             raw = self.ai._call_openrouter(prompt, max_tokens=500)
             parsed = self.ai._parse_json_response(raw)
@@ -205,21 +206,42 @@ Return ONLY valid JSON with this exact structure:
                         'should_continue_current_question': should_continue,
                         'current_question': current_question
                     }
-        except Exception:
-            pass
 
-        fallback_reply = 'Good question. Focus on a clear structure: situation, action, and result. Please continue your answer to the current question.'
+            # If JSON parsing fails but provider returned text, use that text.
+            text_reply = (raw or '').strip()
+            if text_reply:
+                text_reply = text_reply.replace('```json', '').replace('```', '').strip()
+                if text_reply:
+                    session_data.setdefault('interactions', []).append({
+                        'candidate_message': message,
+                        'interviewer_reply': text_reply,
+                        'intent': 'other',
+                        'timestamp': datetime.utcnow().isoformat()
+                    })
+                    return {
+                        'success': True,
+                        'reply': text_reply,
+                        'intent': 'other',
+                        'should_continue_current_question': True,
+                        'current_question': current_question
+                    }
+        except Exception as e:
+            ai_error = str(e)
+
+        fallback = self._build_interaction_fallback(session_data, message, current_question)
+        fallback_reply = fallback['reply']
         session_data.setdefault('interactions', []).append({
             'candidate_message': message,
             'interviewer_reply': fallback_reply,
-            'intent': 'other',
+            'intent': fallback['intent'],
+            'ai_error': ai_error,
             'timestamp': datetime.utcnow().isoformat()
         })
         return {
             'success': True,
             'reply': fallback_reply,
-            'intent': 'other',
-            'should_continue_current_question': True,
+            'intent': fallback['intent'],
+            'should_continue_current_question': fallback['should_continue_current_question'],
             'current_question': current_question
         }
 
@@ -419,3 +441,93 @@ Return ONLY valid JSON with this exact structure:
             "Explain one core concept in your stack to a non-technical stakeholder."
         ]
         return base[:count]
+
+    def _detect_interaction_intent(self, message):
+        text = (message or '').strip().lower()
+        if not text:
+            return 'other'
+
+        if any(k in text for k in ['hint', 'clue', 'help me', 'nudge']):
+            return 'hint'
+        if any(k in text for k in ['clarify', 'rephrase', 'repeat', "didn't understand", 'what do you mean']):
+            return 'clarify'
+        if any(k in text for k in ['how many', 'time', 'minutes', 'format', 'round', 'schedule', 'duration']):
+            return 'logistics'
+        if any(k in text for k in ['yes or no', 'are you listening', 'can you hear me']):
+            return 'motivate'
+
+        return 'other'
+
+    def _rephrase_current_question(self, current_question):
+        question = (current_question or '').strip()
+        if not question:
+            return 'Please share one concrete example from your experience and the result you achieved.'
+
+        question_lower = question.lower()
+        if 'project' in question_lower:
+            return 'Pick one project, explain your role, key decisions, and measurable impact.'
+        if 'challenge' in question_lower or 'problem' in question_lower:
+            return 'Describe one specific challenge, your approach, and the outcome.'
+        if 'trade-off' in question_lower:
+            return 'Explain the options you considered, what you prioritized, and why.'
+
+        return f"In simpler terms: {question}"
+
+    def _high_level_hint(self, current_question):
+        question_lower = (current_question or '').lower()
+        if 'project' in question_lower:
+            return 'Use STAR: Situation, Task, Action, Result. Focus on your personal contribution and one metric.'
+        if 'challenge' in question_lower or 'problem' in question_lower:
+            return 'Start with context, then explain your decision process and the impact of your solution.'
+        if 'debug' in question_lower or 'issue' in question_lower:
+            return 'Walk through your debugging order: reproduce, isolate, test hypotheses, and verify the fix.'
+        return 'Use a concise STAR structure and include one concrete outcome.'
+
+    def _build_interaction_fallback(self, session_data, message, current_question):
+        intent = self._detect_interaction_intent(message)
+        asked_count = len(session_data.get('turns', []))
+        remaining = max(0, int(session_data.get('max_questions', 0)) - asked_count)
+
+        if intent == 'clarify':
+            reply = f"Sure. {self._rephrase_current_question(current_question)}"
+            return {
+                'reply': reply,
+                'intent': 'clarify',
+                'should_continue_current_question': True
+            }
+
+        if intent == 'hint':
+            reply = f"High-level hint: {self._high_level_hint(current_question)}"
+            return {
+                'reply': reply,
+                'intent': 'hint',
+                'should_continue_current_question': True
+            }
+
+        if intent == 'logistics':
+            reply = f"We are in the current interview question now. You have about {remaining} core question(s) left after this one. Please continue your answer when ready."
+            return {
+                'reply': reply,
+                'intent': 'logistics',
+                'should_continue_current_question': True
+            }
+
+        if intent == 'motivate':
+            reply = 'Yes, I am listening. Please continue with a specific example and its result in one or two concise points.'
+            return {
+                'reply': reply,
+                'intent': 'motivate',
+                'should_continue_current_question': True
+            }
+
+        variants = [
+            'Thanks, keep going. Focus on your exact actions and the measurable outcome.',
+            'Good direction. Tighten your answer with one concrete example and impact metric.',
+            'You are on the right track. Please structure the rest as situation, action, and result.'
+        ]
+        reply = variants[asked_count % len(variants)]
+        return {
+            'reply': reply,
+            'intent': 'other',
+            'should_continue_current_question': True
+        }
